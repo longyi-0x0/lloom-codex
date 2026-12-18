@@ -1,0 +1,316 @@
+import { ReleasePanel } from "./release-panel.lloom"
+
+token Files = {
+  White: #ffffff
+  Surface: #f8f8fa
+  Canvas: #f3f2f6
+  Border: #e5e3eb
+  Text: #24232a
+  Muted: #615f6d
+  Accent: #523bb2
+  Selected: #ede8fd
+  Success: #17644d
+  Error: #9d2840
+  Disabled: #e9e7ee
+}
+
+@gallery("Codex 插件")
+region FileViews "右侧文件视图" (1180, 682) {
+  minSize (1080, 682)
+
+  layer Host {
+    rect shell (0, 0, 100%, 100%) { fill: Files.White }
+    rect fileList (end(0), 0, 214, 100%) { fill: Files.Surface }
+    rect listDivider (end(214), 0, 1, 100%) { fill: Files.Border }
+    rect conversationDivider (300, 0, 1, 100%) { fill: Files.Border }
+    rect topRule (0, 55, 100%, 1) { fill: Files.Border }
+    text thread (24, 34) "发布面板设计" { size: 14 weight: 600 color: Files.Text }
+    rect bubble (35, 83, 240, 40) { radius: 15 fill: Files.Surface }
+    text request (51, 108) "看看不同设备上的发布页面" { size: 13 color: Files.Text }
+    text reply (24, 152, 248, 64) {
+      content: "右侧的项目画布可以对照桌面和手机尺寸。"
+      size: 14 lineHeight: 22 wrap: true color: Files.Text
+    }
+    rect composer (18, end(18), 264, 48) { fill: Files.White stroke: Files.Border radius: 17 }
+    text placeholder (33, end(38)) "继续对话…" { size: 13 color: Files.Muted }
+  }
+
+  layer GalleryFiles {
+    FileList files (end(0), 0, 214, 224) { state: "Gallery" }
+  }
+
+  layer ProjectFiles {
+    FileList files (end(0), 0, 214, 224) { state: "Project" }
+  }
+
+  layer GalleryHeader {
+    text file (328, 34) "components.lloom" { size: 15 weight: 600 color: Files.Text }
+    text mode (480, 34) "lloom Gallery" { size: 12 color: Files.Muted }
+    text source (end(266), 34) "查看源码" { size: 13 align: end color: Files.Accent }
+    text close (end(233), 34) "×" { size: 17 align: end color: Files.Muted }
+  }
+
+  layer ProjectHeader {
+    text file (328, 34) "lloom.design.json" { size: 15 weight: 600 color: Files.Text }
+    text mode (480, 34) "lloom Design" { size: 12 color: Files.Muted }
+    text source (end(266), 34) "查看源码" { size: 13 align: end color: Files.Accent }
+    text close (end(233), 34) "×" { size: 17 align: end color: Files.Muted }
+  }
+
+  layer GalleryGrid {
+    text heading (328, 96) "全部 Region" { size: 16 weight: 600 color: Files.Text }
+    GridZoom zoom (end(242), 73, 104, 34)
+    rect search (end(358), 73, 174, 34) { fill: Files.Surface stroke: Files.Border radius: 9 }
+    text searchLabel (end(518), 95) "筛选 Region 或状态" { size: 13 color: Files.Muted }
+    text groupLabel (328, 146) "发布流程" { size: 13 weight: 600 color: Files.Text }
+    rect tile (328, 163, 240, 190) { fill: Files.Surface stroke: Files.Border radius: 12 }
+    scale ReleasePanel panel (346, 178, 204.8, 115.2) { state: "Default" }
+    text name (344, 318) "发布面板" { size: 14 weight: 600 color: Files.Text }
+    text states (344, 338) "默认 · 提交中" { size: 12 color: Files.Muted }
+    rect secondaryTile (584, 163, 224, 190) { fill: Files.Surface stroke: Files.Border radius: 12 }
+    rect button (628, 212, 136, 40) { fill: Files.Accent radius: 9 }
+    text buttonLabel (696, 237) "发布" { size: 14 align: center color: Files.White }
+    text secondaryName (600, 318) "主按钮" { size: 14 weight: 600 color: Files.Text }
+    text size (600, 338) "136 × 40" { size: 12 color: Files.Muted }
+  }
+
+  layer CompareNavigation {
+    text overview (328, 95) "全部 Region" { size: 14 color: Files.Accent }
+    text separator (425, 95) "›" { size: 14 color: Files.Muted }
+    text title (445, 95) "发布面板" { size: 14 weight: 600 color: Files.Text }
+  }
+
+  layer GalleryCompare {
+    GridZoom zoom (end(242), 73, 104, 34)
+    rect defaultTile (328, 163, 240, 190) { fill: Files.Surface stroke: Files.Border radius: 12 }
+    rect pendingTile (584, 163, 240, 190) { fill: Files.Surface stroke: Files.Border radius: 12 }
+    scale ReleasePanel ready (346, 178, 204.8, 115.2) { state: "Default" }
+    scale ReleasePanel pending (602, 178, 204.8, 115.2) { state: "Pending" }
+    text defaultLabel (344, 327) "默认" { size: 14 color: Files.Text }
+    text pendingLabel (600, 327) "提交中" { size: 14 color: Files.Text }
+  }
+
+  layer CompactCompare {
+    GridZoom zoom (end(242), 73, 104, 34) { level: "75%" }
+    rect defaultTile (328, 163, 180, 142) { fill: Files.Surface stroke: Files.Border radius: 12 }
+    rect pendingTile (524, 163, 180, 142) { fill: Files.Surface stroke: Files.Border radius: 12 }
+    scale ReleasePanel ready (341.2, 174, 153.6, 86.4) { state: "Default" }
+    scale ReleasePanel pending (537.2, 174, 153.6, 86.4) { state: "Pending" }
+    text defaultLabel (344, 286) "默认" { size: 14 color: Files.Text }
+    text pendingLabel (540, 286) "提交中" { size: 14 color: Files.Text }
+  }
+
+  layer PreviewNavigation {
+    text overview (328, 95) "全部 Region" { size: 14 color: Files.Accent }
+    text separator (425, 95) "›" { size: 14 color: Files.Muted }
+    text comparison (445, 95) "发布面板" { size: 14 color: Files.Accent }
+    text secondSeparator (511, 95) "›" { size: 14 color: Files.Muted }
+    text size (end(242), 95) "640 × 360" { size: 13 color: Files.Muted align: end }
+  }
+
+  layer PreviewPending {
+    text current (531, 95) "提交中" { size: 14 weight: 600 color: Files.Text }
+    PreviewStage stage (328, 127, toEnd(362), 306) { state: "Pending" }
+    StateThumbnail ready (end(242), 127, 104, 92) { state: "Ready" }
+    StateThumbnail pending (end(242), 231, 104, 92) { state: "PendingSelected" }
+  }
+
+  layer PreviewReady {
+    text current (531, 95) "默认" { size: 14 weight: 600 color: Files.Text }
+    PreviewStage stage (328, 127, toEnd(362), 306) { state: "Ready" }
+    StateThumbnail ready (end(242), 127, 104, 92) { state: "ReadySelected" }
+    StateThumbnail pending (end(242), 231, 104, 92) { state: "Pending" }
+  }
+
+  layer ProjectControls {
+    text project (328, 96) "项目画布" { size: 18 weight: 600 color: Files.Text }
+    FilterChip page (328, 111, 108, 32) { label: "所有页面" }
+    FilterChip device (444, 111, 108, 32) { label: "所有设备" }
+    text groupLabel (328, 175) "发布 / 确认" { size: 14 weight: 600 color: Files.Text }
+  }
+
+  layer ProjectSaved {
+    ProjectBoards boards (328, 193, toEnd(242), 174) { state: "Saved" }
+    rect edit (328, end(24), 130, 34) { fill: Files.White stroke: Files.Border radius: 8 }
+    text editLabel (393, end(36)) "编辑工程配置" { size: 13 align: center color: Files.Accent }
+  }
+
+  layer ProjectDraft {
+    ProjectBoards boards (328, 193, toEnd(242), 174) { state: "Draft" }
+  }
+
+  layer ConfigValid {
+    ConfigEditor edit (328, end(24), toEnd(242), 268) { state: "Valid" }
+  }
+
+  layer ConfigProblem {
+    ConfigEditor edit (328, end(24), toEnd(242), 268) { state: "Invalid" }
+  }
+
+  layer ProjectSource {
+    text file (328, 34) "lloom.design.json" { size: 15 weight: 600 color: Files.Text }
+    text design (end(266), 34) "返回项目画布" { size: 13 align: end color: Files.Accent }
+    text close (end(233), 34) "×" { size: 17 align: end color: Files.Muted }
+    JsonConfig source (328, 79, toEnd(242), 156) { widthValue: "1280" }
+  }
+
+  state Gallery "组件画廊" { Host GalleryFiles GalleryHeader GalleryGrid }
+  state Compare "状态对照" { Host GalleryFiles GalleryHeader CompareNavigation GalleryCompare }
+  state CompareCompact "状态对照 · 75%" { Host GalleryFiles GalleryHeader CompareNavigation CompactCompare }
+  state Preview "组件预览 · 提交中" { Host GalleryFiles GalleryHeader PreviewNavigation PreviewPending }
+  state PreviewDefault "组件预览 · 默认" { Host GalleryFiles GalleryHeader PreviewNavigation PreviewReady }
+  state Project "项目画布" { Host ProjectFiles ProjectHeader ProjectControls ProjectSaved }
+  state Config "编辑工程配置" { Host ProjectFiles ProjectHeader ProjectControls ProjectDraft ConfigValid }
+  state ConfigInvalid "配置无效" { Host ProjectFiles ProjectHeader ProjectControls ProjectDraft ConfigProblem }
+  state Source "查看工程源码" { Host ProjectFiles ProjectSource }
+}
+
+region GridZoom (104, 34) {
+  prop level = "100%"
+
+  layer Controls {
+    rect pill (0, 0, 100%, 100%) { fill: Files.White stroke: Files.Border radius: 9 }
+    text less (17, 22) "−" { size: 16 align: center color: Files.Text }
+    text level (52, 22) level { size: 12 align: center color: Files.Muted }
+    text more (87, 22) "+" { size: 16 align: center color: Files.Text }
+  }
+}
+
+region PreviewStage (490, 306) {
+  layer Background {
+    rect stage (0, 0, 100%, 100%) { fill: Files.Canvas radius: 12 }
+  }
+
+  layer Ready { scale ReleasePanel preview (center(0), center(0), 352, 198) { state: "Default" } }
+  layer Pending { scale ReleasePanel preview (center(0), center(0), 352, 198) { state: "Pending" } }
+
+  state Ready { Background Ready }
+  state Pending { Background Pending }
+}
+
+region StateThumbnail (104, 92) {
+  layer Background {
+    rect tile (0, 0, 100%, 100%) { fill: Files.Surface stroke: Files.Border radius: 9 }
+  }
+
+  layer Selection {
+    rect tile (0, 0, 100%, 100%) { fill: Files.Selected stroke: Files.Accent radius: 9 }
+  }
+
+  layer Ready {
+    scale ReleasePanel thumb (10, 10, 84, 47.25) { state: "Default" }
+    text caption (50%, 77) "默认" { size: 12 align: center color: Files.Text }
+  }
+
+  layer Pending {
+    scale ReleasePanel thumb (10, 10, 84, 47.25) { state: "Pending" }
+    text caption (50%, 77) "提交中" { size: 12 align: center color: Files.Text }
+  }
+
+  state Ready { Background Ready }
+  state ReadySelected { Selection Ready }
+  state Pending { Background Pending }
+  state PendingSelected { Selection Pending }
+}
+
+region FileList (214, 224) {
+  layer CatalogSelection {
+    rect selection (8, 104, toEnd(8), 34) { fill: Files.Selected radius: 7 }
+  }
+
+  layer ConfigSelection {
+    rect selection (8, 180, toEnd(8), 34) { fill: Files.Selected radius: 7 }
+  }
+
+  layer FilesList {
+    text header (18, 34) "文件" { size: 14 weight: 600 color: Files.Text }
+    text directory (18, 92) "⌄  docs" { size: 13 color: Files.Muted }
+    text components (36, 126) "components.lloom" { size: 13 color: Files.Text }
+    text page (36, 161) "release.lloom" { size: 13 color: Files.Text }
+    text project (18, 202) "lloom.design.json" { size: 13 color: Files.Text }
+  }
+
+  state Gallery { CatalogSelection FilesList }
+  state Project { ConfigSelection FilesList }
+}
+
+region FilterChip (108, 32) {
+  prop label = "所有页面"
+
+  layer Content {
+    rect background (0, 0, 100%, 100%) { fill: Files.White stroke: Files.Border radius: 8 }
+    text name (12, 21) label { size: 12 color: Files.Text }
+    text caret (end(12), 20) "⌄" { size: 12 align: end color: Files.Muted }
+  }
+}
+
+region ProjectBoards (610, 174) {
+  layer Content {
+    rect stage (0, 0, 100%, 100%) { fill: Files.Canvas radius: 12 }
+    rect phoneFrame (298, 15, 56.4, 122) { fill: Files.White radius: 7 stroke: Files.Border }
+    rect phoneCard (302, 47, 48, 60) { fill: Files.Selected radius: 5 }
+    text phoneTitle (309, 62) "发布面板" { size: 9 weight: 600 color: Files.Text }
+    rect phoneRule (309, 72, 42, 1) { fill: Files.Border }
+    rect phoneAction (313, 83, 34, 16) { fill: Files.Accent radius: 4 }
+    text phoneActionLabel (330, 94) "发布" { size: 8 align: center color: Files.White }
+    text phoneLabel (298, 157) "手机 · 390 × 844" { size: 12 color: Files.Muted }
+  }
+
+  layer SavedDesktop {
+    rect frame (18, 15, 173.5, 122) { fill: Files.White radius: 7 stroke: Files.Border }
+    scale ReleasePanel page (27, 33, 156, 87.75) { state: "Default" }
+    text label (18, 157) "桌面 · 1280 × 900" { size: 12 color: Files.Muted }
+  }
+
+  layer DraftDesktop {
+    rect frame (18, 15, 195.2, 122) { fill: Files.White radius: 7 stroke: Files.Border }
+    scale ReleasePanel page (38, 33, 156, 87.75) { state: "Default" }
+    text label (18, 157) "桌面 · 1440 × 900" { size: 12 color: Files.Muted }
+  }
+
+  state Saved { Content SavedDesktop }
+  state Draft { Content DraftDesktop }
+}
+
+region ConfigEditor (610, 268) {
+  layer Panel {
+    rect surface (0, 0, 100%, 100%) { fill: Files.White stroke: Files.Border radius: 12 }
+    text title (16, 28) "编辑工程配置" { size: 15 weight: 600 color: Files.Text }
+    text cancel (end(139), 246) "取消" { size: 13 color: Files.Muted align: end }
+  }
+
+  layer Valid {
+    JsonConfig json (16, 43, toEnd(16), 156) { widthValue: "1440" }
+    text feedback (16, 246) "草稿预览 · 2 张画板" { size: 12 color: Files.Success }
+    rect saveButton (end(16), 223, 104, 34) { fill: Files.Accent radius: 7 }
+    text action (end(68), 246) "保存并应用" { size: 13 weight: 600 align: center color: Files.White }
+  }
+
+  layer Invalid {
+    JsonConfig json (16, 43, toEnd(16), 156) { widthValue: "0" widthColor: Files.Error }
+    text feedback (16, 246) "desktop.width 必须大于 0，正在显示上次有效预览。" { size: 12 color: Files.Error }
+    rect saveButton (end(16), 223, 104, 34) { fill: Files.Disabled radius: 7 }
+    text action (end(68), 246) "保存并应用" { size: 13 weight: 600 align: center color: Files.Muted }
+  }
+
+  state Valid { Panel Valid }
+  state Invalid { Panel Invalid }
+}
+
+region JsonConfig (578, 156) {
+  prop widthValue = "1280"
+  prop widthColor = Files.Accent
+
+  layer Content {
+    rect editor (0, 0, 100%, 100%) { fill: Files.Surface stroke: Files.Border radius: 8 }
+    text start (14, 22) "{" { size: 13 color: Files.Text }
+    text devices (28, 43) "\"devices\": {" { size: 13 color: Files.Text }
+    text desktop (42, 64) "\"desktop\": {" { size: 13 color: Files.Text }
+    text widthKey (56, 85) "\"width\":" { size: 13 color: Files.Text }
+    text widthNumber (108, 85) widthValue { size: 13 color: widthColor }
+    text height (144, 85) ", \"height\": 900" { size: 13 color: Files.Text }
+    text mobile (42, 106) "}, \"mobile\": { \"width\": 390, \"height\": 844 }" { size: 13 color: Files.Text }
+    text devicesEnd (28, 127) "}" { size: 13 color: Files.Text }
+    text close (14, 147) "}" { size: 13 color: Files.Text }
+  }
+}

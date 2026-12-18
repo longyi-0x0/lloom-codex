@@ -1,0 +1,225 @@
+token Chat = {
+  White: #ffffff
+  Surface: #f7f7fa
+  Text: #24232a
+  Muted: #625f6c
+  Border: #e6e3eb
+  Accent: #523bb2
+  Error: #a52b40
+  ErrorTint: #fff0f3
+  Overlay: #172230
+  OverlayLine: #e3e7ee
+}
+
+@gallery("Codex 插件")
+region InlineLloom "对话内直接渲染 lloom" (860, 514) {
+  minSize (760, 514)
+
+  layer Host {
+    rect background (0, 0, 100%, 100%) { fill: Chat.White }
+    text thread (24, 26) "山湖晨雾" { size: 14 weight: 600 color: Chat.Text }
+    rect topRule (0, 42, 100%, 1) { fill: Chat.Border }
+    rect composer (48, end(20), toEnd(48), 48) { fill: Chat.White stroke: Chat.Border radius: 17 }
+    text prompt (66, end(38)) "继续画…" { size: 14 color: Chat.Muted }
+  }
+
+  layer GenerateRequest {
+    UserMessage ask (end(48), 52, 324, 36) { label: "画一幅山湖晨雾，有日出和雪峰" }
+  }
+
+  layer ReviseRequest {
+    UserMessage ask (end(48), 52, 324, 36) { label: "给天空换成淡紫色" }
+  }
+
+  layer InvalidRequest {
+    UserMessage ask (end(48), 52, 324, 36) { label: "预览我发的 lloom 代码" }
+  }
+
+  layer SaveRequest {
+    UserMessage ask (end(48), 52, 324, 36) { label: "保存为 mountain-lake.lloom" }
+  }
+
+  layer Initial {
+    ResultFrame result (48, 98, toEnd(48), 316) { state: "Preview" }
+  }
+
+  layer InitialHover {
+    ResultFrame result (48, 98, toEnd(48), 316) { state: "PreviewHover" }
+  }
+
+  layer Source {
+    ResultFrame result (48, 98, toEnd(48), 316) { state: "Source" }
+  }
+
+  layer SourceHover {
+    ResultFrame result (48, 98, toEnd(48), 316) { state: "SourceHover" }
+  }
+
+  layer Revision {
+    ResultFrame result (48, 98, toEnd(48), 316) { sky: "#d8c8ed" state: "Preview" }
+  }
+
+  layer Invalid {
+    ResultFrame result (48, 98, toEnd(48), 316) { state: "Invalid" }
+  }
+
+  layer InvalidHover {
+    ResultFrame result (48, 98, toEnd(48), 316) { state: "InvalidHover" }
+  }
+
+  layer Saved {
+    ResultFrame result (48, 98, toEnd(48), 316) { sky: "#d8c8ed" state: "Preview" }
+    text feedback (48, 435) "已保存" { size: 13 color: Chat.Text }
+    text file (102, 435) "mountain-lake.lloom" { size: 13 color: Chat.Accent }
+  }
+
+  layer FocusArtwork {
+    FocusScene scene (0, 0, 100%, 100%) { state: "FullScreen" }
+  }
+
+  layer FocusRevisedArtwork {
+    FocusScene scene (0, 0, 100%, 100%) { sky: "#d8c8ed" state: "FullScreen" }
+  }
+
+  layer FocusControls {
+    OverlayButton back (20, 18, 102, 36) { label: "‹ 返回对话" }
+    OverlayButton source (end(20), 18, 100, 36) { label: "查看源码" }
+  }
+
+  layer FocusPrompt {
+    rect composer (center(0), end(22), 500, 52) { fill: Chat.Overlay opacity: 0.94 radius: 18 }
+    text placeholder (center(-230), end(42)) "想怎么改这幅画？" { size: 14 color: Chat.OverlayLine }
+    circle send (center(220), end(48), 15) { fill: Chat.White }
+    text sendLabel (center(220), end(43)) "↑" { size: 17 align: center color: Chat.Overlay }
+  }
+
+  layer FocusRevisedPrompt {
+    rect composer (center(0), end(22), 500, 52) { fill: Chat.Overlay opacity: 0.94 radius: 18 }
+    rect previous (center(-202), end(33), 76, 30) { fill: Chat.White opacity: 0.13 radius: 12 }
+    text previousLabel (center(-202), end(43)) "‹ 上一版" { size: 12 align: center color: Chat.White }
+    text placeholder (center(-148), end(42)) "继续修改…" { size: 14 color: Chat.OverlayLine }
+    circle send (center(220), end(48), 15) { fill: Chat.White }
+    text sendLabel (center(220), end(43)) "↑" { size: 17 align: center color: Chat.Overlay }
+  }
+
+  state Preview "消息内预览" { Host GenerateRequest Initial }
+  state PreviewHover "悬浮预览操作" { Host GenerateRequest InitialHover }
+  state Source "查看与复制源码" { Host GenerateRequest Source }
+  state SourceHover "悬浮源码操作" { Host GenerateRequest SourceHover }
+  state Revised "追改并重新渲染" { Host ReviseRequest Revision }
+  state Invalid "源码有误" { Host InvalidRequest Invalid }
+  state InvalidHover "悬浮复制有误源码" { Host InvalidRequest InvalidHover }
+  state Saved "按需保存为文件" { Host SaveRequest Saved }
+  state Focus "全屏画布" { FocusArtwork }
+  state FocusEditing "在画布上继续画" { FocusArtwork FocusControls FocusPrompt }
+  state FocusRevised "原位查看改图结果" { FocusRevisedArtwork FocusControls FocusRevisedPrompt }
+}
+
+region UserMessage (324, 36) {
+  prop label = "画一幅山湖晨雾，有日出和雪峰"
+
+  layer Content {
+    rect bubble (0, 0, 100%, 100%) { fill: Chat.Surface radius: 15 }
+    text message (16, 23) label { size: 14 color: Chat.Text }
+  }
+}
+
+region ResultFrame (764, 316) {
+  prop sky = "#f6d5ae"
+
+  layer FullScreenButton {
+    OverlayButton focus (end(12), 12, 62, 32) { label: "全屏" }
+  }
+
+  layer HoverButtons {
+    OverlayButton source (end(154), 12, 84, 32) { label: "查看源码" }
+    OverlayButton save (end(82), 12, 64, 32) { label: "另存为" }
+  }
+
+  layer ReturnToArt {
+    OverlayButton back (end(12), 12, 84, 32) { label: "返回画面" }
+  }
+
+  layer SourceHoverButtons {
+    OverlayButton copy (end(176), 12, 84, 32) { label: "复制源码" }
+    OverlayButton save (end(104), 12, 64, 32) { label: "另存为" }
+  }
+
+  layer ErrorHoverButtons {
+    OverlayButton copy (end(12), 12, 84, 32) { label: "复制源码" }
+  }
+
+  layer Art {
+    FocusScene artwork (0, 0, 100%, 100%) { sky: sky state: "Inline" }
+  }
+
+  layer Code {
+    rect editor (0, 0, 100%, 100%) { fill: Chat.Surface }
+    text line1 (25, 32) "region MountainLake \"山湖晨雾\" (640, 244) {" { size: 12 color: Chat.Text }
+    text line2 (33, 49) "prop sky = \"#f6d5ae\"" { size: 12 color: Chat.Text }
+    text line3 (33, 66) "layer Landscape {" { size: 12 color: Chat.Text }
+    text line4 (41, 83) "rect skyField (0, 0, 640, 244) { fill: sky }" { size: 12 color: Chat.Text }
+    text line5 (41, 100) "circle sun (458, 70, 34) { fill: #fff1c2 }" { size: 12 color: Chat.Text }
+    text line6 (41, 117) "path peaks \"M0 152 136 42 226 111 306 27 496 165 640 108 V244 H0 Z\" { fill: #8c849e }" { size: 12 color: Chat.Text }
+    text line7 (41, 134) "path snow \"M247 89 306 27 384 83 330 65 307 78 286 62 Z\" { fill: #f2e5df }" { size: 12 color: Chat.Text }
+    text line8 (41, 151) "path slope \"M0 150 105 92 229 162 334 130 437 168 640 87 V244 H0 Z\" { fill: #4c6780 }" { size: 12 color: Chat.Text }
+    text line9 (41, 168) "path lake \"M0 185 Q111 159 224 180 T447 182 T640 172 V244 H0 Z\" { fill: #8cb5bf }" { size: 12 color: Chat.Text }
+    text line10 (41, 185) "path mist \"M75 190 H225 M332 197 H496 M183 214 H329 M394 217 H563\" { stroke: #d0e0d9 fill: none }" { size: 12 color: Chat.Text }
+    text line11 (41, 202) "path bank \"M0 207 Q95 192 154 221 Q180 234 248 244 H0 Z\" { fill: #294852 }" { size: 12 color: Chat.Text }
+    text line12 (33, 219) "}" { size: 12 color: Chat.Text }
+    text line13 (25, 236) "}" { size: 12 color: Chat.Text }
+  }
+
+  layer Error {
+    rect editor (0, 0, 100%, 100%) { fill: Chat.Surface }
+    rect notice (0, 0, 100%, 78) { fill: Chat.ErrorTint }
+    text issue (25, 32) "第 4 行 · 矩形宽度必须为正数。" { size: 14 color: Chat.Error }
+    text hint (25, 56) "可复制源码修正后重新预览。" { size: 13 color: Chat.Text }
+    text sourceLine (25, 106) "rect skyField (0, 0, -640, 244) { fill: sky }" { size: 12 color: Chat.Error }
+  }
+
+  state Preview { Art FullScreenButton }
+  state PreviewHover { Art FullScreenButton HoverButtons }
+  state Source { Code ReturnToArt }
+  state SourceHover { Code ReturnToArt SourceHoverButtons }
+  state Invalid { Error }
+  state InvalidHover { Error ErrorHoverButtons }
+}
+
+region OverlayButton (84, 32) {
+  prop label = "全屏"
+
+  layer Content {
+    rect surface (0, 0, 100%, 100%) { fill: Chat.Overlay opacity: 0.94 radius: 16 }
+    text caption (50%, center(5)) label { size: 13 align: center color: Chat.White }
+  }
+}
+
+region FocusScene (860, 514) {
+  prop sky = "#f6d5ae"
+
+  layer MessageImage {
+    scale MountainLake landscape (center(0), 0, 828.85246, 316) { sky: sky }
+  }
+
+  layer FullImage {
+    scale MountainLake landscape (center(0), 0, 1348.19672, 514) { sky: sky }
+  }
+
+  state Inline { MessageImage }
+  state FullScreen { FullImage }
+}
+
+region MountainLake "山湖晨雾" (640, 244) {
+  prop sky = "#f6d5ae"
+  layer Landscape {
+    rect skyField (0, 0, 640, 244) { fill: sky }
+    circle sun (458, 70, 34) { fill: #fff1c2 }
+    path peaks "M0 152 136 42 226 111 306 27 496 165 640 108 V244 H0 Z" { fill: #8c849e }
+    path snow "M247 89 306 27 384 83 330 65 307 78 286 62 Z" { fill: #f2e5df }
+    path slope "M0 150 105 92 229 162 334 130 437 168 640 87 V244 H0 Z" { fill: #4c6780 }
+    path lake "M0 185 Q111 159 224 180 T447 182 T640 172 V244 H0 Z" { fill: #8cb5bf }
+    path mist "M75 190 H225 M332 197 H496 M183 214 H329 M394 217 H563" { stroke: #d0e0d9 fill: none }
+    path bank "M0 207 Q95 192 154 221 Q180 234 248 244 H0 Z" { fill: #294852 }
+  }
+}
