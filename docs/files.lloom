@@ -18,12 +18,15 @@ token Files = {
 region FileViews "右侧文件视图" (1180, 682) {
   minSize (1080, 682)
 
-  layer Host {
+  layer Shell {
     rect shell (0, 0, 100%, 100%) { fill: Files.White }
     rect fileList (end(0), 0, 214, 100%) { fill: Files.Surface }
     rect listDivider (end(214), 0, 1, 100%) { fill: Files.Border }
-    rect conversationDivider (300, 0, 1, 100%) { fill: Files.Border }
     rect topRule (0, 55, 100%, 1) { fill: Files.Border }
+  }
+
+  layer Conversation {
+    rect conversationDivider (300, 0, 1, 100%) { fill: Files.Border }
     text thread (24, 34) "发布面板设计" { size: 14 weight: 600 color: Files.Text }
     rect bubble (35, 83, 240, 40) { radius: 15 fill: Files.Surface }
     text request (51, 108) "看看不同设备上的发布页面" { size: 13 color: Files.Text }
@@ -57,112 +60,238 @@ region FileViews "右侧文件视图" (1180, 682) {
     text close (end(233), 34) "×" { size: 17 align: end color: Files.Muted }
   }
 
-  layer GalleryGrid {
-    text heading (328, 96) "全部 Region" { size: 16 weight: 600 color: Files.Text }
-    GridZoom zoom (end(242), 73, 104, 34)
-    rect search (end(358), 73, 174, 34) { fill: Files.Surface stroke: Files.Border radius: 9 }
-    text searchLabel (end(518), 95) "筛选 Region 或状态" { size: 13 color: Files.Muted }
-    text groupLabel (328, 146) "发布流程" { size: 13 weight: 600 color: Files.Text }
-    rect tile (328, 163, 240, 190) { fill: Files.Surface stroke: Files.Border radius: 12 }
-    scale ReleasePanel panel (346, 178, 204.8, 115.2) { state: "Default" }
-    text name (344, 318) "发布面板" { size: 14 weight: 600 color: Files.Text }
-    text states (344, 338) "默认 · 提交中" { size: 12 color: Files.Muted }
-    rect secondaryTile (584, 163, 224, 190) { fill: Files.Surface stroke: Files.Border radius: 12 }
-    rect button (628, 212, 136, 40) { fill: Files.Accent radius: 9 }
-    text buttonLabel (696, 237) "发布" { size: 14 align: center color: Files.White }
-    text secondaryName (600, 318) "主按钮" { size: 14 weight: 600 color: Files.Text }
-    text size (600, 338) "136 × 40" { size: 12 color: Files.Muted }
-  }
-
-  layer CompareNavigation {
-    text overview (328, 95) "全部 Region" { size: 14 color: Files.Accent }
-    text separator (425, 95) "›" { size: 14 color: Files.Muted }
-    text title (445, 95) "发布面板" { size: 14 weight: 600 color: Files.Text }
-  }
-
-  layer GalleryCompare {
-    GridZoom zoom (end(242), 73, 104, 34)
-    rect defaultTile (328, 163, 240, 190) { fill: Files.Surface stroke: Files.Border radius: 12 }
-    rect pendingTile (584, 163, 240, 190) { fill: Files.Surface stroke: Files.Border radius: 12 }
-    scale ReleasePanel ready (346, 178, 204.8, 115.2) { state: "Default" }
-    scale ReleasePanel pending (602, 178, 204.8, 115.2) { state: "Pending" }
-    text defaultLabel (344, 327) "默认" { size: 14 color: Files.Text }
-    text pendingLabel (600, 327) "提交中" { size: 14 color: Files.Text }
-  }
-
-  layer CompactCompare {
-    GridZoom zoom (end(242), 73, 104, 34) { level: "75%" }
-    rect defaultTile (328, 163, 180, 142) { fill: Files.Surface stroke: Files.Border radius: 12 }
-    rect pendingTile (524, 163, 180, 142) { fill: Files.Surface stroke: Files.Border radius: 12 }
-    scale ReleasePanel ready (341.2, 174, 153.6, 86.4) { state: "Default" }
-    scale ReleasePanel pending (537.2, 174, 153.6, 86.4) { state: "Pending" }
-    text defaultLabel (344, 286) "默认" { size: 14 color: Files.Text }
-    text pendingLabel (540, 286) "提交中" { size: 14 color: Files.Text }
-  }
-
-  layer PreviewNavigation {
-    text overview (328, 95) "全部 Region" { size: 14 color: Files.Accent }
-    text separator (425, 95) "›" { size: 14 color: Files.Muted }
-    text comparison (445, 95) "发布面板" { size: 14 color: Files.Accent }
-    text secondSeparator (511, 95) "›" { size: 14 color: Files.Muted }
-    text size (end(242), 95) "640 × 360" { size: 13 color: Files.Muted align: end }
-  }
-
-  layer PreviewPending {
-    text current (531, 95) "提交中" { size: 14 weight: 600 color: Files.Text }
-    PreviewStage stage (328, 127, toEnd(362), 306) { state: "Pending" }
-    StateThumbnail ready (end(242), 127, 104, 92) { state: "Ready" }
-    StateThumbnail pending (end(242), 231, 104, 92) { state: "PendingSelected" }
-  }
-
-  layer PreviewReady {
-    text current (531, 95) "默认" { size: 14 weight: 600 color: Files.Text }
-    PreviewStage stage (328, 127, toEnd(362), 306) { state: "Ready" }
-    StateThumbnail ready (end(242), 127, 104, 92) { state: "ReadySelected" }
-    StateThumbnail pending (end(242), 231, 104, 92) { state: "Pending" }
-  }
-
-  layer ProjectControls {
-    text project (328, 96) "项目画布" { size: 18 weight: 600 color: Files.Text }
-    FilterChip page (328, 111, 108, 32) { label: "所有页面" }
-    FilterChip device (444, 111, 108, 32) { label: "所有设备" }
-    text groupLabel (328, 175) "发布 / 确认" { size: 14 weight: 600 color: Files.Text }
-  }
-
-  layer ProjectSaved {
-    ProjectBoards boards (328, 193, toEnd(242), 174) { state: "Saved" }
-    rect edit (328, end(24), 130, 34) { fill: Files.White stroke: Files.Border radius: 8 }
-    text editLabel (393, end(36)) "编辑工程配置" { size: 13 align: center color: Files.Accent }
-  }
-
-  layer ProjectDraft {
-    ProjectBoards boards (328, 193, toEnd(242), 174) { state: "Draft" }
-  }
-
-  layer ConfigValid {
-    ConfigEditor edit (328, end(24), toEnd(242), 268) { state: "Valid" }
-  }
-
-  layer ConfigProblem {
-    ConfigEditor edit (328, end(24), toEnd(242), 268) { state: "Invalid" }
-  }
-
   layer ProjectSource {
     text file (328, 34) "lloom.design.json" { size: 15 weight: 600 color: Files.Text }
     text design (end(266), 34) "返回项目画布" { size: 13 align: end color: Files.Accent }
     text close (end(233), 34) "×" { size: 17 align: end color: Files.Muted }
-    JsonConfig source (328, 79, toEnd(242), 156) { widthValue: "1280" }
   }
 
-  state Gallery "组件画廊" { Host GalleryFiles GalleryHeader GalleryGrid }
-  state Compare "状态对照" { Host GalleryFiles GalleryHeader CompareNavigation GalleryCompare }
-  state CompareCompact "状态对照 · 75%" { Host GalleryFiles GalleryHeader CompareNavigation CompactCompare }
-  state Preview "组件预览 · 提交中" { Host GalleryFiles GalleryHeader PreviewNavigation PreviewPending }
-  state PreviewDefault "组件预览 · 默认" { Host GalleryFiles GalleryHeader PreviewNavigation PreviewReady }
-  state Project "项目画布" { Host ProjectFiles ProjectHeader ProjectControls ProjectSaved }
-  state Config "编辑工程配置" { Host ProjectFiles ProjectHeader ProjectControls ProjectDraft ConfigValid }
-  state ConfigInvalid "配置无效" { Host ProjectFiles ProjectHeader ProjectControls ProjectDraft ConfigProblem }
-  state Source "查看工程源码" { Host ProjectFiles ProjectSource }
+  layer HostFiles {
+    FileList files (end(0), 0, 214, 224) { state: "Neutral" }
+  }
+
+  layer SideHeader {
+    text title (328, 34) "预览" { size: 15 weight: 600 color: Files.Text }
+    text source (end(266), 34) "查看源码" { size: 13 align: end color: Files.Accent }
+    text close (end(233), 34) "×" { size: 17 align: end color: Files.Muted }
+  }
+
+  layer WindowHeader {
+    text title (28, 34) "预览" { size: 15 weight: 600 color: Files.Text }
+    text source (end(266), 34) "查看源码" { size: 13 align: end color: Files.Accent }
+    text close (end(233), 34) "×" { size: 17 align: end color: Files.Muted }
+  }
+
+  layer ContentGallery {
+    GallerySide panel (300, 56, toEnd(214), toEnd(0)) { state: "Gallery" }
+  }
+
+  layer ContentCompare {
+    GallerySide panel (300, 56, toEnd(214), toEnd(0)) { state: "Compare" }
+  }
+
+  layer ContentCompareCompact {
+    GallerySide panel (300, 56, toEnd(214), toEnd(0)) { state: "CompareCompact" }
+  }
+
+  layer ContentPreview {
+    GallerySide panel (300, 56, toEnd(214), toEnd(0)) { state: "Preview" }
+  }
+
+  layer ContentPreviewDefault {
+    GallerySide panel (300, 56, toEnd(214), toEnd(0)) { state: "PreviewDefault" }
+  }
+
+  layer ContentProject {
+    ProjectSide panel (300, 56, toEnd(214), toEnd(0)) { state: "Project" }
+  }
+
+  layer ContentConfig {
+    ProjectSide panel (300, 56, toEnd(214), toEnd(0)) { state: "Config" }
+  }
+
+  layer ContentConfigInvalid {
+    ProjectSide panel (300, 56, toEnd(214), toEnd(0)) { state: "ConfigInvalid" }
+  }
+
+  layer ContentSource {
+    ProjectSide panel (300, 56, toEnd(214), toEnd(0)) { state: "Source" }
+  }
+
+  layer WindowGallery {
+    GalleryWindow panel (0, 56, toEnd(214), toEnd(0)) { state: "Gallery" }
+  }
+
+  layer WindowProject {
+    ProjectWindow panel (0, 56, toEnd(214), toEnd(0)) { state: "Project" }
+  }
+
+  state Gallery "组件画廊" { Shell Conversation GalleryFiles GalleryHeader ContentGallery }
+  state Compare "状态对照" { Shell Conversation GalleryFiles GalleryHeader ContentCompare }
+  state CompareCompact "状态对照 · 75%" { Shell Conversation GalleryFiles GalleryHeader ContentCompareCompact }
+  state Preview "组件预览 · 提交中" { Shell Conversation GalleryFiles GalleryHeader ContentPreview }
+  state PreviewDefault "组件预览 · 默认" { Shell Conversation GalleryFiles GalleryHeader ContentPreviewDefault }
+  state Project "项目画布" { Shell Conversation ProjectFiles ProjectHeader ContentProject }
+  state Config "编辑工程配置" { Shell Conversation ProjectFiles ProjectHeader ContentConfig }
+  state ConfigInvalid "配置无效" { Shell Conversation ProjectFiles ProjectHeader ContentConfigInvalid }
+  state Source "查看工程源码" { Shell Conversation ProjectFiles ProjectSource ContentSource }
+  state GalleryWindow "独立窗口 · 组件画廊" { Shell HostFiles WindowHeader WindowGallery }
+  state ProjectWindow "独立窗口 · 项目画布" { Shell HostFiles WindowHeader WindowProject }
+  state SideBackground "对话侧窗外观" { Shell Conversation HostFiles SideHeader }
+  state WindowBackground "独立窗口外观" { Shell HostFiles WindowHeader }
+}
+
+@entry
+@page("文件视图/组件画廊")
+@device("对话侧窗")
+region GallerySide {
+  layer Gallery { GalleryContent body (0, 0, 100%, 100%) { state: "Gallery" } }
+  layer Compare { GalleryContent body (0, 0, 100%, 100%) { state: "Compare" } }
+  layer CompareCompact { GalleryContent body (0, 0, 100%, 100%) { state: "CompareCompact" } }
+  layer Preview { GalleryContent body (0, 0, 100%, 100%) { state: "Preview" } }
+  layer PreviewDefault { GalleryContent body (0, 0, 100%, 100%) { state: "PreviewDefault" } }
+  state Gallery "组件画廊" { Gallery }
+  state Compare "状态对照" { Compare }
+  state CompareCompact "状态对照 · 75%" { CompareCompact }
+  state Preview "组件预览 · 提交中" { Preview }
+  state PreviewDefault "组件预览 · 默认" { PreviewDefault }
+}
+
+@page("文件视图/组件画廊")
+@device("独立窗口")
+region GalleryWindow {
+  layer Gallery { GalleryContent body (0, 0, 100%, 100%) { state: "Gallery" } }
+  layer Compare { GalleryContent body (0, 0, 100%, 100%) { state: "Compare" } }
+  layer CompareCompact { GalleryContent body (0, 0, 100%, 100%) { state: "CompareCompact" } }
+  layer Preview { GalleryContent body (0, 0, 100%, 100%) { state: "Preview" } }
+  layer PreviewDefault { GalleryContent body (0, 0, 100%, 100%) { state: "PreviewDefault" } }
+  state Gallery "组件画廊" { Gallery }
+  state Compare "状态对照" { Compare }
+  state CompareCompact "状态对照 · 75%" { CompareCompact }
+  state Preview "组件预览 · 提交中" { Preview }
+  state PreviewDefault "组件预览 · 默认" { PreviewDefault }
+}
+
+region GalleryContent (666, 626) {
+  layer GalleryGrid {
+    text heading (28, 40) "全部 Region" { size: 16 weight: 600 color: Files.Text }
+    GridZoom zoom (end(28), 17, 104, 34)
+    rect search (end(144), 17, 174, 34) { fill: Files.Surface stroke: Files.Border radius: 9 }
+    text searchLabel (end(304), 39) "筛选 Region 或状态" { size: 13 color: Files.Muted }
+    text groupLabel (28, 90) "发布流程" { size: 13 weight: 600 color: Files.Text }
+    rect tile (28, 107, 240, 190) { fill: Files.Surface stroke: Files.Border radius: 12 }
+    scale ReleasePanel panel (46, 122, 204.8, 115.2) { state: "Default" }
+    text name (44, 262) "发布面板" { size: 14 weight: 600 color: Files.Text }
+    text states (44, 282) "默认 · 提交中" { size: 12 color: Files.Muted }
+    rect secondaryTile (284, 107, 224, 190) { fill: Files.Surface stroke: Files.Border radius: 12 }
+    rect button (328, 156, 136, 40) { fill: Files.Accent radius: 9 }
+    text buttonLabel (396, 181) "发布" { size: 14 align: center color: Files.White }
+    text secondaryName (300, 262) "主按钮" { size: 14 weight: 600 color: Files.Text }
+    text size (300, 282) "136 × 40" { size: 12 color: Files.Muted }
+  }
+  layer CompareNavigation {
+    text overview (28, 39) "全部 Region" { size: 14 color: Files.Accent }
+    text separator (125, 39) "›" { size: 14 color: Files.Muted }
+    text title (145, 39) "发布面板" { size: 14 weight: 600 color: Files.Text }
+  }
+  layer GalleryCompare {
+    GridZoom zoom (end(28), 17, 104, 34)
+    rect defaultTile (28, 107, 240, 190) { fill: Files.Surface stroke: Files.Border radius: 12 }
+    rect pendingTile (284, 107, 240, 190) { fill: Files.Surface stroke: Files.Border radius: 12 }
+    scale ReleasePanel ready (46, 122, 204.8, 115.2) { state: "Default" }
+    scale ReleasePanel pending (302, 122, 204.8, 115.2) { state: "Pending" }
+    text defaultLabel (44, 271) "默认" { size: 14 color: Files.Text }
+    text pendingLabel (300, 271) "提交中" { size: 14 color: Files.Text }
+  }
+  layer CompactCompare {
+    GridZoom zoom (end(28), 17, 104, 34) { level: "75%" }
+    rect defaultTile (28, 107, 180, 142) { fill: Files.Surface stroke: Files.Border radius: 12 }
+    rect pendingTile (224, 107, 180, 142) { fill: Files.Surface stroke: Files.Border radius: 12 }
+    scale ReleasePanel ready (41.2, 118, 153.6, 86.4) { state: "Default" }
+    scale ReleasePanel pending (237.2, 118, 153.6, 86.4) { state: "Pending" }
+    text defaultLabel (44, 230) "默认" { size: 14 color: Files.Text }
+    text pendingLabel (240, 230) "提交中" { size: 14 color: Files.Text }
+  }
+  layer PreviewNavigation {
+    text overview (28, 39) "全部 Region" { size: 14 color: Files.Accent }
+    text separator (125, 39) "›" { size: 14 color: Files.Muted }
+    text comparison (145, 39) "发布面板" { size: 14 color: Files.Accent }
+    text secondSeparator (211, 39) "›" { size: 14 color: Files.Muted }
+    text size (end(28), 39) "640 × 360" { size: 13 color: Files.Muted align: end }
+  }
+  layer PreviewPending {
+    text current (231, 39) "提交中" { size: 14 weight: 600 color: Files.Text }
+    PreviewStage stage (28, 71, toEnd(148), 306) { state: "Pending" }
+    StateThumbnail ready (end(28), 71, 104, 92) { state: "Ready" }
+    StateThumbnail pending (end(28), 175, 104, 92) { state: "PendingSelected" }
+  }
+  layer PreviewReady {
+    text current (231, 39) "默认" { size: 14 weight: 600 color: Files.Text }
+    PreviewStage stage (28, 71, toEnd(148), 306) { state: "Ready" }
+    StateThumbnail ready (end(28), 71, 104, 92) { state: "ReadySelected" }
+    StateThumbnail pending (end(28), 175, 104, 92) { state: "Pending" }
+  }
+  state Gallery "组件画廊" { GalleryGrid }
+  state Compare "状态对照" { CompareNavigation GalleryCompare }
+  state CompareCompact "状态对照 · 75%" { CompareNavigation CompactCompare }
+  state Preview "组件预览 · 提交中" { PreviewNavigation PreviewPending }
+  state PreviewDefault "组件预览 · 默认" { PreviewNavigation PreviewReady }
+}
+
+@page("文件视图/项目画布")
+@device("对话侧窗")
+region ProjectSide {
+  layer Project { ProjectContent body (0, 0, 100%, 100%) { state: "Project" } }
+  layer Config { ProjectContent body (0, 0, 100%, 100%) { state: "Config" } }
+  layer ConfigInvalid { ProjectContent body (0, 0, 100%, 100%) { state: "ConfigInvalid" } }
+  layer Source { ProjectContent body (0, 0, 100%, 100%) { state: "Source" } }
+  state Project "项目画布" { Project }
+  state Config "编辑工程配置" { Config }
+  state ConfigInvalid "配置无效" { ConfigInvalid }
+  state Source "查看工程源码" { Source }
+}
+
+@page("文件视图/项目画布")
+@device("独立窗口")
+region ProjectWindow {
+  layer Project { ProjectContent body (0, 0, 100%, 100%) { state: "Project" } }
+  layer Config { ProjectContent body (0, 0, 100%, 100%) { state: "Config" } }
+  layer ConfigInvalid { ProjectContent body (0, 0, 100%, 100%) { state: "ConfigInvalid" } }
+  layer Source { ProjectContent body (0, 0, 100%, 100%) { state: "Source" } }
+  state Project "项目画布" { Project }
+  state Config "编辑工程配置" { Config }
+  state ConfigInvalid "配置无效" { ConfigInvalid }
+  state Source "查看工程源码" { Source }
+}
+
+region ProjectContent (666, 626) {
+  layer ProjectControls {
+    text project (28, 40) "项目画布" { size: 18 weight: 600 color: Files.Text }
+    FilterChip page (28, 55, 108, 32) { label: "所有页面" }
+    FilterChip device (144, 55, 108, 32) { label: "所有设备" }
+    text groupLabel (28, 119) "发布 / 确认" { size: 14 weight: 600 color: Files.Text }
+  }
+  layer ProjectSaved {
+    ProjectBoards boards (28, 137, toEnd(28), 174) { state: "Saved" }
+    rect edit (28, end(24), 130, 34) { fill: Files.White stroke: Files.Border radius: 8 }
+    text editLabel (93, end(36)) "编辑工程配置" { size: 13 align: center color: Files.Accent }
+  }
+  layer ProjectDraft {
+    ProjectBoards boards (28, 137, toEnd(28), 174) { state: "Draft" }
+  }
+  layer ConfigValid {
+    ConfigEditor edit (28, end(24), toEnd(28), 268) { state: "Valid" }
+  }
+  layer ConfigProblem {
+    ConfigEditor edit (28, end(24), toEnd(28), 268) { state: "Invalid" }
+  }
+  layer SourceBody {
+    JsonConfig source (28, 23, toEnd(28), 156) { widthValue: "1280" }
+  }
+  state Project "项目画布" { ProjectControls ProjectSaved }
+  state Config "编辑工程配置" { ProjectControls ProjectDraft ConfigValid }
+  state ConfigInvalid "配置无效" { ProjectControls ProjectDraft ConfigProblem }
+  state Source "查看工程源码" { SourceBody }
 }
 
 region GridZoom (104, 34) {
@@ -231,6 +360,7 @@ region FileList (214, 224) {
   }
 
   state Gallery { CatalogSelection FilesList }
+  state Neutral { FilesList }
   state Project { ConfigSelection FilesList }
 }
 

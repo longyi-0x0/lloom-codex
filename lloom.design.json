@@ -1,0 +1,17 @@
+{
+  "name": "Codex 插件",
+  "devices": {
+    "对话侧窗": {
+      "width": 1180,
+      "height": 682,
+      "background": "./assets/dialog.svg",
+      "viewport": { "x": 300, "y": 56, "width": 666, "height": 626 }
+    },
+    "独立窗口": {
+      "width": 1180,
+      "height": 682,
+      "background": "./assets/window.svg",
+      "viewport": { "x": 0, "y": 56, "width": 966, "height": 626 }
+    }
+  }
+}
