@@ -8,14 +8,12 @@ token Theme = {
   Secondary: #55535d
   Muted: #62606b
   Link: #5340ae
-  Brand: #5c44ca
-  BrandTint: #f0ecff
   Success: #186951
   Error: #a52b40
   ErrorTint: #fff1f3
 }
 
-/// 宿主控件为桌面端示意。通过状态查看插件目录和原生对话中的输出。
+/// 通过状态查看已有文件在 Codex 对话中的工具输出。
 @gallery("Codex 插件")
 region CodexPlugin "lloom for Codex" (860, 556) {
   minSize (760, 556)
@@ -23,21 +21,6 @@ region CodexPlugin "lloom for Codex" (860, 556) {
   layer Canvas {
     rect background (0, 0, 100%, 100%) { fill: Theme.Background }
     rect rule (0, 56, 100%, 1) { fill: Theme.Border }
-  }
-
-  layer Catalog {
-    text header (28, 34) "插件" { size: 14 weight: 600 color: Theme.Text }
-    LloomMark logo (64, 106, 52, 52)
-    text title (132, 130) "lloom" { size: 30 weight: 600 color: Theme.Text }
-    text byline (134, 152) "longyi-0x0" { size: 13 color: Theme.Muted }
-    rect install (end(64), 115, 86, 34) { fill: Theme.Text radius: 17 }
-    text installLabel (end(107), 137) "安装" { size: 13 weight: 600 align: center color: Theme.Background }
-    text summary (64, 203) "在 Codex 中预览、检查和修改 .lloom 设计。" { size: 16 color: Theme.Text }
-    text description (64, 231) "查看组件状态和画布尺寸，先对照草稿，再决定是否写回源码。" { size: 14 color: Theme.Secondary }
-    rect sectionRule (64, 264, toEnd(64), 1) { fill: Theme.Border }
-    text examples (64, 299) "试试这样问" { size: 15 weight: 600 color: Theme.Text }
-    PromptRow previewPrompt (64, 318, toEnd(64), 48) { label: "预览这个项目中的 .lloom 设计" }
-    PromptRow checkPrompt (64, 376, toEnd(64), 48) { label: "检查 .lloom 文件并定位问题" }
   }
 
   layer Conversation {
@@ -99,7 +82,6 @@ region CodexPlugin "lloom for Codex" (860, 556) {
     text next (76, 277) "修正状态中的图层引用后，可以重新检查并预览。" { size: 14 color: Theme.Text }
   }
 
-  state PluginListing "插件目录" { Canvas Catalog }
   state Preview "当前预览" { Canvas Conversation PreviewRequest PreviewResult }
   state Draft "待确认草稿" { Canvas Conversation EditRequest DraftResult }
   state Applied "已经写回" { Canvas Conversation ConfirmRequest AppliedResult }
@@ -107,22 +89,6 @@ region CodexPlugin "lloom for Codex" (860, 556) {
   state CheckFailed "检查失败" { Canvas Conversation CheckRequest CheckFailedResult }
 }
 
-region LloomMark (52, 52) {
-  layer Mark {
-    rect tile (0, 0, 100%, 100%) { fill: Theme.Brand radius: 13 }
-    path strands "M15 15 V33 H26 M23 15 V26 H36 M29 19 H36 V33 H29" { fill: none stroke: Theme.Background strokeWidth: 2.4 }
-  }
-}
-
-region PromptRow (732, 48) {
-  prop label = "预览这个项目中的 .lloom 设计"
-
-  layer Content {
-    rect border (0, 0, 100%, 100%) { fill: Theme.Background stroke: Theme.Border radius: 12 }
-    text label (16, 29) label { size: 14 color: Theme.Text }
-    text arrow (end(16), 30) "↗" { size: 17 align: end color: Theme.Muted }
-  }
-}
 
 region ResultHeading (740, 74) {
   prop label = "发布面板预览"

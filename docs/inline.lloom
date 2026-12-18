@@ -40,35 +40,35 @@ region InlineLloom "对话内直接渲染 lloom" (860, 514) {
   }
 
   layer Initial {
-    ResultFrame result (48, 98, toEnd(48), 316) { state: "Preview" }
+    InlineResult result (48, 98, toEnd(48), 316) { state: "Preview" }
   }
 
   layer InitialHover {
-    ResultFrame result (48, 98, toEnd(48), 316) { state: "PreviewHover" }
+    InlineResult result (48, 98, toEnd(48), 316) { state: "PreviewHover" }
   }
 
   layer Source {
-    ResultFrame result (48, 98, toEnd(48), 316) { state: "Source" }
+    InlineResult result (48, 98, toEnd(48), 316) { state: "Source" }
   }
 
   layer SourceHover {
-    ResultFrame result (48, 98, toEnd(48), 316) { state: "SourceHover" }
+    InlineResult result (48, 98, toEnd(48), 316) { state: "SourceHover" }
   }
 
   layer Revision {
-    ResultFrame result (48, 98, toEnd(48), 316) { sky: "#d8c8ed" state: "Preview" }
+    InlineResult result (48, 98, toEnd(48), 316) { state: "Revised" }
   }
 
   layer Invalid {
-    ResultFrame result (48, 98, toEnd(48), 316) { state: "Invalid" }
+    InlineResult result (48, 98, toEnd(48), 316) { state: "Invalid" }
   }
 
   layer InvalidHover {
-    ResultFrame result (48, 98, toEnd(48), 316) { state: "InvalidHover" }
+    InlineResult result (48, 98, toEnd(48), 316) { state: "InvalidHover" }
   }
 
   layer Saved {
-    ResultFrame result (48, 98, toEnd(48), 316) { sky: "#d8c8ed" state: "Preview" }
+    InlineResult result (48, 98, toEnd(48), 316) { state: "Revised" }
     text feedback (48, 435) "已保存" { size: 13 color: Chat.Text }
     text file (102, 435) "mountain-lake.lloom" { size: 13 color: Chat.Accent }
   }
@@ -110,9 +110,50 @@ region InlineLloom "对话内直接渲染 lloom" (860, 514) {
   state Invalid "源码有误" { Host InvalidRequest Invalid }
   state InvalidHover "悬浮复制有误源码" { Host InvalidRequest InvalidHover }
   state Saved "按需保存为文件" { Host SaveRequest Saved }
+  state ConversationBackground "对话页宿主" { Host GenerateRequest }
   state Focus "全屏画布" { FocusArtwork }
   state FocusEditing "在画布上继续画" { FocusArtwork FocusControls FocusPrompt }
   state FocusRevised "原位查看改图结果" { FocusRevisedArtwork FocusControls FocusRevisedPrompt }
+}
+
+@page("对话/消息内预览")
+@device("Codex 对话页")
+region InlineResult {
+  layer Initial {
+    ResultFrame result (0, 0, 100%, 100%) { state: "Preview" }
+  }
+
+  layer InitialHover {
+    ResultFrame result (0, 0, 100%, 100%) { state: "PreviewHover" }
+  }
+
+  layer Source {
+    ResultFrame result (0, 0, 100%, 100%) { state: "Source" }
+  }
+
+  layer SourceHover {
+    ResultFrame result (0, 0, 100%, 100%) { state: "SourceHover" }
+  }
+
+  layer Revision {
+    ResultFrame result (0, 0, 100%, 100%) { sky: "#d8c8ed" state: "Preview" }
+  }
+
+  layer Invalid {
+    ResultFrame result (0, 0, 100%, 100%) { state: "Invalid" }
+  }
+
+  layer InvalidHover {
+    ResultFrame result (0, 0, 100%, 100%) { state: "InvalidHover" }
+  }
+
+  state Preview "消息内预览" { Initial }
+  state PreviewHover "悬浮预览操作" { InitialHover }
+  state Source "查看与复制源码" { Source }
+  state SourceHover "悬浮源码操作" { SourceHover }
+  state Revised "追改并重新渲染" { Revision }
+  state Invalid "源码有误" { Invalid }
+  state InvalidHover "悬浮复制有误源码" { InvalidHover }
 }
 
 region UserMessage (324, 36) {

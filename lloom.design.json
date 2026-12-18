@@ -12,6 +12,12 @@
       "height": 682,
       "background": "./assets/window.svg",
       "viewport": { "x": 0, "y": 56, "width": 966, "height": 626 }
+    },
+    "Codex 对话页": {
+      "width": 860,
+      "height": 514,
+      "background": "./assets/conversation.svg",
+      "viewport": { "x": 48, "y": 98, "width": 764, "height": 316 }
     }
   }
 }

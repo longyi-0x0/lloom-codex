@@ -17,9 +17,11 @@
 | MCP App UI 与 `apps` 映射 | 可以探索用于切换 Region、状态或尺寸的交互预览。`apps` 指向已注册的 MCP 服务映射。该方案需要额外验证本地工作区文件的访问方式和宿主支持。 | 后续 |
 | 生命周期 hooks | 本地安装的桌面插件可以注册生命周期事件。当前预览、诊断和写回均有明确的用户请求入口，首版无需随会话或工具事件运行。 | 暂缓 |
 
-插件目录、建议提示词的具体位置、输入框和聊天布局由 Codex 绘制。设计稿展示 lloom 提供的内容和状态，宿主区域用示意布局。官方文档：[Codex 插件](https://developers.openai.com/codex/plugins)、[插件打包](https://developers.openai.com/codex/plugins/build)、[MCP 配置](https://developers.openai.com/codex/mcp)。
+Codex 绘制插件详情页、安装按钮、建议提示词卡片和对话框。lloom 通过插件清单提供名称、简介、图标和建议提示词。设计稿展示 lloom 提供的内容和状态，宿主区域用示意布局。官方文档：[Codex 插件](https://developers.openai.com/codex/plugins)、[插件打包](https://developers.openai.com/codex/plugins/build)、[MCP 配置](https://developers.openai.com/codex/mcp)。
 
 ## 对话内生成与渲染
+
+工程里的「Codex 对话页」设备提供 860 × 514 的宿主外框。标题、请求气泡和输入框来自宿主背景。消息内预览独立设计为 764 × 316 的局部画布，放在宿主的 (48, 98)。结果区包含渲染内容和全屏、查看源码等操作。
 
 用户说「画一幅山湖晨雾，有日出和雪峰」，或直接粘贴一段 `lloom` 代码。Codex 将完整源码直接交给渲染工具，画面铺满消息结果区。右上角常驻「全屏」。指针进入画面时浮现「查看源码」和「另存为」，控件叠在画面上，避免画面移位。键盘焦点进入画面或轻触画面也会显示操作。用户可以全屏看图，再继续说「给天空换成淡紫色」。插画、流程图、布局草图和界面设计都可以用这条流程，无需工作区、工程配置或临时文件。
 
@@ -47,7 +49,7 @@
 
 ## 右侧文件视图
 
-在 Design Web 中打开本插件的根目录，即可按页面和设备查看文件视图。组件画廊和项目画布都在 [files.lloom](files.lloom) 中维护。对话侧窗提供 666 × 626 的局部画布，独立窗口收起对话栏后提供 966 × 626。设备外框为 1180 × 682，由 [工程配置](../lloom.design.json) 引用的 SVG 提供。SVG 来自 `FileViews` 的 `SideBackground` 和 `WindowBackground` 状态。
+在 Design Web 中打开本插件的根目录，即可按页面和设备查看文件视图。组件画廊和项目画布都在 [files.lloom](files.lloom) 中维护。对话侧窗提供 666 × 626 的局部画布，独立窗口收起对话栏后提供 966 × 626。设备外框为 1180 × 682，由 [工程配置](../lloom.design.json) 引用的 SVG 提供。
 
 用户点击右侧「文件」中的文件即可查看设计，无需先在对话中调用技能。切换文件时，右侧标题和内容跟随选中的真实文件。侧栏保持当前文件选中，关闭预览回到文件列表。普通文件沿用宿主的打开方式，同一工作区的同名文件按完整路径区分。
 
@@ -86,7 +88,6 @@ VS Code 通过 `contributes.customEditors` 为两类文件注册默认视图。�
 
 | 设计状态 | 用户看到的内容 | 工具与行为 |
 | --- | --- | --- |
-| `PluginListing` | 插件名称、用途和两条起始任务。 | 宿主使用插件元数据呈现入口。 |
 | `Preview` | 文件、Region、状态、尺寸和当前 PNG。 | 需要时用 `lloom.outline` 确认目标，再用 `lloom.check` 和 `lloom.render` 读取当前版本。 |
 | `Draft` | 草稿 PNG、修改摘要、检查结果和待确认提示。 | 用 `lloom.propose` 生成 `proposalId`，再对该提案运行 `lloom.check` 和 `lloom.render`。用户通过对话确认写回。 |
 | `Applied` | 已写回的源码链接和改动摘要。 | `lloom.apply` 成功后报告结果。 |
@@ -106,8 +107,7 @@ node apps/cli/cli.cjs check .lib/lloom-plugin/codex/docs/inline.lloom
 node apps/cli/cli.cjs render .lib/lloom-plugin/codex/docs/inline.lloom --state Preview
 node apps/cli/cli.cjs render .lib/lloom-plugin/codex/docs/inline.lloom --state PreviewHover
 node apps/cli/cli.cjs render .lib/lloom-plugin/codex/docs/inline.lloom --state SourceHover
-node apps/cli/cli.cjs render .lib/lloom-plugin/codex/docs/files.lloom --state Gallery
-node apps/cli/cli.cjs render .lib/lloom-plugin/codex/docs/files.lloom --state ConfigInvalid
-node apps/cli/cli.cjs render .lib/lloom-plugin/codex/docs/codex.lloom --state PluginListing
+node apps/cli/cli.cjs render .lib/lloom-plugin/codex/docs/files.lloom --target GallerySide --state Gallery
+node apps/cli/cli.cjs render .lib/lloom-plugin/codex/docs/files.lloom --target ProjectSide --state ConfigInvalid
 node apps/cli/cli.cjs render .lib/lloom-plugin/codex/docs/codex.lloom --state Draft --width 1040
 ```
