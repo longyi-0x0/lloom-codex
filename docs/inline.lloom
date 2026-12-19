@@ -117,7 +117,7 @@ region InlineLloom "对话内直接渲染 lloom" (860, 514) {
 }
 
 @page("对话/消息内预览")
-@device("Codex 对话页")
+@viewport("Codex 对话页")
 region InlineResult {
   layer Initial {
     ResultFrame result (0, 0, 100%, 100%) { state: "Preview" }

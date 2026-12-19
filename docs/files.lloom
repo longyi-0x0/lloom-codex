@@ -16,7 +16,7 @@ token Files = {
 
 @entry
 @page("文件视图/组件画廊")
-@device("对话侧窗")
+@viewport("对话侧窗")
 region GallerySide {
   layer Gallery { GalleryContent body (0, 0, 100%, 100%) { state: "Gallery" } }
   layer Compare { GalleryContent body (0, 0, 100%, 100%) { state: "Compare" } }
@@ -31,7 +31,7 @@ region GallerySide {
 }
 
 @page("文件视图/组件画廊")
-@device("独立窗口")
+@viewport("独立窗口")
 region GalleryWindow {
   layer Gallery { GalleryContent body (0, 0, 100%, 100%) { state: "Gallery" } }
   layer Compare { GalleryContent body (0, 0, 100%, 100%) { state: "Compare" } }
@@ -112,7 +112,7 @@ region GalleryContent (666, 626) {
 }
 
 @page("文件视图/项目画布")
-@device("对话侧窗")
+@viewport("对话侧窗")
 region ProjectSide {
   layer Project { ProjectContent body (0, 0, 100%, 100%) { state: "Project" } }
   layer Config { ProjectContent body (0, 0, 100%, 100%) { state: "Config" } }
@@ -125,7 +125,7 @@ region ProjectSide {
 }
 
 @page("文件视图/项目画布")
-@device("独立窗口")
+@viewport("独立窗口")
 region ProjectWindow {
   layer Project { ProjectContent body (0, 0, 100%, 100%) { state: "Project" } }
   layer Config { ProjectContent body (0, 0, 100%, 100%) { state: "Config" } }
@@ -141,7 +141,7 @@ region ProjectContent (666, 626) {
   layer ProjectControls {
     text project (28, 40) "项目画布" { size: 18 weight: 600 color: Files.Text }
     FilterChip page (28, 55, 108, 32) { label: "所有页面" }
-    FilterChip device (144, 55, 108, 32) { label: "所有设备" }
+    FilterChip device (144, 55, 108, 32) { label: "所有视窗" }
     text groupLabel (28, 119) "发布 / 确认" { size: 14 weight: 600 color: Files.Text }
   }
   layer ProjectSaved {

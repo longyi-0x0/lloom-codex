@@ -51,16 +51,22 @@ region CodexPlugin "lloom for Codex" (860, 556) {
     text request (end(357), 102) "@lloom 检查发布面板的设计文件" { size: 14 color: Theme.Text }
   }
 
-  layer PreviewResult {
+  layer PreviewMetadata {
     ResultHeading title (60, 140, toEnd(60), 74) { label: "发布面板预览" }
-    PreviewImage panel (60, 229, toEnd(60), 210)
     text status (60, 466) "检查通过，当前状态没有诊断。" { size: 13 color: Theme.Success }
   }
 
-  layer DraftResult {
+  layer PreviewResult {
+    ToolPreview panel (60, 229, toEnd(60), 210) { state: "Preview" }
+  }
+
+  layer DraftMetadata {
     ResultHeading title (60, 140, toEnd(60), 74) { label: "发布面板草稿" }
-    PreviewImage panel (60, 229, toEnd(60), 210) { action: "开始发布" }
     text diff (60, 466) "主按钮文案由「发布」改为「开始发布」。检查通过，等待确认写回。" { size: 13 color: Theme.Secondary }
+  }
+
+  layer DraftResult {
+    ToolPreview panel (60, 229, toEnd(60), 210) { state: "Draft" }
   }
 
   layer AppliedResult {
@@ -82,13 +88,23 @@ region CodexPlugin "lloom for Codex" (860, 556) {
     text next (76, 277) "修正状态中的图层引用后，可以重新检查并预览。" { size: 14 color: Theme.Text }
   }
 
-  state Preview "当前预览" { Canvas Conversation PreviewRequest PreviewResult }
-  state Draft "待确认草稿" { Canvas Conversation EditRequest DraftResult }
+  state Preview "当前预览" { Canvas Conversation PreviewRequest PreviewMetadata PreviewResult }
+  state Draft "待确认草稿" { Canvas Conversation EditRequest DraftMetadata DraftResult }
+  state ToolBackground "工具结果宿主" { Canvas Conversation PreviewRequest PreviewMetadata }
   state Applied "已经写回" { Canvas Conversation ConfirmRequest AppliedResult }
   state Stale "草稿已过期" { Canvas Conversation ConfirmRequest StaleResult }
   state CheckFailed "检查失败" { Canvas Conversation CheckRequest CheckFailedResult }
 }
 
+
+@page("对话/工具结果预览")
+@viewport("Codex 工具结果")
+region ToolPreview {
+  layer Preview { PreviewImage panel (0, 0, 100%, 100%) }
+  layer Draft { PreviewImage panel (0, 0, 100%, 100%) { action: "开始发布" } }
+  state Preview "当前预览" { Preview }
+  state Draft "待确认草稿" { Draft }
+}
 
 region ResultHeading (740, 74) {
   prop label = "发布面板预览"

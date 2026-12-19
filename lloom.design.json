@@ -1,6 +1,6 @@
 {
   "name": "Codex 插件",
-  "devices": {
+  "windows": {
     "对话侧窗": {
       "width": 1180,
       "height": 682,
@@ -18,6 +18,12 @@
       "height": 514,
       "background": "./assets/conversation.svg",
       "viewport": { "x": 48, "y": 98, "width": 764, "height": 316 }
+    },
+    "Codex 工具结果": {
+      "width": 860,
+      "height": 556,
+      "background": "./assets/tool-result.svg",
+      "viewport": { "x": 60, "y": 229, "width": 740, "height": 210 }
     }
   }
 }
