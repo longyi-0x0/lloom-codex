@@ -284,14 +284,14 @@ region JsonConfig (578, 156) {
 
   layer Content {
     rect editor (0, 0, 100%, 100%) { fill: Files.Surface stroke: Files.Border radius: 8 }
-    text start (14, 22) "{" { size: 13 color: Files.Text }
-    text devices (28, 43) "\"devices\": {" { size: 13 color: Files.Text }
+    text start (14, 22) "{ \"name\": \"Demo\"," { size: 13 color: Files.Text }
+    text surfaces (28, 43) "\"surfaces\": {" { size: 13 color: Files.Text }
     text desktop (42, 64) "\"desktop\": {" { size: 13 color: Files.Text }
     text widthKey (56, 85) "\"width\":" { size: 13 color: Files.Text }
     text widthNumber (108, 85) widthValue { size: 13 color: widthColor }
     text height (144, 85) ", \"height\": 900" { size: 13 color: Files.Text }
     text mobile (42, 106) "}, \"mobile\": { \"width\": 390, \"height\": 844 }" { size: 13 color: Files.Text }
-    text devicesEnd (28, 127) "}" { size: 13 color: Files.Text }
+    text surfacesEnd (28, 127) "}" { size: 13 color: Files.Text }
     text close (14, 147) "}" { size: 13 color: Files.Text }
   }
 }

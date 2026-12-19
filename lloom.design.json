@@ -1,6 +1,6 @@
 {
   "name": "Codex 插件",
-  "windows": {
+  "surfaces": {
     "对话侧窗": {
       "width": 1180,
       "height": 682,
