@@ -1,0 +1,49 @@
+name: Sync lloom-document
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-lloom-skill
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'longyi-0x0/lloom-codex' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          path: plugin
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: longyi-0x0/lloom
+          ref: main
+          path: upstream
+          sparse-checkout: skills/lloom-document
+          persist-credentials: false
+      - name: Mirror the skill and push changes
+        working-directory: plugin
+        shell: bash
+        run: |
+          skill=skills/lloom-document
+          test -s "../upstream/$skill/SKILL.md"
+          mkdir -p "$skill"
+          rsync -a --delete "../upstream/$skill/" "$skill/"
+          git add -A -- "$skill"
+          if git diff --cached --quiet; then
+            echo "lloom-document is up to date"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Sync lloom-document from longyi-0x0/lloom@$(git -C ../upstream rev-parse HEAD)"
+          git push origin HEAD:main
