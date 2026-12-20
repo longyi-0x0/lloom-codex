@@ -1,4 +1,5 @@
 import { createSceneIndex } from "@lonyi/lloom-scene";
+import { commentWorkspace } from "./comments.mjs";
 import { pageKey, projectNavigation } from "./project-nav.mjs";
 import { machineView, ordinary, projectOverview, spatialView } from "./page-workspace.mjs";
 import { mountReview, mountAcceptance } from "./review-view.mjs";
@@ -379,6 +380,7 @@ export function mountGlobal(root, host) {
   const views = new Map();
   const graphLayouts = new Map();
   const overviewPositions = new Map();
+  const commentSessions = new Map();
   const previews = new Map();
   const viewKey = (project, page) => JSON.stringify([project.path, pageKey(page)]);
   const rememberView = () => {
@@ -440,7 +442,7 @@ export function mountGlobal(root, host) {
     state.navigation.panel = undefined;
     Object.assign(state, { page: undefined, view: undefined, ...selection, project, screen: "project", running: undefined,
       overview: !requested, flow: false, sideTab: undefined, graphScope: undefined, overviewSelected: page && pageKey(page),
-      error: selection.error || error, note: undefined, source: undefined, quote: undefined });
+      error: selection.error || error, note: undefined, source: undefined, quote: undefined, comments: false });
     state.recent = [record, ...state.recent.filter(item => item.path !== record.path)].slice(0, 8);
     if (state.overview) void loadPreviews(project);
   }
@@ -453,7 +455,7 @@ export function mountGlobal(root, host) {
     });
     if (state.request !== request) return;
     if (state.running) selection.view.mode = "run";
-    Object.assign(state, selection, { note: undefined, overview: false, flow: false, sideTab: undefined, graphScope: undefined, overviewSelected: pageKey(item) });
+    Object.assign(state, selection, { note: undefined, overview: false, flow: false, sideTab: undefined, graphScope: undefined, overviewSelected: pageKey(item), comments: false });
   });
   const create = title => loadState(state, render, async request => {
     const { project, page } = state;
@@ -467,7 +469,7 @@ export function mountGlobal(root, host) {
     state.navigation.panel = undefined;
     state.navigation.query = "";
     state.navigation.folded.delete(platform);
-    Object.assign(state, selection, { project: result.project, running: undefined, note: undefined, overview: false, graphScope: undefined });
+    Object.assign(state, selection, { project: result.project, running: undefined, note: undefined, overview: false, graphScope: undefined, comments: false });
   });
   function show(screen) {
     state.screen = screen;
@@ -589,6 +591,30 @@ export function mountGlobal(root, host) {
     const scroll = priorTree?.scrollTop ?? 0;
     const previousSelection = priorTree?.querySelector('[aria-current="page"]')?.title;
     const tree = projectNavigation(state, { render, toPage, activateProject, choose, create });
+    function showOverview() {
+      rememberView();
+      Object.assign(state, { overview: true, flow: false, sideTab: undefined, comments: false });
+      render();
+      void loadPreviews(project);
+    }
+    if (state.comments && current && page) {
+      const commentKey = JSON.stringify([viewKey(project, page), current.snapshot.revision, current.state, [...current.instanceStates ?? []]]);
+      const session = commentSessions.get(commentKey) ?? { notes: [], nextId: 1, color: "#ff624d", label: "", preview: false };
+      commentSessions.set(commentKey, session);
+      const context = { ...reference(current), project: project.path, page: page.page, platform: page.platform,
+        surface: page.surface, ...(page.name && { viewport: page.name }) };
+      const comments = commentWorkspace(current, page, context, session, {
+        render,
+        overview: showOverview,
+        exit() {
+          state.comments = false;
+          render();
+          root.querySelector(".project-comments-open")?.focus();
+        },
+      });
+      replace(root, element("div", { class: "global-layout" }, tree, comments));
+      return;
+    }
     const run = current && button(state.running ? "退出流程" : [element("span", { "aria-hidden": "true" }, "▷"), "运行流程"], () => {
       if (state.running) {
         ({ page: state.page, view: state.view } = state.running);
@@ -693,14 +719,17 @@ export function mountGlobal(root, host) {
       },
     }) : element("section", { class: "empty" }, text("工程没有已绑定视口的页面。"));
     replace(root, element("div", { class: "global-layout" }, tree, element("section", { class: "global-main" },
-      element("header", { class: "project-global-header" }, group(button("全景", () => {
-        rememberView();
-        state.overview = true; state.flow = false; state.sideTab = undefined;
-        render();
-        void loadPreviews(project);
-      }, { "aria-pressed": String(state.overview) }),
-      button("画布", () => { state.overview = false; state.flow = false; state.sideTab = undefined; render(); }, { "aria-pressed": String(!state.overview && !state.flow), disabled: !current }),
-      button("流程", showFlow, { "aria-pressed": String(state.flow) })), run),
+      element("header", { class: "project-global-header" },
+        element("div", { class: "project-global-trail" },
+          state.overview ? element("strong", {}, "全景") : button("‹ 全景", showOverview),
+          !state.overview && element("span", {}, state.flow ? "页面流程" : page?.page.split("/").at(-1))),
+        !state.running && !state.overview && !state.flow && current && button("➤ 评论", () => {
+          state.comments = true;
+          render();
+          root.querySelector(".comment-artwork")?.focus();
+        }, { class: "project-comments-open", "aria-label": "评论" }),
+        !state.running && state.overview && button("查看流程", showFlow, { class: "project-flow-open" }),
+        run),
       state.navigation.panel !== "create" && feedback(state),
       board, state.running && group(transitions.filter(flow => !flow.event).map(flow => button(flow.label, () => transition(flow)))),
       project.truncated && text("目录较大，部分页面未索引。"),

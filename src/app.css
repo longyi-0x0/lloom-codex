@@ -426,9 +426,10 @@ button.card, .matrix section {
 .global-main { --project-inspector: clamp(218px, 29.5%, 261.44px); }
 .global-main .global-page-workspace { grid-template-columns: minmax(0, 1fr) var(--project-inspector); min-height: calc(100vh - 40px); }
 .project-global-header { position: relative; display: grid; place-items: center; height: 40px; padding-right: var(--project-inspector); border-bottom: 1px solid var(--line); background: var(--paper); }
-.project-global-header > .actions { display: grid; grid-template-columns: repeat(3, 1fr); width: 226px; gap: 0; padding: 2px; background: var(--field); border-radius: 7px; }
-.project-global-header .actions button { min-height: 21px; padding: 1px 12px; font-size: 10px; border-color: transparent; background: transparent; border-radius: 6px; }
-.project-global-header .actions button[aria-pressed="true"] { background: var(--paper); border-color: var(--line); font-weight: 650; }
+.project-global-trail { position: absolute; left: 13px; display: flex; align-items: center; gap: 7px; font-size: 12px; }
+.project-global-trail button { min-height: 26px; padding: 1px 6px; border: 0; }
+.project-global-header > :is(.project-comments-open, .project-flow-open) { min-height: 27px; padding: 2px 9px; font-size: 12px; }
+.project-comments-open { background: var(--field); border-color: transparent; }
 .project-global-header > .project-run { position: absolute; right: calc(var(--project-inspector) + 15px); min-width: 0; min-height: 24px; padding: 3px 7px; font-size: 11px; border: 0; background: transparent; }
 .global-page-workspace .project-stage { padding: 8px 16px 16px 20px; gap: 0; }
 .global-page-workspace .project-stage > .artwork { height: min(546px, calc(100vh - 106px)); margin: 0 4px 0 0; border-radius: 0; }
@@ -526,6 +527,128 @@ button.card, .matrix section {
 .machine-bindings { list-style: none; margin: 0; padding: 0; }
 .machine-bindings li { display: grid; gap: 5px; border-bottom: 1px solid var(--line); padding: 12px 0 13px; font-size: 12px; }
 .project-flow-link { margin-top: auto; }
+
+.comment-workspace {
+  display: grid;
+  grid-template: 46px minmax(0, 1fr) / minmax(0, 1fr) minmax(220px, 34.3%);
+  height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+}
+.comment-workspace > header, .comment-mode, .comment-trail { display: flex; align-items: center; gap: 9px; }
+.comment-workspace > header {
+  justify-content: space-between;
+  padding: 5px 12px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.comment-workspace > header button { min-height: 29px; padding: 2px 8px; border: 0; }
+.comment-mode > span { background: #eaf3ff; color: #1876ee; border-radius: 7px; padding: 5px 8px; }
+.comment-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  overflow: hidden;
+}
+.comment-help { position: absolute; bottom: 10px; margin: 0; color: var(--sub); font-size: 12px; text-align: center; }
+.comment-stage.comment-editing { background: #a8aab3; }
+.comment-artwork {
+  position: relative;
+  width: min(80cqw, calc((100cqh - 94px) * var(--comment-aspect)));
+  aspect-ratio: var(--comment-aspect);
+  margin-bottom: 32px;
+  box-shadow: 0 2px 10px #11152620;
+  cursor: crosshair;
+  touch-action: none;
+}
+.comment-artwork > :is(img, svg) { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.comment-workspace .comment-pin, .comment-number {
+  display: grid;
+  place-items: center;
+  border: 1px solid white;
+  border-radius: 50%;
+  background: #1876ee;
+  color: white;
+  font-weight: 650;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  flex: 0 0 auto;
+}
+.comment-workspace .comment-pin { position: absolute; min-height: 0; transform: translate(-50%, -35%); }
+.comment-sidebar {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  padding: 19px 22px;
+  border-left: 1px solid var(--line);
+  background: var(--paper);
+}
+.comment-sidebar h2 { margin: 0 0 9px; font-size: 17px; }
+.comment-context, .comment-list small { color: var(--sub); font-size: 12px; }
+.comment-list { min-height: 0; overflow: auto; border-top: 1px solid var(--line); padding-top: 12px; }
+.comment-sidebar .comment-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 3px;
+  border: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.comment-row small { display: block; margin-top: 4px; }
+.comment-editor { display: grid; gap: 10px; padding: 11px; background: #f6faff; border: 1px solid #83b9ff; border-radius: 12px; }
+.comment-editor > header { display: flex; align-items: center; gap: 10px; font-weight: 650; color: #1876ee; }
+.comment-text {
+  width: 100%;
+  min-height: 66px;
+  resize: vertical;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+.comment-footer { display: grid; gap: 8px; margin-top: auto; padding-top: 14px; }
+.comment-footer p, .comment-footer h3 { margin: 0; }
+.comment-footer p { color: var(--sub); }
+.comment-workspace .comment-primary { color: white; background: #202127; border-color: transparent; font-weight: 650; }
+.comment-tools {
+  position: absolute;
+  bottom: 13px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: calc(100% - 12px);
+  box-sizing: border-box;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.comment-tools button[aria-pressed="true"] { background: #eaf3ff; color: #1876ee; }
+.comment-tools button, .comment-tools select { min-height: 28px; padding: 2px 7px; }
+.comment-tools input { width: min(90px, 100%); }
+.comment-tools .comment-primary { background: #1876ee; }
+@media (max-width: 840px) {
+  .comment-sidebar { padding: 12px; }
+  .comment-mode { gap: 0; }
+  .comment-mode > span { display: none; }
+}
+@media (max-width: 680px) {
+  .comment-workspace { grid-template: 40px minmax(230px, 1fr) minmax(175px, 35dvh) / minmax(0, 1fr); }
+  .comment-sidebar { grid-column: 1; grid-row: 3; border-left: 0; border-top: 1px solid var(--line); }
+  .project-global-trail { position: static; justify-self: start; }
+  .project-global-header > :is(.project-comments-open, .project-flow-open) { position: absolute; left: 50%; translate: -50%; }
+}
 .object-bounds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; font-size: 13px; }
 .object-bounds > div { display: flex; gap: 14px; }
 .object-bounds dt { color: var(--sub); }

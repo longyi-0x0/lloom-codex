@@ -18,6 +18,7 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "@resvg/resvg-js": "2.6.2",
     "esbuild": "0.25.12",
+    "fflate": "0.8.2",
     "pngjs": "7.0.0",
     "zod": "4.6.7"
   }
