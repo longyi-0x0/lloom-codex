@@ -38,6 +38,8 @@ description: 用 lloom 创建、审阅、重设计、拆分和渲染 .lloom 设�
 
 - MCP 使用绝对路径。`lloom.guide` 可返回单文件模板，指定 `topic` 可查对应参考（文件名去掉 `.md`）。已有稿用当前 `revision` 生成 `propose`，用 `proposalId` 做 `check` 和 `render`，按用户授权 `apply`。基线变化时重新核对目标。保留未编辑的 Token、锚点和注解。
 - 无 MCP 时用 `lloom` CLI 的 `outline`、`check`、`render`。已构建的源码仓库可用 `node apps/cli/cli.cjs`，没有本地 CLI 时可用 `npx -y @lonyi/lloom-cli`。用 `--target` 选 Region，渲染时用 `--state` 指定状态，SVG 另存。验证草稿时保留相对导入关系。
-- 仅在对话里试稿时，用 `render_source` 预览完整源码或用临时文件运行 CLI。独立 Region 显式给出宽高并包含依赖的 Region 和 Token。返回可复制源码和预览，用户要求保存时再写入工程。
+- 当前连接有 `lloom.show` 时，用它在对话中直接展示一个 Region。已有设计传绝对 `file` 路径及所需的 `target`、`state`。试稿传 `source`，有相对导入时另传已授权目录 `baseDir`。工具同时返回 PNG 回退。
+- 用 `render_source` 或 CLI 预览独立源码时，显式给出 Region 尺寸并带齐依赖。返回可复制源码和预览，用户要求保存时再写入工程。
+- 在 Codex 会话面板审阅时，用对应服务的 `lloom.read` 获取版本，再用 `lloom.propose` 生成草稿。将提案 ID 交给用户在「审阅」中核对和确认写入。
 
-交付设计时给可编辑的 `.lloom` 链接。多文件工程同时链接 `lloom.design.json`，保留相对目录和资产，指出从哪个页面、状态开始看。说明改动范围、已验证项和仍需确认的部分。预览优先用 PNG，注明 Region、实际状态和画布尺寸。按需附关键预览或导出 PNG、SVG、离线画廊 HTML。
+交付设计时给可编辑的 `.lloom` 链接。多文件工程同时链接 `lloom.design.json`，保留相对目录和资产，指出从哪个页面、状态开始看。说明改动范围、已验证项和仍需确认的部分。优先使用可交互的预览，可用 PNG 回退。注明 Region、实际状态和画布尺寸。按需附关键预览或导出 PNG、SVG、离线画廊 HTML。

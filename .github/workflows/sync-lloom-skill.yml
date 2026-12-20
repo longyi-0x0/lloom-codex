@@ -28,7 +28,10 @@ jobs:
           repository: longyi-0x0/lloom
           ref: main
           path: upstream
-          sparse-checkout: skills/lloom-document
+          sparse-checkout: |
+            skills/lloom-document
+            apps/design-project.cjs
+          sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Mirror the skill and push changes
         working-directory: plugin
@@ -38,7 +41,8 @@ jobs:
           test -s "../upstream/$skill/SKILL.md"
           mkdir -p "$skill"
           rsync -a --delete "../upstream/$skill/" "$skill/"
-          git add -A -- "$skill"
+          cp ../upstream/apps/design-project.cjs vendor/design-project.cjs
+          git add -A -- "$skill" vendor/design-project.cjs
           if git diff --cached --quiet; then
             echo "lloom-document is up to date"
             exit 0

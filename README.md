@@ -1,24 +1,34 @@
 # lloom for Codex
 
-在 Codex 中预览、检查和修改 `.lloom` 设计。插件提供 `lloom-document` 技能、品牌图标和建议提示词。
+在 Codex 中预览、检查和修改 `.lloom` 设计。插件提供 `lloom-document` 技能和本地 MCP 服务。
 
 ## 安装
 
-在此目录运行
+需要 Node.js 22 或更新版本。Git 视觉对照使用本机 Git。在本目录构建后再安装本地插件。
 
 ```sh
+npm ci
 codex plugin marketplace add "$PWD"
 codex plugin add lloom@lloom
 ```
 
-新建 Codex 会话，在输入框通过 `@lloom` 选择插件，或用 `$lloom:lloom-document` 调用技能。可以试试「预览这个项目中的 .lloom 设计」。
+打开独立文件和预览临时源码可直接开始。需要读取导入或按路径打开工程时，插件优先使用 Codex 提供的工作区权限。如果缺少权限，在 Codex 确认显示的项目目录。授权保存在插件数据目录，之后可以继续使用该项目。写入仍须单独确认。
 
-技能使用 lloom CLI 检查文件和生成 SVG。已有通用 lloom MCP 连接时，也可以使用结构化查询、PNG 和提案工具。[CLI](https://github.com/longyi-0x0/lloom/tree/main/apps/cli) · [通用 MCP](https://github.com/longyi-0x0/lloom/tree/main/apps/mcp)
+直接运行 MCP 或使用不支持确认的宿主时，可选用 `LLOOM_WORKSPACE_ROOTS` 或插件根目录下的 `workspace-roots.local.json` 预设允许访问的目录。两者都接受绝对目录的 JSON 数组，例如 `["C:/Projects/designs"]`。
 
-自定义文件侧窗、独立窗口和消息内交互预览是设计稿定义的宿主体验。[Codex 插件设计](docs/README.md)
+新建 Codex 会话，通过 `@lloom` 调用插件，或用 `$lloom:lloom-document` 调用技能。
+
+## 使用
+
+- 对话中请 Codex 用 `lloom.show` 展示 Region。传入 `source` 预览临时源码，或用 `file`、`target` 和 `state` 引用工作区。临时组合用 `baseDir` 解析相对导入。工具提供 PNG 回退。
+- 从 Codex 打开 `.lloom`，查看 Region、状态和图层。用 `@gallery("组名")` 为组件分组。选区在右侧核对，可复制或加入当前对话草稿。
+- 会话面板可打开设计画布、批注、框选、审阅提案和对照 Git 版本。先用 `lloom.read` 取版本，再用 `lloom.propose` 生成提案。在审阅中输入提案 ID，核对并确认写入。验收可以比较工作区中的 PNG、检查状态与尺寸矩阵、复查暂存版本及预演工程配置的页面流程。
+- 全局 Design 打开 `lloom.design.json`，浏览平台、空间和页面并运行已配置流程。应用深链接使用 `codex://plugins/lloom@lloom/app/lloom.design?path=…`，将包含 `project`、`page` 和可选的 `platform`、`surface`、`viewport`、`state`、`object` 的应用内路径整体编码为 `path` 参数。
+
+入口与草稿交接依赖客户端公开的 MCP Apps 扩展。维护进度与桌面验证范围见[主仓 Wiki](https://github.com/longyi-0x0/lloom/blob/main/docs/wiki/codex-plugin-slots.md)，对应[设计走查](https://github.com/longyi-0x0/lloom/blob/main/apps/design/docs/guides/interaction.md#作为插件)。CLI 检查仍可使用 [lloom CLI](https://github.com/longyi-0x0/lloom/tree/main/apps/cli)。
 
 ## 技能同步
 
 请在 [lloom 主仓库](https://github.com/longyi-0x0/lloom/tree/main/skills/lloom-document) 修改技能和参考文档。本仓库的 [同步工作流](.github/workflows/sync-lloom-skill.yml) 在 `main` 收到推送时和每天 UTC 03:17 运行，也可在 Actions 中手动触发。
 
-工作流从主仓库的 `main` 镜像 `skills/lloom-document`，包括删除已移除的文件。有差异时使用 GitHub 自动提供的 `GITHUB_TOKEN` 提交到本仓库的 `main`，分支规则需允许直接推送。无需另配密钥。
+工作流从主仓库的 `main` 镜像 `skills/lloom-document`，包括删除已移除的文件，并同步工程解析器 `vendor/design-project.cjs`。有差异时由 GitHub Actions 提交到本仓库的 `main`。事件运行器 `vendor/prototype.mts` 源自 Design，并允许指定初始状态和实例尺寸。
