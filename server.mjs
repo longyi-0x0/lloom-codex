@@ -10,7 +10,7 @@ import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
 import { designFile, maxBytes, validatePreview } from "./src/design.mjs";
 import {
-  authorizedPath, createWorkspaceAccess, listProjects, openProject, projectForFile, readOpenedSnapshot, readSnapshot, saveSource, WorkspaceAccessError,
+  authorizedPath, createProjectPage, createWorkspaceAccess, listProjects, openProject, projectForFile, readOpenedSnapshot, readSnapshot, saveSource, WorkspaceAccessError,
 } from "./src/workspace.mjs";
 import { compareScreenshot, createReview, gitSnapshot } from "./src/review.mjs";
 import { previewPng } from "./src/png.mjs";
@@ -166,6 +166,9 @@ export function createServer() {
   privateTool("remember_project", z.strictObject({ path: text, name: text, preview: renderFile.optional() }),
     async (input, roots) => response(await recent.remember(roots, input)), true);
   privateTool("open_project", z.strictObject({ path: text }), (input, roots) => response(openProject(roots, input.path)));
+  privateTool("create_project_page", z.strictObject({
+    path: text, title: z.string().min(1).max(80), platform: text, surface: z.string().max(4096), viewport: text.optional(),
+  }), async (input, roots) => response(await createProjectPage(roots, input)), true);
   privateTool("project_for_file", z.strictObject({ file: text }), (input, roots) => response(projectForFile(roots, input.file)));
   privateTool("review_proposal", z.strictObject({ id: text }), ({ id }, roots) => response(review.read(roots, id)));
   privateTool("apply_proposal", z.strictObject({ id: text }), async ({ id }, roots) => response(await review.apply(roots, id)), true);

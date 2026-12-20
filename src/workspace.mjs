@@ -293,6 +293,39 @@ export function openProject(roots, input) {
   return { ...metadata, path, pages, diagnostics, truncated };
 }
 
+export async function createProjectPage(roots, { path, title, platform, surface, viewport: name }) {
+  title = title.trim();
+  if (!title || /^[.]/.test(title) || /[\u0000-\u001f/\\:*?"<>|]/.test(title))
+    throw new Error("请输入有效的页面名称。");
+  const current = openProject(roots, path);
+  const { width, height } = project.resolveProjectViewport(current.platforms, { platform, surface, name });
+  if (current.pages.some(item => item.page === title && item.platform === platform && item.surface === surface && item.name === name))
+    throw new Error("该视口已有同名页面。");
+
+  const reference = [platform, surface, name].filter(Boolean).join("/");
+  const source = [
+    "@page(" + JSON.stringify(title) + ")",
+    "@viewport(" + JSON.stringify(reference) + ")",
+    "region Page {",
+    "  layer Content {",
+    "    rect (0,0,100%,100%) { fill: #ffffff }",
+    "  }",
+    "}",
+    "",
+  ].join("\n");
+  const suffix = digest(JSON.stringify([title, reference])).slice(0, 12);
+  const filename = [...title].slice(0, 48).join("") + "-" + suffix + ".lloom";
+  let file;
+  try { file = await saveSource(roots, resolve(dirname(current.path), filename), source); }
+  catch (error) {
+    if (error.code === "EEXIST") throw new Error("该页面的文件已存在。");
+    throw error;
+  }
+  const page = { platform, surface, name, page: title, file, target: "Page", width, height, states: [] };
+  current.pages.push(page);
+  return { project: current, page };
+}
+
 export function projectForFile(roots, input) {
   const file = authorizedPath(roots, input);
   for (let folder = dirname(file); roots.some(root => within(root, folder)); folder = dirname(folder)) {

@@ -1,5 +1,5 @@
 import { createSceneIndex } from "@lonyi/lloom-scene";
-import { artwork, button, checkList, code, createView, element, group, heading, inputForm, reference, replace, revisionLabel, select, text } from "./ui.mjs";
+import { artwork, button, checkList, code, createView, element, group, heading, inputForm, reference, replace, select, text } from "./ui.mjs";
 
 export function mountInline(root, data, host) {
   let { snapshot, diagnostics, fallback, token } = data;
@@ -10,10 +10,32 @@ export function mountInline(root, data, host) {
   let busy = false;
   let added = false;
   let expandedStates = false;
-  const brand = element("header", { class: "brand" },
-    element("img", { class: "mark", alt: "", src: LLOOM_LOGO }), element("strong", {}, "lloom"),
-    element("span", { class: "tag" }, snapshot?.kind === "file" || fallback?.file ? "工程引用" :
-      snapshot?.kind === "composition" || fallback?.baseDir ? "临时组合" : "会话试稿"));
+  let fullscreen = host.displayMode === "fullscreen";
+  let changingMode = false;
+  let displayError = "";
+  let disposed = false;
+
+  const unsubscribe = host.onDisplayMode(mode => {
+    if (mode) fullscreen = mode === "fullscreen";
+    if (!changingMode) render();
+  });
+
+  async function changeDisplay(mode) {
+    if (changingMode) return;
+    changingMode = true;
+    displayError = "";
+    render();
+    try {
+      const actual = await host.setDisplayMode(mode);
+      fullscreen = actual === "fullscreen";
+      if (actual !== mode) displayError = "宿主未切换到请求的显示模式。";
+    } catch (error) { displayError = error.message; }
+    finally {
+      changingMode = false;
+      render();
+      root.querySelector(fullscreen ? ".inline-exit-fullscreen" : ".inline-expand")?.focus();
+    }
+  }
 
   function report(message, error = false) {
     status = message;
@@ -75,10 +97,28 @@ export function mountInline(root, data, host) {
   }
 
   function render() {
+    if (disposed) return;
+    const displayFeedback = displayError && element("p", { class: "error", role: "alert" }, displayError);
+    if (fullscreen && view) {
+      const panel = element("section", { class: "inline-fullscreen", "aria-label": "全屏预览" },
+        artwork(view, { update: render, fit: snapshot.kind === "source" && !view.crop ? 2 : Infinity }),
+        button([element("span", { "aria-hidden": "true" }, "×"), "退出全屏"], () => changeDisplay("inline"), {
+          class: "inline-exit-fullscreen", disabled: changingMode,
+        }), displayFeedback);
+      panel.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          changeDisplay("inline");
+        }
+      }, true);
+      replace(root, panel);
+      return;
+    }
     const feedback = (status || busy) && text(status || "处理中…", failure ? "error" : "feedback");
     if (page === "source" || page === "reference") {
       const content = page === "source" ? (snapshot?.source ?? fallback?.source ?? "") : JSON.stringify(reference(view), null, 2);
-      replace(root, brand, element("section", { class: "source-panel" }, code(content),
+      replace(root, element("section", { class: "source-panel", "aria-label": page === "source" ? "源码" : "工程引用" }, code(content),
         group(button(page === "source" ? "复制源码" : "复制引用", () => action(async () => {
           await host.copy(content);
           report("已复制");
@@ -86,7 +126,7 @@ export function mountInline(root, data, host) {
       return;
     }
     if (fallback || !view) {
-      replace(root, brand, element("section", { class: "inline-layout" },
+      replace(root, element("section", { class: "inline-layout" },
         element("div", { class: "empty", role: "alert" }, heading("无法预览"), text(fallback?.error, "error")),
         element("aside", { class: "details" }, heading(fallback?.target ?? snapshot?.target ?? "Region"),
           text(fallback?.file, "path"),
@@ -110,26 +150,18 @@ export function mountInline(root, data, host) {
     const dimensions = text(view.dimensions.join(" × "));
     const canvas = artwork(view, {
       update: render,
-      fit: file && !view.crop ? 0.4 : view.crop ? Infinity : 1,
+      fit: view.crop ? Infinity : 1,
       onScale: scale => { dimensions.textContent = view.dimensions.join(" × ") + " · " + Math.round(scale * 100) + "%"; },
       activate(paths, append) { view.selected = new Set([...(append ? view.selected : []), ...paths]); render(); },
     });
-    replace(root, brand, element("section", { class: "inline-layout" }, canvas,
+    replace(root, element("section", { class: "inline-layout" }, element("div", { class: "inline-well" }, canvas,
+      (host.availableDisplayModes?.includes("fullscreen") ?? true) && button("⛶", () => changeDisplay("fullscreen"), {
+        class: "inline-expand", "aria-label": "全屏预览", title: "全屏预览", disabled: changingMode,
+      })),
       element("aside", { class: "details" },
         heading(view.target), dimensions,
-        element("div", { class: "origin" }, text(file ? "原稿 · " + revisionLabel(snapshot.revision) : "来源"),
-          text(file ? snapshot.name : snapshot.kind === "composition" ? "临时导入" : "本条回复中的源码", "path")),
-        states.length > 0 && !added && element("div", { class: "state-row" },
-          element("div", { class: "state-label" }, text("状态"), moreStates.length > 0 && button("更多状态", () => {
-            expandedStates = !expandedStates;
-            render();
-          }, { class: "quiet", "aria-expanded": String(expandedStates) })),
-          group(visibleStates.map(stateChoice)),
-          (expandedStates || moreStates.some(item => item.id === view.state)) &&
-            select("更多状态", [{ id: "", name: "选择其他状态" }, ...moreStates], view.state, value => {
-              if (value) state(value);
-            })),
-        !file && !states.length && !composition && text("可预览或另存为独立文件。"),
+        !file && !composition && text("本条回复中的源码"),
+        states.length > 0 && !added && element("div", { class: "state-row" }, group(visibleStates.map(stateChoice))),
         element("div", { class: "preview-tools" }, group(button(view.mode === "run" ? "退出运行" : "运行", () => {
           view.mode = view.mode === "run" ? "select" : "run";
           render();
@@ -142,18 +174,28 @@ export function mountInline(root, data, host) {
           page = "preview";
           report("已另存为 " + result.file);
         }), view.target + ".lloom", button("取消", () => display("preview"))) :
-          element("div", { class: "stack" },
+          element("div", { class: "inline-actions" },
             added ? text("✓ 已交给 Codex，等待发送", "success") : composition
               ? button(view.crop ? "查看完整画板" : "放大", () => {
                   if (view.selected.size || view.crop) detail();
                   else { view.zoom = view.zoom > 1 ? 1 : 1.5; render(); }
                 })
-              : button(file ? "将选区加入对话草稿" : "另存试稿…", file ? quote : () => display("save"), { class: "primary", disabled: busy }),
+              : button(file ? "将选区加入草稿" : "另存试稿…", file ? quote : () => display("save"), { disabled: busy }),
             added ? button("返回预览", () => { added = false; render(); }) :
             button(file ? "查看引用" : snapshot.kind === "composition" ? "查看组合源码" : "查看源码",
-              () => display(file ? "reference" : "source"), { class: file ? "" : "active" })),
-        feedback
+              () => display(file ? "reference" : "source"), { class: file ? "quiet" : "" })),
+        !added && moreStates.length > 0 && element("div", { class: "state-row" },
+          button("更多状态", () => {
+            expandedStates = !expandedStates;
+            render();
+          }, { class: "quiet inline-more-states", "aria-expanded": String(expandedStates) }),
+          (expandedStates || moreStates.some(item => item.id === view.state)) &&
+            select("更多状态", [{ id: "", name: "选择其他状态" }, ...moreStates], view.state, value => {
+              if (value) state(value);
+            })),
+        feedback, displayFeedback
       )), checkList(diagnostics?.filter(item => item.warning !== "入口未引用") ?? []));
   }
   render();
+  return () => { disposed = true; unsubscribe(); };
 }

@@ -11,6 +11,10 @@ const app = new App({ name: "lloom", version: manifest.version });
 const extensions = () => ({ ...app.getHostCapabilities()?.experimental, ...app.getHostCapabilities()?.extensions });
 const filesChanged = new Set();
 const navigation = new Set();
+const displayChanged = new Set();
+app.onhostcontextchanged = context => {
+  if (context.displayMode || context.availableDisplayModes) for (const update of displayChanged) update(context.displayMode);
+};
 app.setNotificationHandler("notifications/resources/updated", { params: z.object({ uri: z.string() }) }, ({ params }) => {
   for (const change of filesChanged) change(params.uri);
 });
@@ -70,6 +74,13 @@ const host = {
     };
   },
   onNavigate(callback) { navigation.add(callback); },
+  onDisplayMode(callback) {
+    displayChanged.add(callback);
+    return () => displayChanged.delete(callback);
+  },
+  async setDisplayMode(mode) { return (await app.requestDisplayMode({ mode })).mode; },
+  get displayMode() { return app.getHostContext()?.displayMode; },
+  get availableDisplayModes() { return app.getHostContext()?.availableDisplayModes; },
   get deepLink() { return app.getHostContext()?.["openai/deepLink"]?.url; },
 };
 
@@ -82,7 +93,7 @@ function begin() {
   if (!connected || started || (mode === "inline" && !result) || (mode === "file" && !input?.file)) return;
   started = true;
   root.removeAttribute("aria-busy");
-  if (mode === "inline") mountInline(root, result._meta ?? { fallback: { ...input, error: result.content?.[0]?.text } }, host);
+  if (mode === "inline") dispose = mountInline(root, result._meta ?? { fallback: { ...input, error: result.content?.[0]?.text } }, host);
   else if (mode === "file") dispose = mountFile(root, input.file, host);
   else if (mode === "thread") mountThread(root, host);
   else if (mode === "global") mountGlobal(root, host);
@@ -90,7 +101,11 @@ function begin() {
 
 app.ontoolinput = params => { input = params.arguments; begin(); };
 app.ontoolresult = params => { result = params; begin(); };
-app.ontoolcancelled = () => replace(root, text("已取消预览。"));
+app.ontoolcancelled = () => {
+  dispose?.();
+  dispose = undefined;
+  replace(root, text("已取消预览。"));
+};
 app.onteardown = async () => {
   dispose?.();
   replace(root);

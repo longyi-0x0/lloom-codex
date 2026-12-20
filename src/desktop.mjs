@@ -1,4 +1,5 @@
 import { createSceneIndex } from "@lonyi/lloom-scene";
+import { pageKey, projectNavigation } from "./project-nav.mjs";
 import { mountReview, mountAcceptance } from "./review-view.mjs";
 import { artwork, button, checkList, code, createView, element, group, heading, inputForm, layerList, reference, replace, revisionLabel, select, sourceAt, text } from "./ui.mjs";
 
@@ -8,7 +9,7 @@ function loadState(state, render, callback) {
   state.busy = true;
   state.error = "";
   render();
-  return Promise.resolve().then(callback).catch(error => {
+  return Promise.resolve().then(() => callback(request)).catch(error => {
     if (state.request === request) state.error = error.message;
   }).finally(() => {
     if (state.request !== request) return;
@@ -36,9 +37,8 @@ function inspector(view, onSelection, projectPage, action) {
   const bounds = key && createSceneIndex(view.runtime.scene).getWorldBounds(key);
   return [
     element("div", { class: "inspector-heading" }, heading(projectPage?.page.split("/").at(-1) ?? selected.target), action),
-    projectPage && text("视口"),
     projectPage
-      ? text([projectPage.surface || projectPage.platform, selected.width + " × " + selected.height].join("  /  "), "path")
+      ? element("div", { class: "project-viewport" }, text(projectPage.surface || projectPage.platform), text(selected.width + " × " + selected.height))
       : text(selected.width + " × " + selected.height + " · " + (selected.state ?? "默认状态")),
     !projectPage && text(view.snapshot.name ?? shortPath(view.snapshot.file), "path"),
     !projectPage && text("版本 " + revisionLabel(selected.revision)),
@@ -47,8 +47,10 @@ function inspector(view, onSelection, projectPage, action) {
     layerList(view, onSelection),
     key && element("h3", {}, "属性"),
     key && text(key, "path"),
-    bounds && text(bounds.map((value, index) => ["X", "Y", "W", "H"][index] + " " + Number(value.toFixed(1))).join("   ")),
-    projectPage && text([selected.state, revisionLabel(selected.revision)].filter(Boolean).join(" · ")),
+    bounds && (projectPage ? element("dl", { class: "object-bounds" }, bounds.map((value, index) => element("div", {},
+      element("dt", {}, ["X", "Y", "W", "H"][index]), element("dd", {}, Number(value.toFixed(1)))))) :
+      text(bounds.map((value, index) => ["X", "Y", "W", "H"][index] + " " + Number(value.toFixed(1))).join("   "))),
+    projectPage && element("div", { class: "project-viewport" }, text(selected.state ?? ""), text(revisionLabel(selected.revision))),
   ];
 }
 
@@ -60,12 +62,25 @@ function canvasView(view, state, render, { onState, output, tools = true, extra 
     render();
   }
   const states = view.design.states;
+  const ticks = projectPage && tools && onState && states.length > 0;
+  const focusObject = projectPage && tools ? path => {
+    const bounds = createSceneIndex(view.runtime.scene).getVisibleBounds(path);
+    if (bounds?.[2] && bounds[3]) {
+      view.inspection ??= { crop: view.crop, zoom: view.zoom, pan: view.pan };
+      Object.assign(view, { crop: bounds, zoom: 1, pan: [0, 0] });
+    }
+    activate([path], false);
+  } : undefined;
+  function leaveInspection() {
+    Object.assign(view, view.inspection, { inspection: undefined });
+    render();
+  }
   const scale = projectPage && text("");
   const selectMode = (mode, name) => button(name, () => { view.mode = mode; render(); },
     { class: view.mode === mode ? "active" : "", "aria-pressed": String(view.mode === mode) });
   const stage = artwork(view, {
     activate, update: render, output,
-    fit: 0.8,
+    fit: view.inspection ? Infinity : 0.8,
     onScale: scale ? value => { scale.textContent = Math.round(value * 100) + "%"; } : undefined,
     annotate([x, y], path) { state.note = { x, y, path }; render(); },
   });
@@ -76,15 +91,27 @@ function canvasView(view, state, render, { onState, output, tools = true, extra 
     selectMode("run", "运行"),
     tools && button("−", () => { view.zoom = Math.max(0.25, view.zoom / 1.25); stage.redraw(); }, { "aria-label": "缩小" }),
     tools && button("+", () => { view.zoom = Math.min(6, view.zoom * 1.25); stage.redraw(); }, { "aria-label": "放大" }),
-    tools && button("适应画布", () => { view.zoom = 1; view.pan = [0, 0]; view.crop = undefined; stage.redraw(); }),
-    states.length && onState ? select("状态", states, view.state, onState) : undefined,
+    tools && button("适应画布", () => {
+      if (view.inspection) { leaveInspection(); return; }
+      view.zoom = 1;
+      view.pan = [0, 0];
+      view.crop = undefined;
+      stage.redraw();
+    }),
+    !projectPage && states.length && onState ? select("状态", states, view.state, onState) : undefined,
     ...extra
   );
   return element("section", { class: "workspace" },
-    element("div", { class: "stage" },
+    element("div", { class: "stage" + (projectPage ? " project-stage" : "") + (ticks ? " with-state-ticks" : "") + (view.inspection ? " inspecting" : "") },
       projectPage ? element("div", { class: "project-artwork-header" }, text([view.target, view.state].filter(Boolean).join(" / ")), scale)
         : group(...leading, ...controls.childNodes),
       stage,
+      ticks && element("div", { class: "project-state-ticks" + (states.length > 12 ? " scroll-ticks" : ""), role: "group", "aria-label": "状态" },
+        states.map(item => button(element("span", { "aria-hidden": "true" }, item.name || item.id), () => {
+          onState(item.id);
+          document.querySelector('.project-state-ticks [aria-pressed="true"]')?.focus({ preventScroll: true });
+        }, { "aria-label": item.name || item.id, title: item.name || item.id, "aria-pressed": String(view.state === item.id) }))),
+      view.inspection && button("返回画板", leaveInspection, { class: "project-return-board" }),
       projectPage && element("details", { class: "project-artwork-tools" }, element("summary", {}, "画布工具"), controls),
       state.note && inputForm("批注内容", "添加批注", comment => {
         view.comments.push({ ...state.note, comment });
@@ -93,7 +120,7 @@ function canvasView(view, state, render, { onState, output, tools = true, extra 
       }, "", button("取消", () => { state.note = undefined; render(); })),
       view.comments.length ? element("ul", { class: "notes" }, view.comments.map((note, index) =>
         element("li", {}, (index + 1) + ". " + note.comment))) : undefined),
-    sidePanel ?? element("aside", { class: "inspector" }, inspector(view, path => activate([path], false), projectPage, inspectorAction),
+    sidePanel ?? element("aside", { class: "inspector" }, inspector(view, focusObject ?? (path => activate([path], false)), projectPage, inspectorAction),
       group(button("定位源码", () => {
         try { state.source = sourceAt(view, [...view.selected].at(-1)); }
         catch (error) { state.error = error.message; }
@@ -317,51 +344,71 @@ export function mountThread(root, host) {
   render();
 }
 
-function pageKey(item) {
-  return JSON.stringify([item.platform, item.surface, item.name, item.page]);
-}
-
 export function mountGlobal(root, host) {
-  const state = { screen: "recent", recent: [], available: [] };
-  let sequence = 0;
-  async function openPage(page, options = {}) {
-    const id = ++sequence;
-    const snapshot = await host.call("canvas_file", { file: page.file, target: page.target });
-    if (id !== sequence) return;
+  const state = { screen: "recent", recent: [], available: [], navigation: { grouping: "platform", query: "", folded: new Set() } };
+  const visited = new Map();
+  async function loadPage(page, options = {}) {
+    if (!page) return {};
+    const snapshot = await host.call("canvas_file", { file: page.file, target: page.target, width: page.width, height: page.height });
     const view = createView(snapshot, { width: page.width, height: page.height, state: options.state, target: page.target });
-    if (options.object) {
-      if (createSceneIndex(view.runtime.scene).findById(options.object)) view.selected.add(options.object);
-      else state.error = "无法定位 " + options.object;
-    }
-    if (state.running) view.mode = "run";
-    state.view = view;
-    state.page = page;
+    const missing = options.object && !createSceneIndex(view.runtime.scene).findById(options.object);
+    if (options.object && !missing) view.selected.add(options.object);
+    return { page, view, error: missing ? "无法定位 " + options.object : "" };
   }
-  async function open(path, requested) {
+  async function open(path, requested, request) {
     const project = await host.open("open_project", { path });
-    state.project = project;
-    state.view = undefined;
-    state.page = undefined;
-    state.running = undefined;
+    const previous = state.running ?? state;
+    const saved = state.project?.path === project.path && previous.page ?
+      { key: pageKey(previous.page), state: previous.view?.state } : visited.get(project.path);
+    const restored = saved && project.pages.find(item => pageKey(item) === saved.key);
     const page = requested ? project.pages.find(item => item.page === requested.page &&
       (!requested.platform || item.platform === requested.platform) && (!requested.surface || item.surface === requested.surface) &&
-      (!requested.viewport || item.name === requested.viewport)) : project.pages[0];
-    if (page) await openPage(page, requested);
-    else if (requested) throw new Error("工程找不到深链接指定的页面。");
-    state.screen = "project";
+      (!requested.viewport || item.name === requested.viewport)) : restored ?? project.pages[0];
+    if (!page && requested) throw new Error("工程找不到深链接指定的页面。");
+    const selection = await loadPage(page, requested ?? (restored?.states.some(item => item.id === saved.state) ? { state: saved.state } : {}));
+    if (state.request !== request) return;
     const first = project.pages[0];
     const preview = first && { file: first.file, target: first.target, width: first.width, height: first.height };
     let record = { name: project.name, path: project.path };
+    let error;
     try { record = await host.call("remember_project", { ...record, preview }); }
-    catch (error) { state.error = error.message; }
+    catch (cause) { error = cause.message; }
+    if (state.request !== request) return;
+    if (state.project && previous.page) visited.set(state.project.path, { key: pageKey(previous.page), state: previous.view?.state });
+    if (state.project?.path !== project.path) Object.assign(state.navigation, { query: "", folded: new Set() });
+    state.navigation.panel = undefined;
+    Object.assign(state, { page: undefined, view: undefined, ...selection, project, screen: "project", running: undefined,
+      error: selection.error || error, note: undefined, source: undefined, quote: undefined });
     state.recent = [record, ...state.recent.filter(item => item.path !== record.path)].slice(0, 8);
   }
+  const activateProject = path => loadState(state, render, request => open(path, undefined, request));
+  const toPage = item => loadState(state, render, async request => {
+    const selection = await loadPage(item);
+    if (state.request !== request) return;
+    if (state.running) selection.view.mode = "run";
+    Object.assign(state, selection, { note: undefined });
+  });
+  const create = title => loadState(state, render, async request => {
+    const { project, page } = state;
+    const platform = page?.platform ?? Object.keys(project.platforms)[0];
+    const surfaces = project.platforms[platform].surfaces;
+    const surface = page?.surface ?? Object.keys(surfaces)[0];
+    const viewport = page?.name ?? (surfaces[surface].viewportMode === "named" ? Object.keys(surfaces[surface].viewports)[0] : undefined);
+    const result = await host.call("create_project_page", { path: project.path, title, platform, surface, viewport });
+    const selection = await loadPage(result.page);
+    if (state.request !== request) return;
+    state.navigation.panel = undefined;
+    state.navigation.query = "";
+    state.navigation.folded.delete(platform);
+    Object.assign(state, selection, { project: result.project, running: undefined, note: undefined });
+  });
   function show(screen) {
     state.screen = screen;
     state.error = "";
     render();
   }
   function choose() {
+    state.navigation.panel = undefined;
     state.pickerBack = state.screen;
     state.screen = "picker";
     state.selected = state.selected ?? state.project?.path ?? state.recent[0]?.path;
@@ -376,14 +423,13 @@ export function mountGlobal(root, host) {
     const path = link.searchParams.get("project");
     if (!path) return;
     const requested = Object.fromEntries(link.searchParams);
-    loadState(state, render, () => open(path, requested.page ? requested : undefined));
+    return loadState(state, render, request => open(path, requested.page ? requested : undefined, request));
   }
   function render() {
     const panel = overlay(state, render, host);
     if (panel) { replace(root, panel); return; }
     const project = state.project;
     const logo = () => element("img", { class: "project-entry-mark", src: LLOOM_LOGO, alt: "" });
-    const activateProject = path => loadState(state, render, () => open(path));
     if (state.screen === "recent") {
       replace(root, element("section", { class: "project-entry" },
         element("div", { class: "recent-home" },
@@ -462,23 +508,17 @@ export function mountGlobal(root, host) {
     }
     const page = state.page;
     const current = state.view;
-    const toPage = item => loadState(state, render, () => openPage(item));
     const transitions = page ? project.platforms[page.platform].flows.filter(flow => flow.from.page === page.page && flow.from.surface === page.surface) : [];
     function transition(flow) {
       const next = project.pages.find(item => item.page === flow.to.page && item.platform === page.platform && item.surface === flow.to.surface);
       if (!next) { state.error = "流程目标缺失 · " + flow.to.page; render(); return; }
       return toPage(next);
     }
-    const tree = element("nav", { class: "rail", "aria-label": "工程导航" }, heading(project.name), text("lloom.design.json"), element("hr"),
-      ...Object.entries(project.platforms).map(([name, platform]) => element("details", { open: true },
-        element("summary", {}, name),
-        ...Object.keys(platform.surfaces).map(surface => element("div", { class: "page-group" },
-          surface && element("h3", {}, surface),
-          ...project.pages.filter(item => item.platform === name && item.surface === surface).map(item =>
-            button(item.page.split("/").at(-1) + (item.name ? " · " + item.name : ""), () => toPage(item),
-              { class: page && pageKey(page) === pageKey(item) ? "active" : "", title: item.page })))))),
-      button("最近工程", () => show("recent")), feedback(state));
-    const run = current && button(state.running ? "退出流程" : "运行流程", () => {
+    const priorTree = root.querySelector(".project-tree");
+    const scroll = priorTree?.scrollTop ?? 0;
+    const previousSelection = priorTree?.querySelector('[aria-current="page"]')?.title;
+    const tree = projectNavigation(state, { render, toPage, activateProject, choose, create });
+    const run = current && button(state.running ? "退出流程" : [element("span", { "aria-hidden": "true" }, "▷"), "运行流程"], () => {
       if (state.running) {
         ({ page: state.page, view: state.view } = state.running);
         state.running = undefined;
@@ -488,20 +528,38 @@ export function mountGlobal(root, host) {
         state.view.mode = "run";
       }
       render();
-    }, { class: "active" });
+    }, { class: "active project-run", "aria-label": state.running ? "退出流程" : "运行流程" });
     const board = current ? canvasView(current, state, render, {
       tools: !state.running,
       projectPage: page, inspectorAction: run,
-      onState: value => { state.view = changeView(current, current.target, value); render(); },
+      onState: value => {
+        const next = changeView(current, current.target, value);
+        if (current.inspection) Object.assign(next, current.inspection);
+        const index = createSceneIndex(next.runtime.scene);
+        next.selected = new Set([...next.selected].filter(path => index.findById(path)));
+        state.view = next;
+        render();
+      },
       output(name) {
         const flow = transitions.find(item => item.event === name);
         if (state.running && flow) return transition(flow);
       },
     }) : element("section", { class: "empty" }, text("工程没有已绑定视口的页面。"));
     replace(root, element("div", { class: "global-layout" }, tree, element("section", { class: "global-main" },
+      state.navigation.panel !== "create" && feedback(state),
       board, state.running && group(transitions.filter(flow => !flow.event).map(flow => button(flow.label, () => transition(flow)))),
       project.truncated && text("目录较大，部分页面未索引。"),
       checkList(project.diagnostics, item => shortPath(item.file) + " · " + item.message))));
+    const list = tree.querySelector(".project-tree");
+    if (priorTree?.dataset.project === list.dataset.project && priorTree.dataset.grouping === list.dataset.grouping)
+      list.scrollTop = scroll;
+    const selected = list.querySelector('[aria-current="page"]');
+    if (selected && previousSelection !== selected.title) {
+      const bounds = list.getBoundingClientRect();
+      const row = selected.getBoundingClientRect();
+      if (row.top < bounds.top) list.scrollTop += row.top - bounds.top;
+      else if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom;
+    }
   }
   host.onNavigate(navigate);
   loadState(state, render, async () => {
