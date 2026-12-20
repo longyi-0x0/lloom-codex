@@ -71,3 +71,7 @@ lloom propose panel.lloom --operations edit.json > proposal.json
 | `remove` | 移除目标并同步更新引用和状态。移除第一个 Region 会改变入口。 |
 | `state` | 目标为 Region，`id` 指定状态，`layers` 从底到顶排列。可附 `name`。`layers: null` 删除状态。 |
 | `extract` | 目标为图层，以 `start` 和 `count` 选择连续的矩形、圆或实例。`name` 是新 Region id，`id` 是替代实例 id。自动换算坐标后检查裁剪，尤其是边缘描边。含文字、路径或 SVG 的组件需要手工确定边界并换算坐标。 |
+
+## 保留约束来源
+
+查看所属 Region 的源码，必要时从 `inspect` 的 `sourceOffset: 0` 开始按 `nextOffset` 续读。按声明、原文和次序定位一条约束，保留其余同名项和 `///` 说明。不能将注解数组转换为按名称覆盖的字典。

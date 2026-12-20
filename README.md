@@ -1,6 +1,6 @@
 # lloom for Codex
 
-在 Codex 中预览、检查和修改 `.lloom` 设计。插件提供 `lloom-document` 技能和本地 MCP 服务。
+在 Codex 中预览、检查和修改 `.lloom` 设计。插件提供三个通用技能、一个 Codex 操作技能和本地 MCP 服务。
 
 ## 安装
 
@@ -16,7 +16,14 @@ codex plugin add lloom@lloom
 
 直接运行 MCP 或使用不支持确认的宿主时，可选用 `LLOOM_WORKSPACE_ROOTS` 或插件根目录下的 `workspace-roots.local.json` 预设允许访问的目录。两者都接受绝对目录的 JSON 数组，例如 `["C:/Projects/designs"]`。
 
-新建 Codex 会话，通过 `@lloom` 调用插件，或用 `$lloom:lloom-document` 调用技能。
+新建 Codex 会话，通过 `@lloom` 调用插件，或按任务指定技能。
+
+- `$lloom:lloom` 只读分析稿件、约束和状态路径。
+- `$lloom:lloom-design` 创建、修改和审阅设计稿。
+- `$lloom:lloom-implement` 按稿实现应用，在真实宿主逐项验证。
+- `$lloom:lloom-codex` 使用对话预览、选区引用和提案审阅。
+
+从 VS Code 交接时，先核对保存版本、文件、Region、状态和尺寸。工程还要给出平台、空间和视口。示例请求见[技能选择与交接](https://github.com/longyi-0x0/lloom/blob/main/docs/skills.md)。
 
 ## 使用
 
@@ -29,6 +36,6 @@ codex plugin add lloom@lloom
 
 ## 技能同步
 
-请在 [lloom 主仓库](https://github.com/longyi-0x0/lloom/tree/main/skills/lloom-document) 修改技能和参考文档。本仓库的 [同步工作流](.github/workflows/sync-lloom-skill.yml) 在 `main` 收到推送时和每天 UTC 03:17 运行，也可在 Actions 中手动触发。
+请在 [lloom 主仓库](https://github.com/longyi-0x0/lloom/tree/main/skills) 修改三个通用技能和参考文档。[lloom-codex](skills/lloom-codex/SKILL.md) 在本仓库维护。本仓库的 [同步工作流](.github/workflows/sync-lloom-skill.yml) 在 `main` 收到推送时和每天 UTC 03:17 运行，也可在 Actions 中手动触发。
 
-工作流从主仓库的 `main` 镜像 `skills/lloom-document`，包括删除已移除的文件，并同步工程解析器 `vendor/design-project.cjs`。有差异时由 GitHub Actions 提交到本仓库的 `main`。事件运行器 `vendor/prototype.mts` 源自 Design，并允许指定初始状态和实例尺寸。
+工作流从主仓库的 `main` 分别镜像 `skills/lloom`、`skills/lloom-design` 和 `skills/lloom-implement`，包括删除已移除的文件，并同步工程解析器 `vendor/design-project.cjs`。有差异时由 GitHub Actions 提交到本仓库的 `main`。事件运行器 `vendor/prototype.mts` 源自 Design，并允许指定初始状态和实例尺寸。

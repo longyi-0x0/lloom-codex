@@ -1,0 +1,4 @@
+interface:
+  display_name: "在 Codex 使用 lloom"
+  short_description: "在 Codex 中预览设计、引用选区并通过会话面板审阅修改提案"
+  default_prompt: "使用 $lloom-codex 在对话里展示指定 Region，并说明如何引用选区。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "lloom 实现与验收"
+  short_description: "依据 lloom 设计稿实现应用，在真实宿主中核对画面、约束和交互行为"
+  default_prompt: "使用 $lloom-implement 按指定的 .lloom 设计稿实现界面，并验证关键交互。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "理解 lloom"
+  short_description: "只读分析 lloom 工程、组件引用、状态路径和设计约束"
+  default_prompt: "使用 $lloom 找出这个页面的状态切换和滚动约束，并标出声明位置。"
