@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "lloom",
+  "version": "0.1.0",
+  "description": "Create, preview, and review lloom designs in Codex.",
+  "author": { "name": "longyi" },
+  "license": "MIT",
+  "repository": "https://github.com/longyi-0x0/lloom-codex",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "lloom",
+        "shortDescription": "预览、检查和修改 .lloom 设计",
+        "longDescription": "在 Codex 中预览 lloom 设计、定位 Region 和状态，并审阅设计修改。",
+        "developerName": "longyi",
+        "category": "Design",
+        "capabilities": ["Read", "Write"],
+        "brandColor": "#6442E6",
+        "logo": "./assets/lloom.svg",
+        "composerIcon": "./assets/lloom.svg",
+        "defaultPrompt": [
+          "预览这个项目中的 .lloom 设计",
+          "检查 .lloom 文件并定位问题"
+        ]
+      }
+    }
+  }
+}

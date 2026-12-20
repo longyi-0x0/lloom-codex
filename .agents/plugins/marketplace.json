@@ -1,0 +1,12 @@
+{
+  "name": "lloom",
+  "interface": { "displayName": "lloom" },
+  "plugins": [
+    {
+      "name": "lloom",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Design"
+    }
+  ]
+}
