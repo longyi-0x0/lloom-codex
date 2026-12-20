@@ -1,4 +1,4 @@
-import { part, read } from "@lonyi/lloom-core";
+import { part, read, resolveStateId } from "@lonyi/lloom-core";
 import { compileDrawing } from "@lonyi/lloom-drawing";
 import { createCanvasRenderer } from "@lonyi/lloom-renderer-canvas";
 import { renderScene } from "@lonyi/lloom-renderer-svg";
@@ -45,9 +45,10 @@ export function createView(snapshot, options = {}) {
   const { document: design } = openDocument(snapshot, options.target);
   const size = { width: options.width ?? snapshot.width, height: options.height ?? snapshot.height };
   const defaultState = snapshot.target === part(design.id) ? snapshot.state : undefined;
-  const runtime = createPrototype(design, { ...size, state: options.state ?? defaultState });
+  const runtime = createPrototype(design, { ...size, state: options.state ?? defaultState, instanceStates: options.instanceStates });
   return {
-    snapshot, design, runtime, size,
+    snapshot, design, runtime, size, instanceStates: options.instanceStates,
+    initialState: options.initialState ?? resolveStateId(design, defaultState),
     selected: new Set(), comments: [], zoom: 1, pan: [0, 0], mode: "select",
     get state() { return runtime.scene.state; },
     get target() { return part(design.id); },
@@ -99,7 +100,7 @@ function paint(surface, scene, box) {
   }
 }
 
-export function artwork(view, { update, activate, annotate, output, onScale, compact = false, interactive = true, fit = Infinity } = {}) {
+export function artwork(view, { update, activate, annotate, output, onScale, compact = false, interactive = true, fit = Infinity, inset = 12 } = {}) {
   const viewport = element("div", {
     class: "artwork" + (compact ? " compact" : ""),
     "data-tool": view.mode,
@@ -129,7 +130,7 @@ export function artwork(view, { update, activate, annotate, output, onScale, com
     if (!clientWidth || !clientHeight) return;
     const scene = view.runtime.scene;
     box = view.crop ?? scene.frame;
-    scale = Math.min((clientWidth - 24) / box[2], (clientHeight - 24) / box[3], fit) * view.zoom;
+    scale = Math.min((clientWidth - inset * 2) / box[2], (clientHeight - inset * 2) / box[3], fit) * view.zoom;
     if (scale <= 0) return;
     onScale?.(scale);
     figure.style.width = box[2] * scale + "px";

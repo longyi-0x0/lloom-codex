@@ -1,5 +1,6 @@
 import { createSceneIndex } from "@lonyi/lloom-scene";
 import { pageKey, projectNavigation } from "./project-nav.mjs";
+import { machineView, ordinary, projectOverview, spatialView } from "./page-workspace.mjs";
 import { mountReview, mountAcceptance } from "./review-view.mjs";
 import { artwork, button, checkList, code, createView, element, group, heading, inputForm, layerList, reference, replace, revisionLabel, select, sourceAt, text } from "./ui.mjs";
 
@@ -22,11 +23,11 @@ const feedback = state => state.error ? element("p", { class: "error", role: "al
   state.busy ? text("正在加载…", "feedback") : undefined;
 const shortPath = value => value?.split(/[\\/]/).at(-1);
 
-function changeView(view, target, state, size) {
-  const next = createView(view.snapshot, { ...view.size, ...size, target, state });
+function changeView(view, target, state, size, instanceStates = view.instanceStates) {
+  const next = createView(view.snapshot, { ...view.size, ...size, target, state, instanceStates, initialState: view.initialState });
   next.mode = view.mode;
   if (next.target === view.target) {
-    Object.assign(next, { selected: view.selected, comments: view.comments, crop: view.crop, zoom: view.zoom, pan: view.pan });
+    Object.assign(next, { selected: view.selected, comments: view.comments, crop: view.crop, zoom: view.zoom, pan: view.pan, camera: view.camera });
   }
   return next;
 }
@@ -54,18 +55,18 @@ function inspector(view, onSelection, projectPage, action) {
   ];
 }
 
-function canvasView(view, state, render, { onState, output, tools = true, extra = [], leading = [], sidePanel, projectPage, inspectorAction } = {}) {
+function canvasView(view, state, render, { onState, output, tools = true, extra = [], leading = [], sidePanel, projectPage, inspectorAction, workspace, quote = () => reference(view) } = {}) {
   function activate(paths, append) {
     const next = new Set(append ? view.selected : []);
     for (const path of paths) next.has(path) ? next.delete(path) : next.add(path);
     view.selected = next;
     render();
   }
-  const states = view.design.states;
-  const ticks = projectPage && tools && onState && states.length > 0;
+  const states = workspace && !view.initialState ? [ordinary, ...view.design.states] : view.design.states;
+  const ticks = projectPage && tools && onState && workspace?.mode !== "machine" && states.length > 0;
   const focusObject = projectPage && tools ? path => {
     const bounds = createSceneIndex(view.runtime.scene).getVisibleBounds(path);
-    if (bounds?.[2] && bounds[3]) {
+    if (workspace?.mode !== "machine" && workspace?.mode !== "spatial" && bounds?.[2] && bounds[3]) {
       view.inspection ??= { crop: view.crop, zoom: view.zoom, pan: view.pan };
       Object.assign(view, { crop: bounds, zoom: 1, pan: [0, 0] });
     }
@@ -78,9 +79,11 @@ function canvasView(view, state, render, { onState, output, tools = true, extra 
   const scale = projectPage && text("");
   const selectMode = (mode, name) => button(name, () => { view.mode = mode; render(); },
     { class: view.mode === mode ? "active" : "", "aria-pressed": String(view.mode === mode) });
-  const stage = artwork(view, {
+  const machine = workspace?.mode === "machine" && workspace.graph();
+  const stage = machine ? machine.diagram :
+    workspace?.mode === "spatial" ? spatialView(view, activate) : artwork(view, {
     activate, update: render, output,
-    fit: view.inspection ? Infinity : 0.8,
+    fit: view.inspection ? Infinity : workspace ? 0.726 : 0.8,
     onScale: scale ? value => { scale.textContent = Math.round(value * 100) + "%"; } : undefined,
     annotate([x, y], path) { state.note = { x, y, path }; render(); },
   });
@@ -89,9 +92,9 @@ function canvasView(view, state, render, { onState, output, tools = true, extra 
     tools && selectMode("pan", "平移"),
     tools && selectMode("annotate", "批注"),
     selectMode("run", "运行"),
-    tools && button("−", () => { view.zoom = Math.max(0.25, view.zoom / 1.25); stage.redraw(); }, { "aria-label": "缩小" }),
-    tools && button("+", () => { view.zoom = Math.min(6, view.zoom * 1.25); stage.redraw(); }, { "aria-label": "放大" }),
-    tools && button("适应画布", () => {
+    tools && stage.redraw && button("−", () => { view.zoom = Math.max(0.25, view.zoom / 1.25); stage.redraw(); }, { "aria-label": "缩小" }),
+    tools && stage.redraw && button("+", () => { view.zoom = Math.min(6, view.zoom * 1.25); stage.redraw(); }, { "aria-label": "放大" }),
+    tools && stage.redraw && button("适应画布", () => {
       if (view.inspection) { leaveInspection(); return; }
       view.zoom = 1;
       view.pan = [0, 0];
@@ -101,18 +104,38 @@ function canvasView(view, state, render, { onState, output, tools = true, extra 
     !projectPage && states.length && onState ? select("状态", states, view.state, onState) : undefined,
     ...extra
   );
-  return element("section", { class: "workspace" },
+  const quoteButton = () => button("引用选区", () => { state.quote = quote(); state.added = false; render(); }, { class: "primary" });
+  const sourceButton = () => button("定位源码", () => {
+    try { state.source = sourceAt(view, [...view.selected].at(-1)); }
+    catch (error) { state.error = error.message; }
+    render();
+  });
+  const selectionInfo = () => {
+    const selected = [...view.selected].at(-1);
+    const bounds = selected && createSceneIndex(view.runtime.scene).getWorldBounds(selected);
+    return selected && element("div", { class: "project-selection-info" },
+      text(selected, "path"), bounds && text(bounds.map((value, index) =>
+        ["X", "Y", "W", "H"][index] + " " + Number(value.toFixed(1))).join(" · ")),
+      group(sourceButton(), quoteButton()));
+  };
+  return element("section", { class: "workspace" + (workspace ? " global-page-workspace" : "") },
     element("div", { class: "stage" + (projectPage ? " project-stage" : "") + (ticks ? " with-state-ticks" : "") + (view.inspection ? " inspecting" : "") },
-      projectPage ? element("div", { class: "project-artwork-header" }, text([view.target, view.state].filter(Boolean).join(" / ")), scale)
+      projectPage ? element("div", { class: "project-artwork-header" }, workspace ? element("div", { class: "project-page-title" },
+        element("h3", {}, projectPage.page.split("/").at(-1)), text([projectPage.platform, projectPage.surface].join(" / ") +
+          " · " + view.dimensions.join(" × "))) : text([view.target, view.state].filter(Boolean).join(" / ")), !workspace && scale,
+        workspace && group(...[["machine", "状态机"], ["overhead", "俯瞰"], ["spatial", "3D"]].map(([mode, name]) =>
+          button(name, () => workspace.change(mode), { "aria-pressed": String(workspace.mode === mode) }))))
         : group(...leading, ...controls.childNodes),
       stage,
+      workspace && workspace.mode !== "machine" && element("aside", { class: "project-layer-tree", "aria-label": "图层" },
+        element("h3", {}, "图层"), element("strong", {}, "▾ " + view.target), layerList(view, focusObject)),
       ticks && element("div", { class: "project-state-ticks" + (states.length > 12 ? " scroll-ticks" : ""), role: "group", "aria-label": "状态" },
         states.map(item => button(element("span", { "aria-hidden": "true" }, item.name || item.id), () => {
           onState(item.id);
           document.querySelector('.project-state-ticks [aria-pressed="true"]')?.focus({ preventScroll: true });
         }, { "aria-label": item.name || item.id, title: item.name || item.id, "aria-pressed": String(view.state === item.id) }))),
-      view.inspection && button("返回画板", leaveInspection, { class: "project-return-board" }),
-      projectPage && element("details", { class: "project-artwork-tools" }, element("summary", {}, "画布工具"), controls),
+      view.inspection && stage.redraw && button("返回画板", leaveInspection, { class: "project-return-board" }),
+      projectPage && stage.redraw && element("details", { class: "project-artwork-tools" }, element("summary", {}, "画布工具"), controls),
       state.note && inputForm("批注内容", "添加批注", comment => {
         view.comments.push({ ...state.note, comment });
         state.note = undefined;
@@ -120,15 +143,19 @@ function canvasView(view, state, render, { onState, output, tools = true, extra 
       }, "", button("取消", () => { state.note = undefined; render(); })),
       view.comments.length ? element("ul", { class: "notes" }, view.comments.map((note, index) =>
         element("li", {}, (index + 1) + ". " + note.comment))) : undefined),
-    sidePanel ?? element("aside", { class: "inspector" }, inspector(view, focusObject ?? (path => activate([path], false)), projectPage, inspectorAction),
-      group(button("定位源码", () => {
-        try { state.source = sourceAt(view, [...view.selected].at(-1)); }
-        catch (error) { state.error = error.message; }
-        render();
-      }), button("引用选区", () => { state.quote = reference(view); state.added = false; render(); }, { class: "primary" }))));
+    sidePanel ?? (workspace ? workspace.panel(
+      machine ? machine.inspector : [
+        heading("预览状态"), text(states.find(item => item.id === view.initialState)?.name ?
+          states.find(item => item.id === view.initialState).name + "为初态" : "普通图层"), element("hr"),
+        element("div", { class: "project-preview-states" }, states.map(item => button([
+          element("span", {}, item.name || item.id), item.id && element("small", {}, item.id),
+        ], () => onState(item.id), { "aria-pressed": String(view.state === item.id) }))),
+      ], selectionInfo()) :
+      element("aside", { class: "inspector" }, inspector(view, focusObject ?? (path => activate([path], false)), projectPage, inspectorAction),
+        group(sourceButton(), quoteButton()))));
 }
 
-function overlay(state, render, host) {
+function overlay(state, render, host, validateQuote) {
   if (state.source !== undefined) return element("section", { class: "source-panel desktop-source" }, heading("源码"), code(state.source),
     group(button("复制源码", async () => {
       try { await host.copy(state.source); state.error = ""; }
@@ -152,6 +179,7 @@ function overlay(state, render, host) {
     group(button(state.added ? "返回原选区" : "取消", close, { disabled: state.busy }),
       button("复制引用", () => loadState(state, render, () => host.copy(JSON.stringify(state.quote, null, 2))), { disabled: state.busy }),
       !state.added && button("加入对话草稿", () => loadState(state, render, async () => {
+        await validateQuote?.(state.quote);
         await host.draft(state.quote);
         state.added = true;
       }), { class: "primary", disabled: state.busy })),
@@ -345,17 +373,47 @@ export function mountThread(root, host) {
 }
 
 export function mountGlobal(root, host) {
-  const state = { screen: "recent", recent: [], available: [], navigation: { grouping: "platform", query: "", folded: new Set() } };
+  const state = { screen: "recent", recent: [], available: [], mode: "overhead", overview: false,
+    navigation: { grouping: "platform", query: "", folded: new Set() } };
   const visited = new Map();
+  const views = new Map();
+  const graphLayouts = new Map();
+  const overviewPositions = new Map();
+  const previews = new Map();
+  const viewKey = (project, page) => JSON.stringify([project.path, pageKey(page)]);
+  const rememberView = () => {
+    if (!state.running && state.project && state.page) views.set(viewKey(state.project, state.page), state.view);
+  };
+  async function loadPreviews(project) {
+    const queue = project.pages.filter(page => !previews.has(viewKey(project, page)));
+    async function fetchPreview() {
+      for (let page = queue.shift(); page && state.project === project && state.overview; page = queue.shift()) {
+        const key = viewKey(project, page);
+        previews.set(key, null);
+        try { previews.set(key, (await loadPage(page)).view); }
+        catch { previews.delete(key); }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(3, queue.length) }, fetchPreview));
+    if (state.project === project && state.overview && !state.busy) render();
+  }
   async function loadPage(page, options = {}) {
     if (!page) return {};
     const snapshot = await host.call("canvas_file", { file: page.file, target: page.target, width: page.width, height: page.height });
-    const view = createView(snapshot, { width: page.width, height: page.height, state: options.state, target: page.target });
+    const saved = options.saved;
+    const unchanged = saved?.snapshot.revision === snapshot.revision;
+    const view = createView(snapshot, { width: page.width, height: page.height, state: options.state,
+      target: page.target, instanceStates: unchanged ? saved.instanceStates : undefined });
+    if (unchanged) Object.assign(view, {
+      selected: new Set(saved.selected), comments: saved.comments, crop: saved.crop,
+      zoom: saved.zoom, pan: saved.pan, inspection: saved.inspection, camera: saved.camera,
+    });
     const missing = options.object && !createSceneIndex(view.runtime.scene).findById(options.object);
     if (options.object && !missing) view.selected.add(options.object);
     return { page, view, error: missing ? "无法定位 " + options.object : "" };
   }
   async function open(path, requested, request) {
+    rememberView();
     const project = await host.open("open_project", { path });
     const previous = state.running ?? state;
     const saved = state.project?.path === project.path && previous.page ?
@@ -365,7 +423,10 @@ export function mountGlobal(root, host) {
       (!requested.platform || item.platform === requested.platform) && (!requested.surface || item.surface === requested.surface) &&
       (!requested.viewport || item.name === requested.viewport)) : restored ?? project.pages[0];
     if (!page && requested) throw new Error("工程找不到深链接指定的页面。");
-    const selection = await loadPage(page, requested ?? (restored?.states.some(item => item.id === saved.state) ? { state: saved.state } : {}));
+    const storedView = page && views.get(viewKey(project, page));
+    const selection = await loadPage(page, requested ?? {
+      saved: storedView, state: page?.states.some(item => item.id === storedView?.state) ? storedView.state : undefined,
+    });
     if (state.request !== request) return;
     const first = project.pages[0];
     const preview = first && { file: first.file, target: first.target, width: first.width, height: first.height };
@@ -378,15 +439,21 @@ export function mountGlobal(root, host) {
     if (state.project?.path !== project.path) Object.assign(state.navigation, { query: "", folded: new Set() });
     state.navigation.panel = undefined;
     Object.assign(state, { page: undefined, view: undefined, ...selection, project, screen: "project", running: undefined,
+      overview: !requested, flow: false, sideTab: undefined, graphScope: undefined, overviewSelected: page && pageKey(page),
       error: selection.error || error, note: undefined, source: undefined, quote: undefined });
     state.recent = [record, ...state.recent.filter(item => item.path !== record.path)].slice(0, 8);
+    if (state.overview) void loadPreviews(project);
   }
   const activateProject = path => loadState(state, render, request => open(path, undefined, request));
   const toPage = item => loadState(state, render, async request => {
-    const selection = await loadPage(item);
+    rememberView();
+    const saved = !state.running && views.get(viewKey(state.project, item));
+    const selection = await loadPage(item, {
+      saved, state: item.states.some(candidate => candidate.id === saved?.state) ? saved.state : undefined,
+    });
     if (state.request !== request) return;
     if (state.running) selection.view.mode = "run";
-    Object.assign(state, selection, { note: undefined });
+    Object.assign(state, selection, { note: undefined, overview: false, flow: false, sideTab: undefined, graphScope: undefined, overviewSelected: pageKey(item) });
   });
   const create = title => loadState(state, render, async request => {
     const { project, page } = state;
@@ -400,7 +467,7 @@ export function mountGlobal(root, host) {
     state.navigation.panel = undefined;
     state.navigation.query = "";
     state.navigation.folded.delete(platform);
-    Object.assign(state, selection, { project: result.project, running: undefined, note: undefined });
+    Object.assign(state, selection, { project: result.project, running: undefined, note: undefined, overview: false, graphScope: undefined });
   });
   function show(screen) {
     state.screen = screen;
@@ -426,8 +493,12 @@ export function mountGlobal(root, host) {
     return loadState(state, render, request => open(path, requested.page ? requested : undefined, request));
   }
   function render() {
-    const panel = overlay(state, render, host);
-    if (panel) { replace(root, panel); return; }
+    const overlayPanel = overlay(state, render, host, async quote => {
+      const { file, target, width, height } = quote;
+      const latest = await host.call("canvas_file", { file, target, width, height });
+      if (latest.revision !== quote.revision) throw new Error("设计已变化。请重新打开页面并选择引用。");
+    });
+    if (overlayPanel) { replace(root, overlayPanel); return; }
     const project = state.project;
     const logo = () => element("img", { class: "project-entry-mark", src: LLOOM_LOGO, alt: "" });
     if (state.screen === "recent") {
@@ -529,27 +600,112 @@ export function mountGlobal(root, host) {
       }
       render();
     }, { class: "active project-run", "aria-label": state.running ? "退出流程" : "运行流程" });
-    const board = current ? canvasView(current, state, render, {
+    function changeState(value, scope) {
+      const instanceStates = new Map(current.instanceStates);
+      if (scope && value !== null) instanceStates.set(scope, value);
+      const next = changeView(current, current.target, (scope ? current.state : value) ?? undefined, undefined, instanceStates);
+      if (current.inspection && !scope && next.state !== current.state) Object.assign(next, current.inspection);
+      else next.inspection = current.inspection;
+      const index = createSceneIndex(next.runtime.scene);
+      next.selected = new Set([...next.selected].filter(path => index.findById(path)));
+      state.view = next;
+      render();
+    }
+    function graph() {
+      const scope = state.graphScope && createSceneIndex(current.runtime.scene).findById(state.graphScope)?.type === "instance"
+        ? state.graphScope : undefined;
+      const key = JSON.stringify([viewKey(project, page), scope]);
+      if (!graphLayouts.has(key)) graphLayouts.set(key, { zoom: 1, left: 0, top: 0 });
+      return machineView(current, (value, instance) => {
+        state.mode = "overhead";
+        changeState(value, instance);
+      }, graphLayouts.get(key), scope, next => {
+        state.graphScope = next === current.runtime.scene.id ? undefined : next;
+        render();
+      });
+    }
+    function panel(content, selection) {
+      const defaultTab = state.overview ? "Agent" : state.mode === "machine" || state.flow ? "交互" : "属性";
+      const active = state.sideTab ?? defaultTab;
+      return element("aside", { class: "project-side-panel" },
+        element("div", { class: "project-side-tabs" },
+          ["Agent", "属性", "交互"].map(label => button(label === "Agent" ?
+            [element("img", { src: LLOOM_LOGO, alt: "" }), label] : label, () => {
+            state.sideTab = label === defaultTab ? undefined : label;
+            render();
+            root.querySelector('.project-side-tabs [aria-pressed="true"]')?.focus({ preventScroll: true });
+          }, { "aria-pressed": String(active === label), disabled: label !== "Agent" && !current }))),
+        element("div", { class: "project-side-content" }, active === defaultTab ? content :
+          active === "Agent" ? [heading("Agent"), text(selection ? "将当前选区加入会话草稿。" : "在画布中选中对象后可以引用选区。")] :
+            active === "属性" ? [heading("属性"), text(current?.dimensions.join(" × "))] :
+              [heading("交互"), button("查看页面流程", showFlow)], selection));
+    }
+    const flows = Object.entries(project.platforms).flatMap(([platform, value]) => value.flows.map(flow => ({ platform, ...flow })));
+    const showFlow = () => { state.overview = false; state.flow = true; state.sideTab = undefined; render(); };
+    const overviewPage = project.pages.find(item => pageKey(item) === state.overviewSelected);
+    const overview = state.overview && projectOverview(project, toPage, item => {
+      const preview = previews.get(viewKey(project, item));
+      return preview && artwork(preview, { interactive: false, compact: true, inset: 0 });
+    }, {
+      grouping: state.overviewGrouping ?? "page",
+      changeGrouping(grouping) { state.overviewGrouping = grouping; render(); },
+      selected: state.overviewSelected, key: pageKey,
+      select(item, selectedCard) {
+        state.overviewSelected = pageKey(item);
+        for (const card of root.querySelectorAll(".project-overview-cards button")) card.setAttribute("aria-pressed", String(card === selectedCard));
+        const open = root.querySelector(".project-overview-open");
+        if (open) open.disabled = false;
+      },
+      onScroll(event) { overviewPositions.set(project.path, [event.currentTarget.scrollLeft, event.currentTarget.scrollTop]); },
+    });
+    const board = overview ? element("section", { class: "workspace global-page-workspace" }, overview, panel([
+      heading("工程"), element("div", { class: "project-overview-profile" },
+        element("img", { src: LLOOM_LOGO, alt: "" }), element("strong", {}, project.name)),
+      text(new Set(project.pages.map(item => item.page)).size + " 个页面 · " + project.pages.length + " 张画板"),
+      element("hr"), button("查看页面流程", showFlow),
+      button("打开选中画板", () => {
+        const item = project.pages.find(candidate => pageKey(candidate) === state.overviewSelected);
+        if (item) toPage(item);
+      }, { class: "project-overview-open", disabled: !overviewPage }),
+    ])) : state.flow ? element("section", { class: "workspace global-page-workspace" },
+      element("section", { class: "project-flow-list" }, heading("页面流程"), flows.length ?
+        flows.map(flow => element("article", {}, text(flow.platform + " / " + flow.from.surface),
+          element("strong", {}, flow.from.page.split("/").at(-1) + " → " + flow.to.page.split("/").at(-1)),
+          text(flow.label ?? flow.event))) : text("工程没有声明页面流程。")),
+      panel([heading("交互"), text(flows.length + " 条页面流程")])) : current ? canvasView(current, state, render, {
       tools: !state.running,
       projectPage: page, inspectorAction: run,
-      onState: value => {
-        const next = changeView(current, current.target, value);
-        if (current.inspection) Object.assign(next, current.inspection);
-        const index = createSceneIndex(next.runtime.scene);
-        next.selected = new Set([...next.selected].filter(path => index.findById(path)));
-        state.view = next;
+      onState: value => changeState(value),
+      workspace: !state.running && { mode: state.mode, graph, panel(content, selection) {
+        return panel(state.mode === "machine" && flows.length ? [...content, button("查看页面流程", showFlow, { class: "project-flow-link primary" })] : content, selection);
+      }, change(mode) {
+        state.mode = state.mode === "machine" && mode === "machine" ? "overhead" : mode;
+        state.sideTab = undefined;
         render();
-      },
+        root.querySelector('.project-artwork-header [aria-pressed="true"]')?.focus({ preventScroll: true });
+      } },
+      quote: () => ({ ...reference(current), project: project.path, page: page.page, platform: page.platform,
+        surface: page.surface, ...(page.name && { viewport: page.name }),
+        ...(current.instanceStates?.size && { instanceStates: Object.fromEntries(current.instanceStates) }) }),
       output(name) {
         const flow = transitions.find(item => item.event === name);
         if (state.running && flow) return transition(flow);
       },
     }) : element("section", { class: "empty" }, text("工程没有已绑定视口的页面。"));
     replace(root, element("div", { class: "global-layout" }, tree, element("section", { class: "global-main" },
+      element("header", { class: "project-global-header" }, group(button("全景", () => {
+        rememberView();
+        state.overview = true; state.flow = false; state.sideTab = undefined;
+        render();
+        void loadPreviews(project);
+      }, { "aria-pressed": String(state.overview) }),
+      button("画布", () => { state.overview = false; state.flow = false; state.sideTab = undefined; render(); }, { "aria-pressed": String(!state.overview && !state.flow), disabled: !current }),
+      button("流程", showFlow, { "aria-pressed": String(state.flow) })), run),
       state.navigation.panel !== "create" && feedback(state),
       board, state.running && group(transitions.filter(flow => !flow.event).map(flow => button(flow.label, () => transition(flow)))),
       project.truncated && text("目录较大，部分页面未索引。"),
       checkList(project.diagnostics, item => shortPath(item.file) + " · " + item.message))));
+    if (overview) overview.scrollTo(...(overviewPositions.get(project.path) ?? [0, 0]));
     const list = tree.querySelector(".project-tree");
     if (priorTree?.dataset.project === list.dataset.project && priorTree.dataset.grouping === list.dataset.grouping)
       list.scrollTop = scroll;

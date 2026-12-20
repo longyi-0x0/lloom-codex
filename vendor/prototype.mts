@@ -12,8 +12,16 @@ interface Delivery {
   binding: ResolvedEvent;
 }
 
-export function createPrototype(document: Document, options: { state?: string; width?: number; height?: number } = {}) {
-  const states = new Map<string, string>();
+export function stateAction(region: Region, binding: ResolvedEvent) {
+  const actions = binding.annotations?.filter(note => note.name === "setState") ?? [];
+  if (!actions.length) return undefined;
+  const target = actions[0].argument;
+  return actions.length === 1 && typeof target === "string" && region.states.some(state => state.id === target)
+    ? target : null;
+}
+
+export function createPrototype(document: Document, options: { state?: string; width?: number; height?: number; instanceStates?: ReadonlyMap<string, string> } = {}) {
+  const states = new Map(options.instanceStates);
   const definitions = new Map(document.regions.map(region => [region.id, region]));
   const root = part(document.id);
   const scopes = new Map<string, Scope>();
@@ -93,10 +101,9 @@ export function createPrototype(document: Document, options: { state?: string; w
       let changed = false;
       const diagnostics: string[] = [];
       for (const { scope, binding } of deliveries) {
-        const notes = binding.annotations?.filter(note => note.name === "setState") ?? [];
-        if (!notes.length) continue;
-        const next = notes[0].argument;
-        if (notes.length > 1 || typeof next !== "string" || !scope.region.states.some(state => state.id === next)) {
+        const next = stateAction(scope.region, binding);
+        if (next === undefined) continue;
+        if (next === null) {
           diagnostics.push(scope.region.id + " 的 @setState 需要一个本 Region 的状态 ID。");
           continue;
         }
