@@ -88,18 +88,24 @@ export function createWorkspaceAccess(server) {
     return [...new Set((supplied.length ? supplied : defaultRoots()).filter(path => existsSync(path)).map(directory))];
   }
 
-  async function authorize(path, options = {}) {
+  async function authorize(path, options = {}, confirm) {
     const root = workspaceDirectory(path);
     if (root === directory(homedir()) || dirname(root) === root) throw new Error("请选择具体工程目录。");
     if ((await roots()).some(allowed => within(allowed, root))) return root;
-    if (!server.getClientCapabilities()?.elicitation)
-      throw new Error("当前 Codex 连接不支持项目授权确认。请从支持确认的会话打开此项目。");
-    const reply = await server.elicitInput({
-      mode: "form",
-      message: "允许 lloom 在以下项目中读取设计及其依赖，并在你另行确认后写入？\n" + root,
-      requestedSchema: { type: "object", properties: {} },
-    }, { relatedRequestId: options.requestId, signal: options.signal });
-    if (reply.action !== "accept") return undefined;
+    const message = "允许 lloom 读取以下项目中的设计及其依赖？写入仍需另行确认。\n" + root;
+    let accepted = await confirm?.(message, options.signal);
+    if (accepted === undefined) {
+      if (!server.getClientCapabilities()?.elicitation)
+        throw new Error("当前 Codex 连接不支持项目授权确认。请从支持确认的会话打开此项目。");
+      const reply = await server.elicitInput({
+        mode: "form",
+        message,
+        requestedSchema: { type: "object", properties: {} },
+      }, { relatedRequestId: options.requestId, signal: options.signal });
+      accepted = reply.action === "accept";
+    }
+    if (!accepted) return undefined;
+    options.signal?.throwIfAborted();
     if (store) {
       await mkdir(store, { recursive: true });
       await writeFile(resolve(store, digest(root) + ".json"), JSON.stringify(root), { flag: "wx", mode: 0o600 })

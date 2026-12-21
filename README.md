@@ -12,7 +12,7 @@ codex plugin marketplace add "$PWD"
 codex plugin add lloom@lloom
 ```
 
-打开独立文件和预览临时源码可直接开始。需要读取导入或按路径打开工程时，插件优先使用 Codex 提供的工作区权限。如果缺少权限，在 Codex 确认显示的项目目录。授权保存在插件数据目录，之后可以继续使用该项目。写入仍须单独确认。
+打开独立文件和预览临时源码可直接开始。需要读取导入或按路径打开工程时，插件优先使用 Codex 提供的工作区权限。Design 缺少权限时，Windows 和 macOS 用户可以在系统对话框确认项目目录。无法使用系统对话框时，由支持确认的 MCP 宿主显示授权表单。授权保存在插件数据目录，之后可以继续使用该项目。写入仍须单独确认。
 
 直接运行 MCP 或使用不支持确认的宿主时，可选用 `LLOOM_WORKSPACE_ROOTS` 或插件根目录下的 `workspace-roots.local.json` 预设允许访问的目录。两者都接受绝对目录的 JSON 数组，例如 `["C:/Projects/designs"]`。
 

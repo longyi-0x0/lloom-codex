@@ -15,7 +15,7 @@ import {
 import { compareScreenshot, createReview, gitSnapshot } from "./src/review.mjs";
 import { previewPng } from "./src/png.mjs";
 import { createRecentProjects } from "./src/recent.mjs";
-import { pickProjectFile } from "./src/project-picker.mjs";
+import { confirmProjectDirectory, pickProjectFile } from "./src/project-picker.mjs";
 import manifest from "./plugin.json" with { type: "json" };
 
 const text = z.string().min(1).max(4096);
@@ -157,7 +157,7 @@ export function createServer() {
     return response(readOpenedSnapshot(input.source, input.name, meta?.["openai/resource"]?.path, roots));
   });
   privateTool("authorize_workspace", z.strictObject({ path: text }), async ({ path }, _roots, _meta, context) => {
-    return response({ path: await workspace.authorize(path, context) ?? null });
+    return response({ path: await workspace.authorize(path, context, confirmProjectDirectory) ?? null });
   }, true);
   privateTool("canvas_file", renderFile, (input, roots) => {
     return response(validatePreview(readSnapshot(input, roots), input).snapshot);
