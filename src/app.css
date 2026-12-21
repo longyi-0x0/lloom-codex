@@ -322,14 +322,15 @@ button.card, .matrix section {
   background: var(--paper); border-right: 1px solid var(--line);
 }
 .project-tree-brand { display: flex; align-items: center; gap: 7px; height: 32px; flex-shrink: 0; }
-.project-tree-brand img { width: 20px; height: 20px; }
-.project-tree-brand strong { font-size: 16px; }
-.project-mode { position: relative; z-index: 4; margin-left: auto; border-radius: 16px; background: var(--field); padding-inline: 12px; white-space: nowrap; font-size: 12px; }
-.project-mode::after, .project-switch[aria-expanded="true"]::after {
+.project-tree-brand img { width: 20px; height: 20px; flex: none; }
+.project-tree-brand strong { min-width: 0; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-sidebar-modes { margin-left: auto; display: flex; flex: none; gap: 1px; padding: 2px; border-radius: 7px; background: var(--field); }
+.project-sidebar-modes button { border: 0; padding: 3px 5px; min-height: 24px; border-radius: 5px; background: transparent; font-size: 11px; white-space: nowrap; }
+.project-sidebar-modes button[aria-pressed="true"] { color: var(--brand); background: var(--light); }
+.project-switch[aria-expanded="true"]::after {
   content: ""; display: inline-block; width: 5px; height: 5px;
   border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(45deg);
 }
-.project-mode::after { margin-left: 10px; }
 .project-search { position: relative; margin-top: 14px; }
 .project-search::before {
   content: ""; position: absolute; pointer-events: none; top: 12px; left: 10px;
@@ -373,12 +374,9 @@ button.card, .matrix section {
 .project-switch .project-badge { width: 18px; height: 18px; border-radius: 50%; font-size: 9px; }
 .project-dismiss { position: fixed; inset: 0; z-index: 3; }
 .project-popover { position: absolute; z-index: 5; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 2px 6px #22222b14; }
-.project-mode-options { top: 49px; right: 9px; width: 107px; display: grid; gap: 3px; padding: 4px; }
-.project-mode-options button { border: 0; min-height: 28px; text-align: left; }
-.project-mode-options button[aria-pressed="true"]::after, .project-recent-list button[aria-current="true"]::after {
+.project-recent-list button[aria-current="true"]::after {
   content: "✓"; margin-left: auto; color: var(--brand);
 }
-.project-mode-options button[aria-pressed="true"]::after { float: right; }
 .project-create { top: 138px; inset-inline: 10px 9px; display: grid; gap: 10px; padding: 12px 11px 16px; }
 .project-create input, .project-settings-panel input { width: 100%; min-height: 34px; border: 0; background: var(--field); }
 .project-create-actions { display: flex; justify-content: end; gap: 10px; margin-top: 13px; }
@@ -389,7 +387,45 @@ button.card, .matrix section {
 .project-recent-list { max-height: min(210px, 41vh); overflow: auto; }
 .project-recent button { display: flex; align-items: center; gap: 9px; min-height: 34px; width: 100%; border: 0; padding-inline: 8px; text-align: left; }
 .project-recent-list button[aria-current="true"], :is(.project-switch, .project-settings)[aria-expanded="true"],
-:is(.project-page, .project-switch, .project-settings, .project-add, .project-recent button, .project-mode-options button):hover:not(:disabled) { background: var(--field); }
+:is(.project-page, .project-switch, .project-settings, .project-add, .project-recent button):hover:not(:disabled) { background: var(--field); }
+.gallery-directory { margin-top: 10px; }
+.gallery-directory-item {
+  display: flex; gap: 7px; align-items: center; width: 100%; min-height: 28px;
+  padding: 3px 7px; border: 0; font-size: 12px; text-align: left;
+}
+.gallery-directory-item > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gallery-directory-item[aria-current="true"] { background: var(--light); }
+.gallery-row-marker { width: 12px; flex: none; color: var(--brand); text-align: center; }
+.gallery-directory-group { padding-inline-start: 12px; }
+.gallery-directory > .gallery-directory-group { margin-top: 10px; }
+.gallery-directory-group summary {
+  margin-left: -8px; min-height: 26px; padding: 4px 3px; cursor: pointer;
+  font-size: 12px; font-weight: 650; color: var(--sub);
+}
+.gallery-directory-stories { margin-inline-start: 14px; }
+.gallery-directory > p { padding: 6px 8px; font-size: 12px; }
+.project-gallery { min-width: 0; }
+.project-gallery > header {
+  display: flex; align-items: center; min-height: 50px; padding: 0 24px;
+  background: var(--paper); border-bottom: 1px solid var(--line); font-weight: 650;
+}
+.project-gallery-content { padding: 18px 24px 28px; }
+.project-gallery-content > h2 { margin-bottom: 12px; font-size: 22px; }
+.gallery-component-group { margin-top: 20px; }
+.gallery-component-group h3 { margin-bottom: 10px; color: var(--sub); font-size: 13px; }
+.gallery-component-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(174px, 100%), 1fr)); gap: 15px; }
+.gallery-stories { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+.gallery-component-card {
+  display: flex; flex-direction: column; min-width: 0; padding: 10px; gap: 8px;
+  text-align: left; border-radius: 10px;
+}
+.gallery-stories .gallery-component-card { background: transparent; border-color: transparent; }
+.gallery-stories .gallery-component-card strong { order: -1; }
+.gallery-component-preview { min-width: 0; width: 100%; min-height: 180px; }
+.gallery-component-preview .artwork { height: 190px; background: var(--canvas); }
+.gallery-stories .gallery-component-preview .artwork { height: min(58vh, 460px); }
+.project-gallery-content > .gallery-component-preview .artwork { height: min(75vh, 650px); }
+.gallery-component-preview > p { padding: 10px; overflow-wrap: anywhere; }
 .project-folder { width: 22px; text-align: center; color: var(--sub); }
 .project-folder::before { content: ""; display: inline-block; width: 14px; height: 9px; border: 1px solid currentColor; border-radius: 2px; }
 .project-settings-panel { display: grid; gap: 10px; padding: 15px 11px 8px; }

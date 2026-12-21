@@ -1,6 +1,7 @@
 import { createSceneIndex } from "@lonyi/lloom-scene";
 import { createCommentBatch } from "./comments.mjs";
 import { pageKey, projectNavigation } from "./project-nav.mjs";
+import { projectGallery } from "./project-gallery.mjs";
 import { machineView, ordinary, projectOverview, spatialView } from "./page-workspace.mjs";
 import { mountReview, mountAcceptance } from "./review-view.mjs";
 import { artwork, button, checkList, code, createView, element, group, heading, inputForm, layerList, reference, replace, revisionLabel, select, sourceAt, text } from "./ui.mjs";
@@ -367,18 +368,21 @@ export function mountThread(root, host) {
 
 export function mountGlobal(root, host) {
   const state = { screen: "starting", recent: [], available: [], mode: "overhead", overview: false,
-    navigation: { grouping: "platform", query: "", folded: new Set() } };
+    navigation: { queries: {}, folded: new Set() } };
   const visited = new Map();
   const views = new Map();
   const graphLayouts = new Map();
   const overviewPositions = new Map();
   const commentSessions = new Map();
   const previews = new Map();
+  const galleries = new Map();
+  const navigationScroll = new Map();
+  let disposeGallery;
   let disposed = false;
   let refreshing = false;
   const viewKey = (project, page) => JSON.stringify([project.path, pageKey(page)]);
   const rememberView = () => {
-    if (!state.running && state.project && state.page) views.set(viewKey(state.project, state.page), state.view);
+    if (!state.running && state.project && state.page && state.view) views.set(viewKey(state.project, state.page), state.view);
   };
   async function loadPreviews(project) {
     const queue = project.pages.filter(page => !previews.has(viewKey(project, page)));
@@ -415,17 +419,31 @@ export function mountGlobal(root, host) {
   function canRefresh() {
     return !disposed && !document.hidden && state.screen === "project" && state.project && !state.busy &&
       !state.comments && !state.running && state.source === undefined && !state.quote && !state.navigation.panel &&
-      !root.querySelector("input:focus, textarea:focus");
+      (!root.querySelector("input:focus, textarea:focus") || state.gallery && root.querySelector(".project-search input:focus"));
   }
   async function refreshProject() {
     if (refreshing || !canRefresh()) return;
-    const { project, page, view, request, overview, flow } = state;
+    const { project, page, view, request, overview, flow, gallery } = state;
     const current = () => canRefresh() && state.project === project && state.request === request &&
-      state.page === page && state.view === view && state.overview === overview && state.flow === flow;
+      state.page === page && state.view === view && state.overview === overview && state.flow === flow && state.gallery === gallery;
     refreshing = true;
     try {
       const updated = await host.call("open_project", { path: project.path, revision: project.revision });
       if (!current() || updated.unchanged) return;
+      if (gallery) {
+        const focused = root.querySelector(".project-search input:focus");
+        const selection = focused && [focused.selectionStart, focused.selectionEnd];
+        state.project = updated;
+        state.canvasChangedInGallery = true;
+        previews.clear();
+        render();
+        if (selection) {
+          const input = root.querySelector(".project-search input");
+          input?.focus({ preventScroll: true });
+          input?.setSelectionRange(...selection);
+        }
+        return;
+      }
       const nextPage = page && (updated.pages.find(item => pageKey(item) === pageKey(page)) ??
         updated.pages.find(item => item.file === page.file && item.target === page.target &&
           item.platform === page.platform && item.surface === page.surface && item.name === page.name));
@@ -454,6 +472,7 @@ export function mountGlobal(root, host) {
   }
   async function open(path, requested, request) {
     rememberView();
+    const gallery = !requested && !!state.gallery;
     const project = await host.open("open_project", { path });
     const previous = state.running ?? state;
     const saved = state.project?.path === project.path && previous.page ?
@@ -464,9 +483,17 @@ export function mountGlobal(root, host) {
       (!requested.viewport || item.name === requested.viewport)) : restored ?? project.pages[0];
     if (!page && requested) throw new Error("工程找不到深链接指定的页面。");
     const storedView = page && views.get(viewKey(project, page));
-    const selection = await loadPage(page, requested ?? {
-      saved: storedView, state: page?.states.some(item => item.id === storedView?.state) ? storedView.state : undefined,
-    });
+    let selection = { page };
+    if (!gallery) {
+      try {
+        selection = await loadPage(page, requested ?? {
+          saved: storedView, state: page?.states.some(item => item.id === storedView?.state) ? storedView.state : undefined,
+        });
+      } catch (error) {
+        if (requested) throw error;
+        selection.error = error.message;
+      }
+    }
     if (state.request !== request) return;
     const first = project.pages[0];
     const preview = first && { file: first.file, target: first.target, width: first.width, height: first.height };
@@ -476,11 +503,12 @@ export function mountGlobal(root, host) {
     catch (cause) { error = cause.message; }
     if (state.request !== request) return;
     if (state.project && previous.page) visited.set(state.project.path, { key: pageKey(previous.page), state: previous.view?.state });
-    if (state.project?.path !== project.path) Object.assign(state.navigation, { query: "", folded: new Set() });
+    if (state.project?.path !== project.path) Object.assign(state.navigation, { queries: {}, folded: new Set() });
     state.navigation.panel = undefined;
     previews.clear();
     Object.assign(state, { page: undefined, view: undefined, ...selection, project, screen: "project", running: undefined,
-      overview: !requested, flow: false, sideTab: undefined, graphScope: undefined, overviewSelected: page && pageKey(page),
+      overview: !requested && !gallery, gallery, canvasChangedInGallery: gallery, flow: false,
+      sideTab: undefined, graphScope: undefined, overviewSelected: page && pageKey(page),
       error: selection.error || error, note: undefined, source: undefined, quote: undefined, comments: false });
     state.recent = [record, ...state.recent.filter(item => item.path !== record.path)].slice(0, 8);
     if (state.overview) void loadPreviews(project);
@@ -494,7 +522,8 @@ export function mountGlobal(root, host) {
     });
     if (state.request !== request) return;
     if (state.running) selection.view.mode = "run";
-    Object.assign(state, selection, { note: undefined, overview: false, flow: false, sideTab: undefined, graphScope: undefined, overviewSelected: pageKey(item), comments: false });
+    Object.assign(state, selection, { note: undefined, overview: false, gallery: false, canvasChangedInGallery: false,
+      flow: false, sideTab: undefined, graphScope: undefined, overviewSelected: pageKey(item), comments: false });
   });
   const create = title => loadState(state, render, async request => {
     const { project, page } = state;
@@ -506,7 +535,7 @@ export function mountGlobal(root, host) {
     const selection = await loadPage(result.page);
     if (state.request !== request) return;
     state.navigation.panel = undefined;
-    state.navigation.query = "";
+    state.navigation.queries.canvas = "";
     state.navigation.folded.delete(platform);
     Object.assign(state, selection, { project: result.project, running: undefined, note: undefined, overview: false, graphScope: undefined, comments: false });
   });
@@ -557,6 +586,8 @@ export function mountGlobal(root, host) {
     });
   }
   function render() {
+    disposeGallery?.();
+    disposeGallery = undefined;
     if (state.screen === "starting") {
       replace(root, text("正在打开 lloom…", "feedback"));
       return;
@@ -646,9 +677,60 @@ export function mountGlobal(root, host) {
       return toPage(next);
     }
     const priorTree = root.querySelector(".project-tree");
-    const scroll = priorTree?.scrollTop ?? 0;
+    const treeKey = list => JSON.stringify([list.dataset.project, list.dataset.grouping]);
+    if (priorTree) navigationScroll.set(treeKey(priorTree), priorTree.scrollTop);
     const previousSelection = priorTree?.querySelector('[aria-current="page"]')?.title;
-    const tree = projectNavigation(state, { render, toPage, activateProject, choose, create });
+    const navigationMode = state.gallery ? "gallery" : state.overview || state.flow ? "platform" : "canvas";
+    function switchMode(next) {
+      if (navigationMode === next) return;
+      if (state.running) {
+        ({ page: state.page, view: state.view } = state.running);
+        state.running = undefined;
+      }
+      rememberView();
+      Object.assign(state, { gallery: next === "gallery", overview: next === "platform", flow: false,
+        comments: false, sideTab: undefined });
+      state.navigation.panel = undefined;
+      if (next === "canvas" && state.canvasChangedInGallery) {
+        const selected = state.page && project.pages.find(item => pageKey(item) === pageKey(state.page));
+        const page = selected ?? project.pages[0];
+        if (page) {
+          void toPage(page).then(() => {
+            if (!state.gallery && !state.overview && !state.flow && state.page === page)
+              root.querySelector('[data-project-view="canvas"]')?.focus({ preventScroll: true });
+          });
+          return;
+        }
+        Object.assign(state, { page: undefined, view: undefined, canvasChangedInGallery: false });
+      }
+      render();
+      root.querySelector(`[data-project-view="${next}"]`)?.focus({ preventScroll: true });
+      if (state.overview) void loadPreviews(project);
+    }
+    let gallery;
+    if (state.gallery) {
+      let session = galleries.get(project.path);
+      if (!session) {
+        session = { query: "", folded: new Set(), snapshots: new Map() };
+        galleries.set(project.path, session);
+      }
+      gallery = projectGallery(project, session, host, focus => {
+        render();
+        if (focus) Array.from(root.querySelectorAll("[data-gallery-row]")).find(row =>
+          row.dataset.galleryRow === focus)?.focus({ preventScroll: true });
+        else root.querySelector(".project-gallery h2")?.focus({ preventScroll: true });
+      });
+      disposeGallery = gallery.dispose;
+    }
+    const tree = projectNavigation(state, { render, toPage, activateProject, choose, create, mode: navigationMode, switchMode, gallery });
+    const list = tree.querySelector(".project-tree");
+    if (gallery) {
+      replace(root, element("div", { class: "global-layout" }, tree, element("section", { class: "global-main" },
+        feedback(state), gallery.content, project.truncated && text("目录较大，部分组件未索引。"),
+        checkList(project.diagnostics, item => shortPath(item.file) + " · " + item.message))));
+      list.scrollTop = navigationScroll.get(treeKey(list)) ?? 0;
+      return;
+    }
     function showOverview() {
       rememberView();
       Object.assign(state, { overview: true, flow: false, sideTab: undefined, comments: false });
@@ -800,9 +882,7 @@ export function mountGlobal(root, host) {
       project.truncated && text("目录较大，部分页面未索引。"),
       checkList(project.diagnostics, item => shortPath(item.file) + " · " + item.message))));
     if (overview) overview.scrollTo(...(overviewPositions.get(project.path) ?? [0, 0]));
-    const list = tree.querySelector(".project-tree");
-    if (priorTree?.dataset.project === list.dataset.project && priorTree.dataset.grouping === list.dataset.grouping)
-      list.scrollTop = scroll;
+    list.scrollTop = navigationScroll.get(treeKey(list)) ?? 0;
     const selected = list.querySelector('[aria-current="page"]');
     if (selected && previousSelection !== selected.title) {
       const bounds = list.getBoundingClientRect();
@@ -828,6 +908,7 @@ export function mountGlobal(root, host) {
   });
   return () => {
     disposed = true;
+    disposeGallery?.();
     state.request = undefined;
     clearInterval(refreshTimer);
     document.removeEventListener("visibilitychange", refreshProject);

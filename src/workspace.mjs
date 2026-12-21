@@ -285,13 +285,22 @@ export function openProject(roots, input, knownRevision) {
   if (revision === knownRevision) return { unchanged: true };
   const metadata = project.readDesignProject(readLocal(path).toString());
   const pages = [];
+  const components = [];
   const diagnostics = [];
   for (const file of files) {
     try {
       const regions = readSourceRegions(readLocal(file).toString());
+      const seen = new Set();
       for (const region of regions) {
         const page = annotation(region, "page");
-        if (!page) continue;
+        if (!page) {
+          if (seen.has(region.id)) continue;
+          seen.add(region.id);
+          const gallery = annotation(region, "gallery");
+          const group = typeof gallery === "string" ? gallery.split("/").map(segment => segment.trim()).filter(Boolean) : [];
+          components.push({ file, target: region.id, name: region.name || region.id, group, states: region.states });
+          continue;
+        }
         const reference = project.projectViewport(region, metadata.platforms);
         if (!reference) continue;
         const viewport = project.resolveProjectViewport(metadata.platforms, reference);
@@ -301,7 +310,7 @@ export function openProject(roots, input, knownRevision) {
       diagnostics.push({ file, message: error.message });
     }
   }
-  return { ...metadata, path, pages, diagnostics, truncated, revision };
+  return { ...metadata, path, pages, components, diagnostics, truncated, revision };
 }
 
 export async function createProjectPage(roots, { path, title, platform, surface, viewport: name }) {

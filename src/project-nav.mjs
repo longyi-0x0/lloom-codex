@@ -3,16 +3,16 @@ import { button, element, text } from "./ui.mjs";
 export const pageKey = item => JSON.stringify([item.platform, item.surface, item.name, item.page]);
 const pageName = item => item.page.split("/").at(-1);
 
-export function projectNavigation(state, { render, toPage, activateProject, choose, create }) {
+export function projectNavigation(state, { render, toPage, activateProject, choose, create, mode, switchMode, gallery }) {
   const { project, page, busy, navigation: nav } = state;
-  const byPage = nav.grouping === "page";
-  const mode = byPage ? "按页面" : "按平台";
+  const byPage = mode === "canvas";
+  const queries = nav.queries ??= {};
   const prompt = byPage ? "搜索页面" : "搜索平台、空间或页面";
   const list = element("nav", { class: "project-tree", "aria-label": "工程导航",
-    "data-project": project.path, "data-grouping": nav.grouping });
-  const search = element("input", { type: "search", value: nav.query, placeholder: prompt, "aria-label": prompt,
+    "data-project": project.path, "data-grouping": mode });
+  const search = element("input", { type: "search", value: queries[mode] ?? "", placeholder: prompt, "aria-label": prompt,
     oninput(event) {
-      nav.query = event.currentTarget.value;
+      queries[mode] = event.currentTarget.value;
       list.scrollTop = 0;
       fillTree();
     },
@@ -27,7 +27,7 @@ export function projectNavigation(state, { render, toPage, activateProject, choo
   }
 
   function fillTree() {
-    const query = nav.query.trim().toLocaleLowerCase();
+    const query = (queries[mode] ?? "").trim().toLocaleLowerCase();
     const matches = value => value.toLocaleLowerCase().includes(query);
     list.replaceChildren();
     if (byPage) {
@@ -69,14 +69,14 @@ export function projectNavigation(state, { render, toPage, activateProject, choo
     }
     if (!list.childElementCount && query) list.append(text("没有匹配的页面。"));
   }
-  fillTree();
+  if (!gallery) fillTree();
 
   function show(panel, focus) {
     nav.panel = panel;
     render();
     if (focus) list.ownerDocument.querySelector(".project-sidebar " + focus)?.focus();
   }
-  const trigger = { grouping: ".project-mode", create: ".project-add", recent: ".project-switch", settings: ".project-settings" };
+  const trigger = { create: ".project-add", recent: ".project-switch", settings: ".project-settings" };
   const close = () => {
     if (nav.panel === "create") state.error = "";
     show(undefined, trigger[nav.panel]);
@@ -86,9 +86,9 @@ export function projectNavigation(state, { render, toPage, activateProject, choo
     if (panel === "create") nav.draft = "";
     show(panel, focus);
   }
-  const grouping = button(element("span", {}, mode), () => toggle("grouping", ".project-mode-options button"), {
-    class: "project-mode", disabled: busy, "aria-label": "分组方式，" + mode, "aria-expanded": String(nav.panel === "grouping"),
-  });
+  const modes = element("div", { class: "project-sidebar-modes", role: "group", "aria-label": "工作区视图" },
+    [["platform", "平台"], ["canvas", "画布"], ["gallery", "画廊"]].map(([value, label]) =>
+      button(label, () => switchMode(value), { disabled: busy, "data-project-view": value, "aria-pressed": String(mode === value) })));
   const add = button("+", () => toggle("create", ".project-create input"), {
     class: "project-add", disabled: busy, "aria-label": "新建页面", "aria-expanded": String(nav.panel === "create"),
   });
@@ -103,13 +103,7 @@ export function projectNavigation(state, { render, toPage, activateProject, choo
   });
 
   let panel;
-  if (nav.panel === "grouping") {
-    panel = element("div", { class: "project-popover project-mode-options", role: "group", "aria-label": "分组方式" },
-      [["platform", "按平台"], ["page", "按页面"]].map(([value, label]) => button(label, () => {
-        nav.grouping = value;
-        close();
-      }, { "aria-pressed": String(nav.grouping === value) })));
-  } else if (nav.panel === "create") {
+  if (nav.panel === "create") {
     const submit = element("button", { type: "submit", disabled: busy || !nav.draft.trim() }, "创建");
     const input = element("input", { "aria-label": "页面名称", placeholder: "页面名称", value: nav.draft, maxlength: 80,
       required: true, disabled: busy, oninput(event) {
@@ -143,9 +137,10 @@ export function projectNavigation(state, { render, toPage, activateProject, choo
   return element("aside", { class: "project-sidebar", onkeydown(event) {
     if (event.key === "Escape" && nav.panel && !busy) { event.preventDefault(); close(); }
   } },
-  element("header", { class: "project-tree-brand" }, element("img", { src: LLOOM_LOGO, alt: "" }), element("strong", {}, "lloom"), grouping),
-  element("div", { class: "project-search" }, search),
-  element("div", { class: "project-tree-heading" }, element("h2", {}, byPage ? "页面" : "平台"), add), list,
+  element("header", { class: "project-tree-brand" }, element("img", { src: LLOOM_LOGO, alt: "" }), element("strong", {}, gallery ? project.name : "lloom"), modes),
+  element("div", { class: "project-search" }, gallery?.search ?? search),
+  !gallery && element("div", { class: "project-tree-heading" }, element("h2", {}, byPage ? "页面" : "平台"), add),
+  gallery?.list ?? list,
   element("footer", { class: "project-footer" }, switcher, settings),
   panel && element("div", { class: "project-dismiss", "aria-hidden": "true", onclick() { if (!busy) close(); } }), panel);
 }
