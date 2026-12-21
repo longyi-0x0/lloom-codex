@@ -374,7 +374,7 @@ export function mountThread(root, host) {
 }
 
 export function mountGlobal(root, host) {
-  const state = { screen: "recent", recent: [], available: [], mode: "overhead", overview: false,
+  const state = { screen: "starting", recent: [], available: [], mode: "overhead", overview: false,
     navigation: { grouping: "platform", query: "", folded: new Set() } };
   const visited = new Map();
   const views = new Map();
@@ -486,15 +486,42 @@ export function mountGlobal(root, host) {
       if (!state.available.some(item => item.path === state.selected)) state.selected = undefined;
     });
   }
-  function navigate(url) {
+  async function chooseWorkspace() {
+    if (state.busy) return;
+    await loadState(state, render, async request => {
+      const selection = await host.call("pick_project_file", {}, { timeout: 310_000 });
+      if (state.request !== request) return;
+      state.enterProjectPath = !selection.supported;
+      if (selection.path) {
+        if (!/[\\/]lloom\.design\.json$/.test(selection.path)) throw new Error("请选择 lloom.design.json。");
+        await open(selection.path, undefined, request);
+      }
+    });
+    if (state.screen === "recent" && !state.busy) {
+      const target = state.enterProjectPath ? ".project-entry-actions input" : "[data-choose-workspace]";
+      root.querySelector(target)?.focus();
+    }
+  }
+  function projectLink(url) {
     if (!url || url === "/" || !url.startsWith("/") || url.startsWith("//")) return;
     const link = new URL(url, "https://lloom.invalid");
-    const path = link.searchParams.get("project");
-    if (!path) return;
-    const requested = Object.fromEntries(link.searchParams);
-    return loadState(state, render, request => open(path, requested.page ? requested : undefined, request));
+    if (link.searchParams.get("project")) return Object.fromEntries(link.searchParams);
+  }
+  function navigate(url) {
+    const link = projectLink(url);
+    if (!link) return;
+    return loadState(state, render, async request => {
+      try { await open(link.project, link.page ? link : undefined, request); }
+      finally {
+        if (state.request === request && state.screen === "starting") state.screen = "recent";
+      }
+    });
   }
   function render() {
+    if (state.screen === "starting") {
+      replace(root, text("正在打开 lloom…", "feedback"));
+      return;
+    }
     const overlayPanel = overlay(state, render, host, async quote => {
       const { file, target, width, height } = quote;
       const latest = await host.call("canvas_file", { file, target, width, height });
@@ -517,21 +544,13 @@ export function mountGlobal(root, host) {
               button("继续设计  →", () => activateProject(item.path), {
                 class: "primary", disabled: state.busy, "aria-label": "继续设计 " + item.name,
               })))),
-          !state.recent.length && !state.busy && text("暂无最近工程。"),
+          !state.recent.length && text("暂无最近工程。"),
           element("div", { class: "project-entry-actions" },
-            button("选择工作区…", choose, { class: "active", disabled: state.busy }),
-            button("切换到空工作区", () => {
-              Object.assign(state, { project: undefined, page: undefined, view: undefined, running: undefined });
-              show("empty");
-            }, { class: "entry-secondary", disabled: state.busy })),
+            state.enterProjectPath ? inputForm("工程目录或 lloom.design.json", "打开路径", path => {
+              if (!state.busy) activateProject(path);
+            }, root.querySelector(".project-entry-actions input")?.value) :
+              button("选择工作区…", chooseWorkspace, { class: "active", disabled: state.busy, "data-choose-workspace": true })),
           feedback(state))));
-      return;
-    }
-    if (state.screen === "empty") {
-      replace(root, element("section", { class: "project-entry" }, element("div", { class: "empty-workspace" },
-        logo(), heading("工作区中没有设计工程"), text("请选择包含 lloom.design.json 的目录。"),
-        button("选择工作区…", choose, { class: "primary" }),
-        button("返回最近工程", () => show("recent"), { class: "entry-secondary" }))));
       return;
     }
     if (state.screen === "picker") {
@@ -747,8 +766,16 @@ export function mountGlobal(root, host) {
     }
   }
   host.onNavigate(navigate);
-  loadState(state, render, async () => {
-    state.recent = (await host.call("recent_projects")).projects;
-    if (host.deepLink && host.deepLink !== "/") navigate(host.deepLink);
+  loadState(state, render, async request => {
+    try {
+      const { projects } = await host.call("recent_projects");
+      if (state.request !== request) return;
+      state.recent = projects;
+      const link = projectLink(host.deepLink);
+      if (link) await open(link.project, link.page ? link : undefined, request);
+      else if (projects.length) await open(projects[0].path, undefined, request);
+    } finally {
+      if (state.request === request && state.screen === "starting") state.screen = "recent";
+    }
   });
 }

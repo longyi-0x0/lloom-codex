@@ -23,8 +23,8 @@ app.setNotificationHandler("openai/notifications/navigate", { params: z.object({
 });
 
 const host = {
-  async call(name, args = {}) {
-    const result = await app.callServerTool({ name: "lloom." + name, arguments: args });
+  async call(name, args = {}, options) {
+    const result = await app.callServerTool({ name: "lloom." + name, arguments: args }, options);
     if (result.isError) {
       const error = new Error(result.structuredContent?.message ?? result.content?.find(item => item.type === "text")?.text ?? "操作失败。");
       error.workspace = result.structuredContent?.workspace;

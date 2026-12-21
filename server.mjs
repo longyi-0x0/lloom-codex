@@ -15,6 +15,7 @@ import {
 import { compareScreenshot, createReview, gitSnapshot } from "./src/review.mjs";
 import { previewPng } from "./src/png.mjs";
 import { createRecentProjects } from "./src/recent.mjs";
+import { pickProjectFile } from "./src/project-picker.mjs";
 import manifest from "./plugin.json" with { type: "json" };
 
 const text = z.string().min(1).max(4096);
@@ -162,6 +163,7 @@ export function createServer() {
     return response(validatePreview(readSnapshot(input, roots), input).snapshot);
   });
   privateTool("projects", empty, (_, roots) => response({ projects: listProjects(roots) }));
+  privateTool("pick_project_file", empty, async (_input, _roots, _meta, { signal }) => response(await pickProjectFile(signal)));
   privateTool("recent_projects", empty, (_, roots) => response({ projects: recent.list(roots) }));
   privateTool("remember_project", z.strictObject({ path: text, name: text, preview: renderFile.optional() }),
     async (input, roots) => response(await recent.remember(roots, input)), true);

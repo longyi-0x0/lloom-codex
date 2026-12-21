@@ -194,21 +194,12 @@ body[data-mode="inline"] main:has(.inline-fullscreen) { border: 0; }
 .recent-title { min-width: 0; }
 .recent-title > h3 { font-size: clamp(16px, 2.18cqw, 24px); }
 .recent-title > p { margin-top: 1.25cqw; font-size: clamp(11px, 1.36cqw, 15px); }
-.project-entry-actions { display: flex; flex-wrap: wrap; gap: 1.64cqw; margin-top: 4.09cqw; }
-.project-entry .primary, .project-entry .active, .project-entry .entry-secondary {
+.project-entry-actions { margin-top: 4.09cqw; }
+.project-entry .primary, .project-entry .active {
   min-height: clamp(26px, 2.91cqw, 32px); padding: 2px 8px; font-size: clamp(11px, 1.27cqw, 14px);
 }
 .recent-card > button { min-width: 13.09cqw; white-space: nowrap; }
-.project-entry-actions > button { min-width: 19.82cqw; }
-.project-entry-actions > button:first-child { min-width: 20.36cqw; }
-.entry-secondary { background: var(--field); border-color: transparent; color: var(--sub); }
-.empty-workspace { display: grid; justify-items: center; gap: 22px; padding: 15.82cqw 24px 40px; text-align: center; }
-.empty-workspace .project-entry-mark { width: 72px; margin-bottom: 18px; }
-.empty-workspace h2 { font-size: clamp(19px, 2.27cqw, 25px); }
-.empty-workspace p { font-size: 15px; }
-.empty-workspace button { min-width: 164px; }
-.empty-workspace button.primary { margin-top: 24px; }
-.empty-workspace button.entry-secondary { margin-top: 10px; min-width: 172px; }
+.project-entry-actions > button { min-width: 20.36cqw; }
 .project-picker { min-height: 100vh; display: grid; align-items: start; justify-items: center; padding: min(15vw, 165px) 20px 40px; }
 .project-picker-panel {
   width: min(568px, 100%); min-height: 390px; background: var(--paper); border-radius: 18px;
@@ -718,7 +709,7 @@ button.card, .matrix section {
 }
 @media (441px <= width <= 800px) {
   .recent-home { width: 67%; padding-top: 8.05cqw; transform: translateX(0.55cqw); }
-  .project-entry .primary, .project-entry .active, .project-entry .entry-secondary { min-height: 22px; }
+  .project-entry .primary, .project-entry .active { min-height: 22px; }
 }
 @media (max-width: 440px) {
   .inline-layout { grid-template-columns: 1fr; min-height: 0; padding: 12px; }
