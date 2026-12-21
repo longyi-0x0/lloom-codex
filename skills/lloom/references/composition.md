@@ -1,5 +1,7 @@
 # DSL 与组合
 
+试稿时按空间直接画，允许在同一画布上反复调整。画面成形后按功能复查 Region。文件树与编辑区即使各只出现一次，也应分别有自己的 Region。一个功能内部的背景、文字和选中效果可以分层绘制。源码的声明顺序只约束写法，无需按这个顺序做设计决定。
+
 使用 UTF-8。第一个 Region 是文件入口。可单独声明 Token。每个 Region 至少包含一个普通图层或浮层。当前绑定下的 Region ID 在模块中唯一，普通层和浮层共用一个 ID 空间，状态 ID 在 Region 内唯一。同一层或编组内的直接子元素 ID 不得重复。给需要选中、编辑或触发事件的对象稳定命名。图层和状态可在 ID 后加带引号的显示名。
 
 ```lloom
@@ -58,3 +60,20 @@ region Status (152, 32) {
 - 没有箭头时，`on click Panel.title` 输出 `Panel.title.click`，`on click` 输出 `click`。跨组件和工程流程建议用稳定别名。
 - `in Full` 限定事件在哪个状态生效。隐藏层上的目标不会触发。同一类型和目标在同一作用域只绑定一次，当前状态专用的绑定优先于通用绑定。
 - Core 解析可用事件及其注解。Design 运行时解释 `@setState("状态ID")` 并派发页面事件，其他宿主可以自行处理。完整示例见 `project` 主题。
+
+## 插槽
+
+当多个实例共用空间安排，内部元素却由各自的调用方决定时，可以用插槽。比如同样的卡片外框里，一张放头像和简介，另一张放图表。可以从直接绘制的版本逐渐提取，或继续保留独立画法。
+
+在参数区写 `slot Content`、`slot Actions = Action`，在层内用 `Content body (16, 16, toEnd(16), toEnd(64))` 放置。一个槽可放置多次，每处独立布局，跟随所在图层的状态和绘制顺序。调用方每个槽只能填一次。
+
+```lloom
+Card profile (20, 20, 360, 200) {
+  Content { text title (0, 20) username }
+  Actions: Action { label: "关注" }
+}
+```
+
+内联的 `username` 取调用方参数。也可写 `Content: ProfileContent`，其局部画布同样是 328 × 120。省略 Actions 使用 Action，写 `Actions {}` 则留空。空位不引起其他元素重排。
+
+内联元素的事件在调用方声明，例如 `on click Main.profile.Actions.follow -> followUser`。Actions 是调用处的插槽名。若按钮自己发布 press，调用方接收 press。Design 优先匹配调用方对内联目标的绑定，否则尝试容器放置点。独立 Region 的内部路径不可穿透。
