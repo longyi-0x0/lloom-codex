@@ -84,8 +84,7 @@ export function mountReview(root, state, host, context) {
     function layout(main, aside) {
       replace(root, element("div", { class: "review-layout" },
         element("section", { class: "review-stage" }, ...main),
-        element("aside", { class: "inspector review-sidebar" }, ...aside, sections,
-          button("‹  返回画布", context.canvas, { class: "panel-return" }))));
+        element("aside", { class: "inspector review-sidebar" }, ...aside, sections)));
     }
     if (state.session === "written") {
       replace(root, sections, element("section", { class: "empty" }, heading("已写入 " + state.written.file),

@@ -1,5 +1,5 @@
 import { createSceneIndex } from "@lonyi/lloom-scene";
-import { commentWorkspace } from "./comments.mjs";
+import { createCommentBatch } from "./comments.mjs";
 import { pageKey, projectNavigation } from "./project-nav.mjs";
 import { machineView, ordinary, projectOverview, spatialView } from "./page-workspace.mjs";
 import { mountReview, mountAcceptance } from "./review-view.mjs";
@@ -56,8 +56,10 @@ function inspector(view, onSelection, projectPage, action) {
   ];
 }
 
-function canvasView(view, state, render, { onState, output, tools = true, extra = [], leading = [], sidePanel, projectPage, inspectorAction, workspace, quote = () => reference(view) } = {}) {
+function canvasView(view, state, render, { onState, output, tools = true, extra = [], leading = [], sidePanel, projectPage, inspectorAction, workspace, commentBatch, commentsButton, quote = () => reference(view) } = {}) {
+  const marking = !!commentBatch?.toolbar;
   function activate(paths, append) {
+    if (marking) return;
     const next = new Set(append ? view.selected : []);
     for (const path of paths) next.has(path) ? next.delete(path) : next.add(path);
     view.selected = next;
@@ -66,6 +68,7 @@ function canvasView(view, state, render, { onState, output, tools = true, extra 
   const states = workspace && !view.initialState ? [ordinary, ...view.design.states] : view.design.states;
   const ticks = projectPage && tools && onState && workspace?.mode !== "machine" && states.length > 0;
   const focusObject = projectPage && tools ? path => {
+    if (marking) return;
     const bounds = createSceneIndex(view.runtime.scene).getVisibleBounds(path);
     if (workspace?.mode !== "machine" && workspace?.mode !== "spatial" && bounds?.[2] && bounds[3]) {
       view.inspection ??= { crop: view.crop, zoom: view.zoom, pan: view.pan };
@@ -84,6 +87,8 @@ function canvasView(view, state, render, { onState, output, tools = true, extra 
   const stage = machine ? machine.diagram :
     workspace?.mode === "spatial" ? spatialView(view, activate) : artwork(view, {
     activate, update: render, output,
+    interactive: !marking,
+    decorate: commentBatch?.decorate,
     fit: view.inspection ? Infinity : workspace ? 0.726 : 0.8,
     onScale: scale ? value => { scale.textContent = Math.round(value * 100) + "%"; } : undefined,
     annotate([x, y], path) { state.note = { x, y, path }; render(); },
@@ -120,12 +125,14 @@ function canvasView(view, state, render, { onState, output, tools = true, extra 
       group(sourceButton(), quoteButton()));
   };
   return element("section", { class: "workspace" + (workspace ? " global-page-workspace" : "") },
-    element("div", { class: "stage" + (projectPage ? " project-stage" : "") + (ticks ? " with-state-ticks" : "") + (view.inspection ? " inspecting" : "") },
+    element("div", { class: "stage" + (projectPage ? " project-stage" : "") + (ticks ? " with-state-ticks" : "") +
+      (view.inspection ? " inspecting" : "") + (marking ? " marking" : "") },
       projectPage ? element("div", { class: "project-artwork-header" }, workspace ? element("div", { class: "project-page-title" },
         element("h3", {}, projectPage.page.split("/").at(-1)), text([projectPage.platform, projectPage.surface].join(" / ") +
           " · " + view.dimensions.join(" × "))) : text([view.target, view.state].filter(Boolean).join(" / ")), !workspace && scale,
-        workspace && group(...[["machine", "状态机"], ["overhead", "俯瞰"], ["spatial", "3D"]].map(([mode, name]) =>
-          button(name, () => workspace.change(mode), { "aria-pressed": String(workspace.mode === mode) }))))
+        workspace && group(commentsButton, ...[["machine", "状态机"], ["overhead", "俯瞰"], ["spatial", "3D"]].map(([mode, name]) =>
+          button(name, () => workspace.change(mode), { class: "project-view-mode", disabled: marking,
+            "aria-pressed": String(workspace.mode === mode) }))))
         : group(...leading, ...controls.childNodes),
       stage,
       workspace && workspace.mode !== "machine" && element("aside", { class: "project-layer-tree", "aria-label": "图层" },
@@ -134,23 +141,24 @@ function canvasView(view, state, render, { onState, output, tools = true, extra 
         states.map(item => button(element("span", { "aria-hidden": "true" }, item.name || item.id), () => {
           onState(item.id);
           document.querySelector('.project-state-ticks [aria-pressed="true"]')?.focus({ preventScroll: true });
-        }, { "aria-label": item.name || item.id, title: item.name || item.id, "aria-pressed": String(view.state === item.id) }))),
-      view.inspection && stage.redraw && button("返回画板", leaveInspection, { class: "project-return-board" }),
-      projectPage && stage.redraw && element("details", { class: "project-artwork-tools" }, element("summary", {}, "画布工具"), controls),
+        }, { "aria-label": item.name || item.id, title: item.name || item.id, disabled: marking, "aria-pressed": String(view.state === item.id) }))),
+      !marking && view.inspection && stage.redraw && button("返回画板", leaveInspection, { class: "project-return-board" }),
+      !marking && projectPage && stage.redraw && element("details", { class: "project-artwork-tools" }, element("summary", {}, "画布工具"), controls),
       state.note && inputForm("批注内容", "添加批注", comment => {
         view.comments.push({ ...state.note, comment });
         state.note = undefined;
         render();
       }, "", button("取消", () => { state.note = undefined; render(); })),
-      view.comments.length ? element("ul", { class: "notes" }, view.comments.map((note, index) =>
-        element("li", {}, (index + 1) + ". " + note.comment))) : undefined),
+      !marking && view.comments.length ? element("ul", { class: "notes" }, view.comments.map((note, index) =>
+        element("li", {}, (index + 1) + ". " + note.comment))) : undefined,
+      commentBatch?.toolbar, commentBatch?.feedback),
     sidePanel ?? (workspace ? workspace.panel(
       machine ? machine.inspector : [
         heading("预览状态"), text(states.find(item => item.id === view.initialState)?.name ?
           states.find(item => item.id === view.initialState).name + "为初态" : "普通图层"), element("hr"),
         element("div", { class: "project-preview-states" }, states.map(item => button([
           element("span", {}, item.name || item.id), item.id && element("small", {}, item.id),
-        ], () => onState(item.id), { "aria-pressed": String(view.state === item.id) }))),
+        ], () => onState(item.id), { disabled: marking, "aria-pressed": String(view.state === item.id) }))),
       ], selectionInfo()) :
       element("aside", { class: "inspector" }, inspector(view, focusObject ?? (path => activate([path], false)), projectPage, inspectorAction),
         group(sourceButton(), quoteButton()))));
@@ -235,7 +243,7 @@ export function mountFile(root, file, host) {
           state.group = name;
           render();
         }, { class: name === currentGroup ? "active" : "", "aria-pressed": String(name === currentGroup) }))),
-      state.section === "regions" && button("重新加载", reload, { disabled: state.busy, class: "quiet gallery-reload" }));
+      state.section === "regions" && button("重新加载", () => reload(), { disabled: state.busy, class: "quiet gallery-reload" }));
     const panel = overlay(state, render, host);
     if (state.source !== undefined) { replace(root, title, panel); return; }
     let content;
@@ -272,50 +280,65 @@ export function mountFile(root, file, host) {
         }
       }, { disabled: state.busy })), content);
   }
-  async function reload() {
+  async function reload(background = false) {
     const run = ++sequence;
-    state.busy = true;
-    render();
+    if (!background) {
+      state.busy = true;
+      render();
+    }
+    let changed = !background;
     try {
       const source = await host.read(file.resourceUri);
       const snapshot = await host.call("file_snapshot", { source, name: file.name });
       if (disposed || run !== sequence) return;
-      state.snapshot = snapshot;
-      state.error = "";
-      state.workspace = undefined;
-      if (state.view) {
-        const prior = state.view;
-        const next = createView(snapshot, { target: prior.target, state: prior.state ?? undefined });
+      if (background && (state.source !== undefined || state.quote || state.snapshot?.revision === snapshot.revision)) return;
+      const prior = state.view;
+      const region = prior && snapshot.regions.find(item => item.id === prior.target);
+      const next = region && createView(snapshot, { target: prior.target,
+        state: region.states.some(item => item.id === prior.state) ? prior.state : undefined });
+      changed = true;
+      Object.assign(state, { snapshot, view: next, error: "", workspace: undefined });
+      if (prior && !next) state.section = "regions";
+      if (next) {
         Object.assign(next, { selected: prior.selected, comments: prior.comments, zoom: prior.zoom, pan: prior.pan, mode: prior.mode });
-        state.view = next;
         if ([...next.selected].some(path => !createSceneIndex(next.runtime.scene).findById(path)))
           state.error = "部分选区在新版中无法定位。";
       }
     } catch (error) {
       if (disposed || run !== sequence) return;
+      if (background && state.snapshot) return;
+      changed = true;
       state.error = error.message;
       state.workspace = error.workspace;
     } finally {
-      if (!disposed && run === sequence) {
+      if (changed && !disposed && run === sequence) {
         state.busy = false;
         render();
       }
     }
   }
-  const unsubscribe = host.subscribe(file.resourceUri, reload);
+  let polling = false;
+  const poll = async () => {
+    if (polling || document.hidden || state.busy || state.source !== undefined || state.quote) return;
+    polling = true;
+    try { await reload(true); }
+    finally { polling = false; }
+  };
+  const unsubscribe = host.subscribe(file.resourceUri, poll);
+  const refreshTimer = setInterval(poll, 1500);
   reload();
-  return () => { disposed = true; unsubscribe(); };
+  return () => { disposed = true; clearInterval(refreshTimer); unsubscribe(); };
 }
 
 export function mountThread(root, host) {
-  const state = { tab: "canvas", review: {}, acceptance: {}, proposals: [] };
+  const state = { tab: "review", review: {}, acceptance: {}, proposals: [] };
   let child;
   function render() {
     const title = element("header", { class: "toolbar thread-toolbar" },
       element("div", { class: "thread-brand" }, element("img", { class: "mark", alt: "", src: LLOOM_LOGO }),
         element("strong", {}, "lloom"), state.view && text("/  " + state.view.target)),
       element("nav", { class: "thread-tabs", "aria-label": "会话视图" },
-        [["canvas", "画布"], ["review", "审阅"], ["acceptance", "验收"]].map(([key, label]) =>
+        [["review", "审阅"], ["acceptance", "验收"]].map(([key, label]) =>
           button(label, () => { state.tab = key; render(); }, { class: key === state.tab ? "active" : "", "aria-pressed": String(key === state.tab) }))),
       state.written && element("span", { class: "tag" }, "快照 " + revisionLabel(state.written.revision)));
     const previous = child;
@@ -327,48 +350,17 @@ export function mountThread(root, host) {
         view: state.view, proposals: state.proposals,
         written(result) {
           state.written = result;
-          if (state.view?.snapshot.file === result.file) {
-            const next = createView(result.snapshot, { target: state.view.target, state: state.view.state ?? undefined, ...state.view.size });
-            Object.assign(next, { selected: state.view.selected, comments: state.view.comments, zoom: state.view.zoom, pan: state.view.pan });
-            state.view = next;
-          }
+          state.view = createView(result.snapshot);
           render();
         },
         verify() { state.tab = "acceptance"; render(); },
-        canvas() { state.tab = "canvas"; render(); },
       });
-      return;
-    }
-    if (state.tab === "acceptance") {
+    } else {
       mountAcceptance(child, state.acceptance, host, {
         view: state.view, written: state.written,
         back() { state.tab = "review"; render(); },
       });
-      return;
     }
-    const panel = overlay(state, render, host);
-    if (state.source !== undefined) { replace(child, panel); return; }
-    const form = inputForm(".lloom 路径", "打开画布", file => loadState(state, render, async () => {
-      state.view = createView(await host.open("canvas_file", { file }));
-    }), state.view?.snapshot.file);
-    if (!state.view) {
-      replace(child, element("section", { class: "empty" }, heading("打开会话画布"), form, feedback(state)));
-      return;
-    }
-    const rail = element("aside", { class: "rail canvas-rail" }, element("h3", {}, "会话中的设计"),
-      button(element("span", {}, element("strong", {}, state.view.target), text("文件引用")),
-        () => { state.view.zoom = 1; state.view.pan = [0, 0]; render(); }, { class: "canvas-source active" }),
-      element("hr"), text("来源"), text(state.view.snapshot.name ?? shortPath(state.view.snapshot.file), "path"),
-      text("会话原稿 · " + revisionLabel(state.view.snapshot.revision)),
-      element("details", {}, element("summary", {}, "打开其他设计"), form), feedback(state));
-    replace(child, element("div", { class: "canvas-layout" }, rail, canvasView(state.view, state, render, {
-      onState: value => { state.view = changeView(state.view, state.view.target, value); render(); },
-      sidePanel: panel,
-      extra: [select("Region", state.view.snapshot.regions, state.view.target, target => {
-        state.view = changeView(state.view, target);
-        render();
-      })],
-    })));
   }
   render();
 }
@@ -382,6 +374,8 @@ export function mountGlobal(root, host) {
   const overviewPositions = new Map();
   const commentSessions = new Map();
   const previews = new Map();
+  let disposed = false;
+  let refreshing = false;
   const viewKey = (project, page) => JSON.stringify([project.path, pageKey(page)]);
   const rememberView = () => {
     if (!state.running && state.project && state.page) views.set(viewKey(state.project, state.page), state.view);
@@ -389,15 +383,19 @@ export function mountGlobal(root, host) {
   async function loadPreviews(project) {
     const queue = project.pages.filter(page => !previews.has(viewKey(project, page)));
     async function fetchPreview() {
-      for (let page = queue.shift(); page && state.project === project && state.overview; page = queue.shift()) {
+      for (let page = queue.shift(); page && !disposed && state.project === project && state.overview; page = queue.shift()) {
         const key = viewKey(project, page);
         previews.set(key, null);
-        try { previews.set(key, (await loadPage(page)).view); }
-        catch { previews.delete(key); }
+        try {
+          const { view } = await loadPage(page);
+          if (state.project === project) previews.set(key, view);
+        } catch {
+          if (state.project === project) previews.delete(key);
+        }
       }
     }
     await Promise.all(Array.from({ length: Math.min(3, queue.length) }, fetchPreview));
-    if (state.project === project && state.overview && !state.busy) render();
+    if (!disposed && state.project === project && state.overview && !state.busy) render();
   }
   async function loadPage(page, options = {}) {
     if (!page) return {};
@@ -413,6 +411,46 @@ export function mountGlobal(root, host) {
     const missing = options.object && !createSceneIndex(view.runtime.scene).findById(options.object);
     if (options.object && !missing) view.selected.add(options.object);
     return { page, view, error: missing ? "无法定位 " + options.object : "" };
+  }
+  function canRefresh() {
+    return !disposed && !document.hidden && state.screen === "project" && state.project && !state.busy &&
+      !state.comments && !state.running && state.source === undefined && !state.quote && !state.navigation.panel &&
+      !root.querySelector("input:focus, textarea:focus");
+  }
+  async function refreshProject() {
+    if (refreshing || !canRefresh()) return;
+    const { project, page, view, request, overview, flow } = state;
+    const current = () => canRefresh() && state.project === project && state.request === request &&
+      state.page === page && state.view === view && state.overview === overview && state.flow === flow;
+    refreshing = true;
+    try {
+      const updated = await host.call("open_project", { path: project.path, revision: project.revision });
+      if (!current() || updated.unchanged) return;
+      const nextPage = page && (updated.pages.find(item => pageKey(item) === pageKey(page)) ??
+        updated.pages.find(item => item.file === page.file && item.target === page.target &&
+          item.platform === page.platform && item.surface === page.surface && item.name === page.name));
+      // An incomplete save can temporarily remove the current page from the index.
+      if (page && !nextPage && updated.diagnostics.some(item => item.file === page.file)) return;
+      const selection = await loadPage(nextPage, {
+        saved: view,
+        state: nextPage?.states.some(candidate => candidate.id === view?.state) ? view.state : undefined,
+      });
+      if (!current()) return;
+      if (view && selection.view && view.snapshot.revision !== selection.view.snapshot.revision) {
+        Object.assign(selection.view, { zoom: view.zoom, pan: view.pan, mode: view.mode });
+        const index = createSceneIndex(selection.view.runtime.scene);
+        selection.view.selected = new Set([...view.selected].filter(path => index.findById(path)));
+      }
+      previews.clear();
+      Object.assign(state, { page: undefined, view: undefined, ...selection, project: updated,
+        overview: overview || !nextPage && !flow, note: undefined, graphScope: undefined });
+      render();
+      if (state.overview) void loadPreviews(updated);
+    } catch {
+      // Keep the last valid view and retry after the next save/check.
+    } finally {
+      refreshing = false;
+    }
   }
   async function open(path, requested, request) {
     rememberView();
@@ -440,6 +478,7 @@ export function mountGlobal(root, host) {
     if (state.project && previous.page) visited.set(state.project.path, { key: pageKey(previous.page), state: previous.view?.state });
     if (state.project?.path !== project.path) Object.assign(state.navigation, { query: "", folded: new Set() });
     state.navigation.panel = undefined;
+    previews.clear();
     Object.assign(state, { page: undefined, view: undefined, ...selection, project, screen: "project", running: undefined,
       overview: !requested, flow: false, sideTab: undefined, graphScope: undefined, overviewSelected: page && pageKey(page),
       error: selection.error || error, note: undefined, source: undefined, quote: undefined, comments: false });
@@ -616,24 +655,37 @@ export function mountGlobal(root, host) {
       render();
       void loadPreviews(project);
     }
-    if (state.comments && current && page) {
-      const commentKey = JSON.stringify([viewKey(project, page), current.snapshot.revision, current.state, [...current.instanceStates ?? []]]);
-      const session = commentSessions.get(commentKey) ?? { notes: [], nextId: 1, color: "#ff624d", label: "", preview: false };
-      commentSessions.set(commentKey, session);
-      const context = { ...reference(current), project: project.path, page: page.page, platform: page.platform,
-        surface: page.surface, ...(page.name && { viewport: page.name }) };
-      const comments = commentWorkspace(current, page, context, session, {
-        render,
-        overview: showOverview,
-        exit() {
-          state.comments = false;
-          render();
-          root.querySelector(".project-comments-open")?.focus();
-        },
-      });
-      replace(root, element("div", { class: "global-layout" }, tree, comments));
-      return;
+    const canComment = current && page && !state.running && !state.overview && !state.flow && state.mode === "overhead";
+    const context = () => ({ ...reference(current), project: project.path, page: page.page, platform: page.platform,
+      surface: page.surface, ...(page.name && { viewport: page.name }),
+      ...(current.instanceStates?.size && { instanceStates: Object.fromEntries(current.instanceStates) }) });
+    const commentKey = canComment && JSON.stringify([viewKey(project, page), current.snapshot.revision,
+      current.state, [...current.instanceStates ?? []]]);
+    const session = commentSessions.get(commentKey);
+    function renderComment(focus) {
+      if (disposed || state.view !== current || state.overview || state.flow) return;
+      render();
+      if (focus) root.querySelector(focus)?.focus({ preventScroll: true });
     }
+    const commentBatch = session && (state.comments || session.pending.length) ? createCommentBatch(current, page.page, session, {
+      active: state.comments,
+      render: renderComment,
+      exit() {
+        if (disposed || state.view !== current || state.overview || state.flow) return;
+        state.comments = false;
+        renderComment(".project-comments-open");
+      },
+      submit: batch => host.draft(batch),
+    }) : undefined;
+    const commentsButton = canComment && button("➤ 评论", () => {
+      if (state.comments) { commentBatch.cancel(); return; }
+      if (!session) commentSessions.set(commentKey, { marks: [], pending: [], nextId: 1, tool: "box" });
+      else session.added = false;
+      state.comments = true;
+      state.note = undefined;
+      renderComment('.canvas-comment-tools [aria-pressed="true"]');
+    }, { class: "project-comments-open", "aria-label": "评论", "aria-pressed": String(state.comments),
+      disabled: session?.submitting || state.busy });
     const run = current && button(state.running ? "退出流程" : [element("span", { "aria-hidden": "true" }, "▷"), "运行流程"], () => {
       if (state.running) {
         ({ page: state.page, view: state.view } = state.running);
@@ -644,7 +696,7 @@ export function mountGlobal(root, host) {
         state.view.mode = "run";
       }
       render();
-    }, { class: "active project-run", "aria-label": state.running ? "退出流程" : "运行流程" });
+    }, { class: "active project-run", disabled: state.comments, "aria-label": state.running ? "退出流程" : "运行流程" });
     function changeState(value, scope) {
       const instanceStates = new Map(current.instanceStates);
       if (scope && value !== null) instanceStates.set(scope, value);
@@ -719,6 +771,7 @@ export function mountGlobal(root, host) {
           text(flow.label ?? flow.event))) : text("工程没有声明页面流程。")),
       panel([heading("交互"), text(flows.length + " 条页面流程")])) : current ? canvasView(current, state, render, {
       tools: !state.running,
+      commentBatch, commentsButton,
       projectPage: page, inspectorAction: run,
       onState: value => changeState(value),
       workspace: !state.running && { mode: state.mode, graph, panel(content, selection) {
@@ -729,9 +782,7 @@ export function mountGlobal(root, host) {
         render();
         root.querySelector('.project-artwork-header [aria-pressed="true"]')?.focus({ preventScroll: true });
       } },
-      quote: () => ({ ...reference(current), project: project.path, page: page.page, platform: page.platform,
-        surface: page.surface, ...(page.name && { viewport: page.name }),
-        ...(current.instanceStates?.size && { instanceStates: Object.fromEntries(current.instanceStates) }) }),
+      quote: context,
       output(name) {
         const flow = transitions.find(item => item.event === name);
         if (state.running && flow) return transition(flow);
@@ -742,11 +793,6 @@ export function mountGlobal(root, host) {
         element("div", { class: "project-global-trail" },
           state.overview ? element("strong", {}, "全景") : button("‹ 全景", showOverview),
           !state.overview && element("span", {}, state.flow ? "页面流程" : page?.page.split("/").at(-1))),
-        !state.running && !state.overview && !state.flow && current && button("➤ 评论", () => {
-          state.comments = true;
-          render();
-          root.querySelector(".comment-artwork")?.focus();
-        }, { class: "project-comments-open", "aria-label": "评论" }),
         !state.running && state.overview && button("查看流程", showFlow, { class: "project-flow-open" }),
         run),
       state.navigation.panel !== "create" && feedback(state),
@@ -765,7 +811,9 @@ export function mountGlobal(root, host) {
       else if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom;
     }
   }
-  host.onNavigate(navigate);
+  const unsubscribe = host.onNavigate(navigate);
+  const refreshTimer = setInterval(refreshProject, 1500);
+  document.addEventListener("visibilitychange", refreshProject);
   loadState(state, render, async request => {
     try {
       const { projects } = await host.call("recent_projects");
@@ -778,4 +826,11 @@ export function mountGlobal(root, host) {
       if (state.request === request && state.screen === "starting") state.screen = "recent";
     }
   });
+  return () => {
+    disposed = true;
+    state.request = undefined;
+    clearInterval(refreshTimer);
+    document.removeEventListener("visibilitychange", refreshProject);
+    unsubscribe?.();
+  };
 }

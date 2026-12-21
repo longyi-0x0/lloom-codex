@@ -273,12 +273,17 @@ export function listProjects(roots) {
     });
 }
 
-export function openProject(roots, input) {
+export function openProject(roots, input, knownRevision) {
   let path = authorizedPath(roots, input);
   if (statSync(path).isDirectory()) path = authorizedPath(roots, resolve(path, projectName));
   if (basename(path) !== projectName) throw new Error("请选择 lloom.design.json 或工程目录。");
-  const metadata = project.readDesignProject(readLocal(path).toString());
   const { files, truncated } = scan(dirname(path), designFile, { nestedProjects: false });
+  const revision = digest(JSON.stringify([truncated, ...[path, ...files].map(file => {
+    const info = statSync(file);
+    return [file, info.size, info.mtimeMs, info.ctimeMs];
+  })]));
+  if (revision === knownRevision) return { unchanged: true };
+  const metadata = project.readDesignProject(readLocal(path).toString());
   const pages = [];
   const diagnostics = [];
   for (const file of files) {
@@ -296,7 +301,7 @@ export function openProject(roots, input) {
       diagnostics.push({ file, message: error.message });
     }
   }
-  return { ...metadata, path, pages, diagnostics, truncated };
+  return { ...metadata, path, pages, diagnostics, truncated, revision };
 }
 
 export async function createProjectPage(roots, { path, title, platform, surface, viewport: name }) {
@@ -329,6 +334,8 @@ export async function createProjectPage(roots, { path, title, platform, surface,
   }
   const page = { platform, surface, name, page: title, file, target: "Page", width, height, states: [] };
   current.pages.push(page);
+  // The next check should include the newly written file.
+  delete current.revision;
   return { project: current, page };
 }
 

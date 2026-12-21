@@ -125,7 +125,7 @@ export function createServer() {
     if (!designFile(input.file.name)) throw new Error("需要 .lloom 文件。");
     return response("lloom 文件查看器");
   }, { mode: "file", appOnly: true, entrypoint: { type: "file", extensions: [".lloom"] } });
-  add("lloom.thread", "lloom", "Open the conversation canvas, visual review and acceptance panel.", empty,
+  add("lloom.thread", "lloom", "Open visual review and acceptance for the conversation.", empty,
     () => response("lloom 会话面板"), { mode: "thread", appOnly: true, entrypoint: { type: "thread" } });
   add("lloom.design", "lloom Design", "Open lloom projects in the global Design view.", empty,
     () => response("lloom Design"), { mode: "global", appOnly: true, entrypoint: { type: "global" } });
@@ -167,7 +167,8 @@ export function createServer() {
   privateTool("recent_projects", empty, (_, roots) => response({ projects: recent.list(roots) }));
   privateTool("remember_project", z.strictObject({ path: text, name: text, preview: renderFile.optional() }),
     async (input, roots) => response(await recent.remember(roots, input)), true);
-  privateTool("open_project", z.strictObject({ path: text }), (input, roots) => response(openProject(roots, input.path)));
+  privateTool("open_project", z.strictObject({ path: text, revision: text.optional() }),
+    (input, roots) => response(openProject(roots, input.path, input.revision)));
   privateTool("create_project_page", z.strictObject({
     path: text, title: z.string().min(1).max(80), platform: text, surface: z.string().max(4096), viewport: text.optional(),
   }), async (input, roots) => response(await createProjectPage(roots, input)), true);

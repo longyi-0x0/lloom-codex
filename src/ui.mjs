@@ -100,7 +100,7 @@ function paint(surface, scene, box) {
   }
 }
 
-export function artwork(view, { update, activate, annotate, output, onScale, compact = false, interactive = true, fit = Infinity, inset = 12 } = {}) {
+export function artwork(view, { update, activate, annotate, output, onScale, decorate, compact = false, interactive = true, fit = Infinity, inset = 12 } = {}) {
   const viewport = element("div", {
     class: "artwork" + (compact ? " compact" : ""),
     "data-tool": view.mode,
@@ -111,6 +111,7 @@ export function artwork(view, { update, activate, annotate, output, onScale, com
   const overlay = element("div", { class: "overlay", "aria-hidden": "true" });
   figure.append(surface, overlay);
   viewport.append(figure);
+  const positionDecoration = decorate?.(figure, viewport, view.crop ?? view.runtime.scene.frame);
   let pointer;
   let index;
   let box;
@@ -139,6 +140,7 @@ export function artwork(view, { update, activate, annotate, output, onScale, com
     paint(surface, scene, box);
     index = createSceneIndex(scene);
     highlights();
+    positionDecoration?.();
   }
 
   function highlights(drag) {
@@ -180,6 +182,7 @@ export function artwork(view, { update, activate, annotate, output, onScale, com
       if (pointer && view.mode === "pan") {
         view.pan = [pointer.pan[0] + event.clientX - pointer.client[0], pointer.pan[1] + event.clientY - pointer.client[1]];
         figure.style.transform = "translate(" + view.pan[0] + "px," + view.pan[1] + "px)";
+        positionDecoration?.();
       } else if (pointer && view.mode === "select") highlights(boundsOf(pointer.start, point(event)));
       else if (view.mode === "run") {
         const item = view.runtime.hit(point(event), ["pointerEnter", "pointerLeave"]);

@@ -49,10 +49,14 @@ const host = {
     await navigator.clipboard.writeText(value);
   },
   async draft(value) {
-    if (!("openai/message" in extensions())) throw new Error("当前宿主无法加入对话草稿。可以复制引用。");
+    const review = value.kind === "lloom.canvas-review";
+    if (!("openai/message" in extensions()))
+      throw new Error(review ? "当前宿主无法加入对话草稿。标注已保留。" : "当前宿主无法加入对话草稿。可以复制引用。");
+    const title = review ? value.title : value.target + " · lloom";
+    const text = { type: "text", text: review ? value.text : JSON.stringify(value, null, 2), _meta: { "openai/title": title } };
     const result = await app.sendMessage({
       role: "user",
-      content: [{ type: "text", text: JSON.stringify(value, null, 2), _meta: { "openai/title": value.target + " · lloom" } }],
+      content: review ? [text, { type: "image", mimeType: "image/png", data: value.image }] : [text],
       _meta: { "openai/message": { target: "active", send: false } },
     });
     if (result.isError) throw new Error("Codex 拒绝加入草稿。");
@@ -73,7 +77,10 @@ const host = {
       app.request({ method: "resources/unsubscribe", params: { uri } }, z.object({}).passthrough()).catch(() => {});
     };
   },
-  onNavigate(callback) { navigation.add(callback); },
+  onNavigate(callback) {
+    navigation.add(callback);
+    return () => navigation.delete(callback);
+  },
   onDisplayMode(callback) {
     displayChanged.add(callback);
     return () => displayChanged.delete(callback);
@@ -96,7 +103,7 @@ function begin() {
   if (mode === "inline") dispose = mountInline(root, result._meta ?? { fallback: { ...input, error: result.content?.[0]?.text } }, host);
   else if (mode === "file") dispose = mountFile(root, input.file, host);
   else if (mode === "thread") mountThread(root, host);
-  else if (mode === "global") mountGlobal(root, host);
+  else if (mode === "global") dispose = mountGlobal(root, host);
 }
 
 app.ontoolinput = params => { input = params.arguments; begin(); };
