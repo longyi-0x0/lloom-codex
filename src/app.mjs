@@ -97,10 +97,13 @@ let connected = false;
 let started = false;
 let dispose;
 function begin() {
-  if (!connected || started || (mode === "inline" && !result) || (mode === "file" && !input?.file)) return;
+  if (!connected || started) return;
+  const previewData = result?._meta;
+  if (mode === "inline" && (!result || (!previewData?.snapshot && !previewData?.fallback && !input))) return;
+  if (mode === "file" && !input?.file) return;
   started = true;
   root.removeAttribute("aria-busy");
-  if (mode === "inline") dispose = mountInline(root, result._meta ?? { fallback: { ...input, error: result.content?.[0]?.text } }, host);
+  if (mode === "inline") dispose = mountInline(root, previewData ?? {}, host, input);
   else if (mode === "file") dispose = mountFile(root, input.file, host);
   else if (mode === "thread") mountThread(root, host);
   else if (mode === "global") dispose = mountGlobal(root, host);

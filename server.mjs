@@ -97,10 +97,15 @@ export function createServer() {
     }
   }
 
-  add("lloom.show", "预览 lloom", "Show one interactive lloom Region. Use source for a scratch sketch; use file for a workspace design.", preview, async (input, roots, _meta, context) => {
+  function rememberPreview(input) {
     const token = globalThis.crypto.randomUUID();
     previews.set(token, input);
     if (previews.size > 64) previews.delete(previews.keys().next().value);
+    return token;
+  }
+
+  add("lloom.show", "预览 lloom", "Show one interactive lloom Region. Use source for a scratch sketch; use file for a workspace design.", preview, async (input, roots, _meta, context) => {
+    const token = rememberPreview(input);
     const { scene, ...view } = await makePreview(input, roots, token, context);
     if (!scene) return { ...response(view.fallback.error, view), isError: true };
     const [, , width, height] = scene.frame;
@@ -139,8 +144,11 @@ export function createServer() {
     if (!input) throw new Error("预览已过期。请在对话中重新打开。");
     return input;
   }
-  privateTool("refresh", z.strictObject({ token: text, ...layout }), async ({ token, ...selection }, roots) => {
-    const { scene, ...view } = await makePreview({ ...previewInput(token), ...selection }, roots, token);
+  privateTool("refresh", z.strictObject({ token: text.optional(), input: preview.optional(), ...layout }), async ({ token, input, ...selection }, roots) => {
+    const cached = previews.get(token);
+    const original = cached ?? input;
+    if (!original) throw new Error("预览已过期。请在对话中重新打开。");
+    const { scene, ...view } = await makePreview({ ...original, ...selection }, roots, cached ? token : rememberPreview(original));
     return response(view);
   });
   privateTool("save", z.strictObject({ token: text, path: text }), async ({ token, path }, roots) => {

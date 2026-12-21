@@ -1,7 +1,7 @@
 import { createSceneIndex } from "@lonyi/lloom-scene";
 import { artwork, button, checkList, code, createView, element, group, heading, inputForm, reference, replace, select, text } from "./ui.mjs";
 
-export function mountInline(root, data, host) {
+export function mountInline(root, data, host, input) {
   let { snapshot, diagnostics, fallback, token } = data;
   let view = snapshot && createView(snapshot);
   let page = "preview";
@@ -80,7 +80,8 @@ export function mountInline(root, data, host) {
     return action(async () => {
       if (authorize) await host.authorize(fallback.workspace);
       const selection = view ? { target: view.target, state: view.state ?? undefined, ...view.size } : {};
-      const next = await host.call("refresh", { token, ...selection });
+      const next = await host.call("refresh", { token, input, ...selection });
+      token = next.token;
       fallback = next.fallback;
       if (next.snapshot) {
         snapshot = next.snapshot;
@@ -116,6 +117,10 @@ export function mountInline(root, data, host) {
       return;
     }
     const feedback = (status || busy) && text(status || "处理中…", failure ? "error" : "feedback");
+    if (busy && !view && !fallback) {
+      replace(root, element("p", { role: "status" }, "正在恢复预览…"));
+      return;
+    }
     if (page === "source" || page === "reference") {
       const content = page === "source" ? (snapshot?.source ?? fallback?.source ?? "") : JSON.stringify(reference(view), null, 2);
       replace(root, element("section", { class: "source-panel", "aria-label": page === "source" ? "源码" : "工程引用" }, code(content),
@@ -128,8 +133,8 @@ export function mountInline(root, data, host) {
     if (fallback || !view) {
       replace(root, element("section", { class: "inline-layout" },
         element("div", { class: "empty", role: "alert" }, heading("无法预览"), text(fallback?.error, "error")),
-        element("aside", { class: "details" }, heading(fallback?.target ?? snapshot?.target ?? "Region"),
-          text(fallback?.file, "path"),
+        element("aside", { class: "details" }, heading(fallback?.target ?? snapshot?.target ?? input?.target ?? "Region"),
+          text(fallback?.file ?? input?.file, "path"),
           group(button("重新加载", () => refresh(), { class: "active", disabled: busy }),
             fallback?.workspace && button("授权项目并重试", () => refresh(true), { disabled: busy }),
             fallback?.source && button("查看源码", () => display("source"))))), feedback);
@@ -196,6 +201,7 @@ export function mountInline(root, data, host) {
         feedback, displayFeedback
       )), checkList(diagnostics?.filter(item => item.warning !== "入口未引用") ?? []));
   }
-  render();
+  if (!view && !fallback) refresh();
+  else render();
   return () => { disposed = true; unsubscribe(); };
 }
