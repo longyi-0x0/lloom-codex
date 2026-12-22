@@ -1,4 +1,4 @@
 interface:
   display_name: "用 lloom 设计"
   short_description: "创建和修改 lloom 设计稿，编写约束、制作原型并核对关键状态"
-  default_prompt: "使用 $lloom-design 设计播放队列，画出详情和返回路径并注明滚动要求。"
+  default_prompt: "使用 $lloom-design 设计或修改一个 lloom 界面，按任务目标组织页面、状态、文件和交互。"
