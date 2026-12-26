@@ -6,7 +6,7 @@ import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path
 import { fileURLToPath } from "node:url";
 import { readDocument, readSourceRegions } from "@lonyi/lloom-core";
 import { annotation, designFile, maxBytes, projectName } from "./design.mjs";
-import project from "../vendor/design-project.cjs";
+import project from "@lonyi/lloom-project";
 
 const virtual = "__lloom_preview__.lloom";
 const skipped = new Set(["node_modules", "vendor", "dist", "build"]);

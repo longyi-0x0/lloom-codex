@@ -25,33 +25,30 @@ jobs:
           path: plugin
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          repository: longyi-0x0/lloom
+          repository: longyi-0x0/lloom-skills
           ref: main
           path: upstream
           sparse-checkout: |
-            skills/lloom
-            skills/lloom-design
-            skills/lloom-implement
-            apps/design-project.cjs
+            lloom
+            lloom-design
+            lloom-implement
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Mirror the shared skills and push changes
         working-directory: plugin
         shell: bash
         run: |
-          for skill in skills/lloom skills/lloom-design skills/lloom-implement; do
+          for skill in lloom lloom-design lloom-implement; do
             test -s "../upstream/$skill/SKILL.md"
-            mkdir -p "$skill"
-            rsync -a --delete "../upstream/$skill/" "$skill/"
-            git add -A -- "$skill"
+            mkdir -p "skills/$skill"
+            rsync -a --delete "../upstream/$skill/" "skills/$skill/"
+            git add -A -- "skills/$skill"
           done
-          cp ../upstream/apps/design-project.cjs vendor/design-project.cjs
-          git add -A -- vendor/design-project.cjs
           if git diff --cached --quiet; then
             echo "Shared skills are up to date"
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Sync shared lloom skills from longyi-0x0/lloom@$(git -C ../upstream rev-parse HEAD)"
+          git commit -m "Sync shared lloom skills from longyi-0x0/lloom-skills@$(git -C ../upstream rev-parse HEAD)"
           git push origin HEAD:main

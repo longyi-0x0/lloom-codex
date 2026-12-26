@@ -1,6 +1,6 @@
 import { check, part, readDocument, resolveStateId } from "@lonyi/lloom-core";
 import { compileScene } from "@lonyi/lloom-scene";
-import project from "../vendor/design-project.cjs";
+import project from "@lonyi/lloom-project";
 
 export const maxBytes = 8 * 1024 * 1024;
 export const projectName = "lloom.design.json";
