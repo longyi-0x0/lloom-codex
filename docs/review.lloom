@@ -1,7 +1,7 @@
 import { Sleeve, Jacket, Sunset, Remix } from "./covers.lloom"
-import { C } from "../../../packages/lloom-ui/docs/theme.lloom"
-import { Player, Cover0, Record, Discover, Album, MiniPlayer, Widget } from "../../../packages/lloom-ui/docs/wave.lloom"
-import { Choice } from "../../../packages/lloom-ui/docs/controls.lloom"
+import { C } from "../../../packages/lloom-ui/docs/components/theme.lloom"
+import { Player, Cover0, Record, Discover, Album, MiniPlayer, Widget } from "../../../packages/lloom-ui/docs/pages/wave.lloom"
+import { Choice } from "../../../packages/lloom-ui/docs/components/controls.lloom"
 
 /// 审阅工作区。版本、Git 与写回结果都是示例数据，点击仅切换设计状态。
 region ReviewDesk "Codex · 视觉审阅" (1100, 720) {

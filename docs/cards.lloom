@@ -1,5 +1,5 @@
-import { C } from "../../../packages/lloom-ui/docs/theme.lloom"
-import { Choice } from "../../../packages/lloom-ui/docs/controls.lloom"
+import { C } from "../../../packages/lloom-ui/docs/components/theme.lloom"
+import { Choice } from "../../../packages/lloom-ui/docs/components/controls.lloom"
 import { Sleeve } from "./covers.lloom"
 
 /// 每张卡片只等待一个决定。实际会话保留已回答的卡片，下一张作为新的工具回复出现。

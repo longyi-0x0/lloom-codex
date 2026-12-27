@@ -1,8 +1,8 @@
 import { ReplyShell, OptionsCard, ConfirmCard, Receipt, FeedbackCard } from "./cards.lloom"
 import { Sleeve } from "./covers.lloom"
-import { Choice } from "../../../packages/lloom-ui/docs/controls.lloom"
-import { C } from "../../../packages/lloom-ui/docs/theme.lloom"
-import { Player, Cover0, Record } from "../../../packages/lloom-ui/docs/wave.lloom"
+import { Choice } from "../../../packages/lloom-ui/docs/components/controls.lloom"
+import { C } from "../../../packages/lloom-ui/docs/components/theme.lloom"
+import { Player, Cover0, Record } from "../../../packages/lloom-ui/docs/pages/wave.lloom"
 
 /// 在对话卡片里选择封面、确认写入并查看验收结果。
 @gallery("Codex")

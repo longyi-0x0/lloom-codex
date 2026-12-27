@@ -1,5 +1,5 @@
-import { C, Mark } from "../../../packages/lloom-ui/docs/theme.lloom"
-import { Album, Cover0, MiniPlayer, Player } from "../../../packages/lloom-ui/docs/wave.lloom"
+import { C, Mark } from "../../../packages/lloom-ui/docs/components/theme.lloom"
+import { Album, Cover0, MiniPlayer, Player } from "../../../packages/lloom-ui/docs/pages/wave.lloom"
 
 region GlobalModes (110, 34) {
   prop platform = C.Field

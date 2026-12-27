@@ -1,6 +1,6 @@
 import { Sleeve } from "./covers.lloom"
-import { C, Mark } from "../../../packages/lloom-ui/docs/theme.lloom"
-import { Player, MiniPlayer, Widget, Record, Cover0 } from "../../../packages/lloom-ui/docs/wave.lloom"
+import { C, Mark } from "../../../packages/lloom-ui/docs/components/theme.lloom"
+import { Player, MiniPlayer, Widget, Record, Cover0 } from "../../../packages/lloom-ui/docs/pages/wave.lloom"
 
 /// 页面只负责本地预览。切换样例不操作文件、Git 或宿主输入框。
 @constraint("使用独立网页，不占用宿主的原生 Git 区域。")
