@@ -1,0 +1,120 @@
+import { C } from "../../../packages/lloom-ui/docs/theme.lloom"
+import { Choice } from "../../../packages/lloom-ui/docs/controls.lloom"
+import { Sleeve } from "./covers.lloom"
+
+/// 每张卡片只等待一个决定。实际会话保留已回答的卡片，下一张作为新的工具回复出现。
+@behavior("卡片已回答时禁用旧操作，保留用户选择。")
+@data("方案和图片属于同一提案版本，数量与名称来自本次生成结果。")
+@a11y("每张预览的全屏操作与选择按钮分别提供带方案名的可访问名称。")
+region OptionsCard "选择封面" (712, 404) {
+  layer Body {
+    text (24, 39) "多方案对比" { size: 21 weight: 700 color: C.Ink }
+    text (24, 64) "播放器封面  ·  选择后与原稿对照，确认前不会写入" { size: 13 color: C.Sub }
+    Choice original (572, 22, 116, 36) { label: "查看原稿" }
+    Choice compare (442, 22, 116, 36) { label: "全屏对比" bg: C.Light ink: C.Brand }
+    scale Sleeve a (24, 88, 154, 154) { state: "A" }
+    scale Sleeve b (194, 88, 154, 154) { state: "B" }
+    scale Sleeve c (364, 88, 154, 154) { state: "C" }
+    scale Sleeve mix (534, 88, 154, 154) { state: "Mix" }
+    Choice chooseA (24, 254, 154, 38) { label: "选 A · 黑胶唱片" ink: C.Brand bg: C.Light }
+    Choice chooseB (194, 254, 154, 38) { label: "选 B · 唱片封套" ink: C.Brand bg: C.Light }
+    Choice chooseC (364, 254, 154, 38) { label: "选 C · 日落声波" ink: C.Brand bg: C.Light }
+    Choice chooseMix (534, 254, 154, 38) { label: "选 A + B · 组合" ink: C.Brand bg: C.Light }
+    text (24, 322) "点击封面全屏查看" { size: 13 color: C.Sub }
+    rect (24, 339, 664, 1) { fill: C.Line }
+    text (24, 378) "还想调整？可以直接在对话里说明。" { size: 14 color: C.Sub }
+    Choice cancel (474, 354, 82, 36) { label: "取消" }
+    Choice feedback (566, 354, 122, 36) { label: "补充意见" ink: C.Ink }
+  }
+  on click Body.a -> zoomA
+  on click Body.b -> zoomB
+  on click Body.c -> zoomC
+  on click Body.mix -> zoomMix
+  on press Body.chooseA -> selectA
+  on press Body.chooseB -> selectB
+  on press Body.chooseC -> selectC
+  on press Body.chooseMix -> selectMix
+  on press Body.compare -> compare
+  on press Body.original -> original
+  on press Body.cancel -> cancel
+  on press Body.feedback -> feedback
+}
+
+/// 只有这张卡片可以发起写入。两幅图分别由父级提供。
+@behavior("写入前重新核对源文件修订和提案编号，版本不匹配时停止并请求重新对照。")
+@behavior("确认只适用于当前方案和显示的更改范围。")
+@behavior("写入中禁用重复提交，失败时保留对照和可重试的错误信息。")
+region ConfirmCard "写入前对照" (712, 404) {
+  layer Body {
+    text (24, 39) "确认封面修改" { size: 21 weight: 700 color: C.Ink }
+    text (688, 38) "尚未写入" { size: 13 weight: 600 color: C.Amber align: end }
+    text (24, 77) "原稿" { size: 13 color: C.Sub }
+    text (412, 115) "仅修改「播放中」" { size: 17 weight: 650 color: C.Ink }
+    text (412, 146) "暂停、缓冲中和其他页面保持原样。" { size: 14 color: C.Sub }
+    rect (412, 169, 276, 1) { fill: C.Line }
+    text (412, 200) "lib/wave.lloom" { size: 14 weight: 600 color: C.Ink }
+    text (412, 225) "Player.Artwork.cover" { size: 13 color: C.Sub }
+    text (412, 250) "原稿版本  8c21fa3" { size: 13 color: C.Sub }
+    text (24, 308) "点击任一封面放大查看" { size: 13 color: C.Sub }
+    rect (24, 330, 664, 1) { fill: C.Line }
+    Choice back (24, 347, 106, 40) { label: "重新选择" }
+    Choice feedback (142, 347, 106, 40) { label: "补充意见" }
+    Choice cancel (448, 347, 82, 40) { label: "取消" }
+    Choice write (542, 347, 146, 40) { label: "确认写入" bg: C.Brand ink: C.Paper }
+  }
+  on press Body.back -> back
+  on press Body.feedback -> feedback
+  on press Body.cancel -> cancel
+  on press Body.write -> write
+}
+
+/// 写入完成和验收通过分别记录。只有实际匹配的截图可以给出偏差或通过结论。
+@data("按已写入的快照、页面和状态匹配截图。")
+@behavior("没有匹配截图时显示待采集，不沿用其他方案的检查结果。")
+region Receipt "写入与验收" (712, 404) {
+  layer Body {
+    text (24, 40) "已写入封面" { size: 21 weight: 700 color: C.Green }
+    text (24, 68) "Wave  /  正在播放    ·    lib/wave.lloom" { size: 13 color: C.Sub }
+    text (24, 313) "点击封面全屏查看" { size: 13 color: C.Sub }
+    text (254, 155) "修改范围" { size: 13 color: C.Sub }
+    text (366, 155) "仅播放中" { size: 14 color: C.Ink }
+    text (254, 188) "其他状态" { size: 13 color: C.Sub }
+    text (366, 188) "暂停、缓冲中未改动" { size: 14 color: C.Ink }
+    rect (254, 210, 434, 1) { fill: C.Line }
+    rect (24, 330, 664, 1) { fill: C.Line }
+    Choice feedback (24, 347, 132, 40) { label: "继续调整" }
+    Choice done (580, 347, 108, 40) { label: "完成" bg: C.Brand ink: C.Paper }
+  }
+  on press Body.feedback -> feedback
+  on press Body.done -> done
+}
+
+@constraint("补充意见使用宿主输入框，不在卡片中模拟发送消息。")
+@behavior("用户发送之前保持等待，不自动提交。")
+region FeedbackCard "等待补充意见" (712, 404) {
+  layer Body {
+    text (28, 48) "还想怎么调整？" { size: 22 weight: 700 color: C.Ink }
+    text (28, 85) "在下方对话框里描述想改的地方，发送后我会继续。" { size: 15 color: C.Sub }
+    rect (28, 125, 656, 136) { fill: C.Canvas radius: 12 }
+    text (50, 160) "例如" { size: 13 color: C.Sub }
+    text (50, 197) "保留 A 的黑胶唱片，把背景换成 B 的暖橙色。" { size: 17 weight: 600 color: C.Ink }
+    text (50, 231) "只改播放中的封面。" { size: 15 color: C.Sub }
+    Choice back (28, 344, 144, 40) { label: "返回上一张卡片" }
+    text (684, 369) "等待你的回复  ↓" { size: 14 weight: 600 align: end color: C.Brand }
+  }
+  on press Body.back -> back
+}
+
+region ReplyShell (712, 404) {
+  layer Shell {
+    rect (0.5, 0.5, 711, 403) { fill: C.Paper stroke: C.Line radius: 14 }
+  }
+}
+
+/// 工程全景只展示第一条回复。
+region ReplyPreview "选案卡片缩略图" (712, 404) {
+  layer Card {
+    ReplyShell (0, 0, 712, 404)
+    OptionsCard (0, 0, 712, 404)
+  }
+}

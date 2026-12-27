@@ -1,0 +1,1253 @@
+import { Sleeve, Jacket, Sunset, Remix } from "./covers.lloom"
+import { C } from "../../../packages/lloom-ui/docs/theme.lloom"
+import { Player, Cover0, Record, Discover, Album, MiniPlayer, Widget } from "../../../packages/lloom-ui/docs/wave.lloom"
+import { Choice } from "../../../packages/lloom-ui/docs/controls.lloom"
+
+/// 审阅工作区。版本、Git 与写回结果都是示例数据，点击仅切换设计状态。
+region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
+  layer Base {
+    rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
+    rect (764, 0, 336, 720) { fill: C.Paper radius: 0 }
+  }
+  /// 用同倍率的完整播放页比较三个方案，整张画板都可进入对照。
+  @behavior("选择任一方案只打开预览。")
+  layer Options {
+    text (34, 51) "封面方案" { size: 21 weight: 650 color: C.Ink }
+    text (145, 50) "Player   /   Playing   ·   360 × 720" { size: 14 color: C.Sub }
+    scale PlayerA playerA (34, 106, 220, 440)
+    text (34, 582) "A   黑胶唱片" { size: 16 weight: 650 color: C.Ink }
+    text (254, 582) "对照  →" { size: 14 weight: 550 color: C.Brand align: end }
+    rect cardA (34, 106, 220, 497) { fill: C.Paper opacity: 0 }
+    scale PlayerB playerB (272, 106, 220, 440)
+    text (272, 582) "B   唱片封套" { size: 16 weight: 650 color: C.Ink }
+    text (492, 582) "对照  →" { size: 14 weight: 550 color: C.Brand align: end }
+    rect cardB (272, 106, 220, 497) { fill: C.Paper opacity: 0 }
+    scale PlayerC playerC (510, 106, 220, 440)
+    text (510, 582) "C   日落声波" { size: 16 weight: 650 color: C.Ink }
+    text (730, 582) "对照  →" { size: 14 weight: 550 color: C.Brand align: end }
+    rect cardC (510, 106, 220, 497) { fill: C.Paper opacity: 0 }
+    text (792, 51) "审阅试稿" { size: 21 weight: 650 color: C.Ink }
+    text (792, 83) "仅预览 · 尚未写入" { size: 14 color: C.Brand }
+    rect (792, 110, 280, 1) { fill: C.Line }
+    scale Cover0 base (792, 138, 64, 64)
+    text (872, 163) "原稿" { size: 15 weight: 650 color: C.Ink }
+    text (872, 190) "Player.Artwork.cover" { size: 14 color: C.Sub }
+    text (792, 243) "仅替换播放中的封面。" { size: 15 weight: 600 color: C.Ink }
+    text (792, 272) "暂停和缓冲中仍使用原稿。" { size: 14 color: C.Sub }
+    rect (792, 306, 280, 1) { fill: C.Line }
+    text (792, 348) "组合试稿" { size: 16 weight: 650 color: C.Ink }
+    text (792, 383) "把 A 的黑胶放进 B 的封套，" { size: 14 color: C.Sub }
+    text (792, 408) "保留橙色底和三个独立方案。" { size: 14 color: C.Sub }
+    Choice mix (792, 440, 280, 44) { label: "组合 A 和 B" bg: C.Light ink: C.Brand }
+    Choice exit (792, 648, 280, 44) { label: "返回画布" }
+  }
+  layer Entry {
+    text (34, 674) "Wave   /   lib/wave.lloom    ·    基线  8c21fa3" { size: 14 color: C.Sub }
+    text (792, 540) "已有记录" { size: 14 weight: 600 color: C.Ink }
+    Choice git (792, 560, 84, 36) { label: "Git 对比" }
+    Choice history (886, 560, 84, 36) { label: "快照" }
+    Choice trees (980, 560, 92, 36) { label: "工作树" }
+  }
+  layer Fresh {
+    text (42, 682) "依赖已更新到 91bd022，原试稿仅供参考。" { size: 14 weight: 600 color: C.Amber }
+    text (792, 558) "选择任一方案后将重新检查依赖。" { size: 14 weight: 600 color: C.Amber }
+    text (792, 591) "旧提案已停用，批注已保留。" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Before {
+    scale Player before (58, 84, 280, 560) { state: "Playing" }
+  }
+  layer Proposal {
+    text (58, 53) "工作区   /   8c21fa3" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "提案   /   未写入" { size: 16 weight: 650 color: C.Ink }
+    text (792, 53) "审阅试稿" { size: 21 weight: 650 color: C.Ink }
+    text (792, 88) "仅预览 · 尚未写入" { size: 14 weight: 600 color: C.Brand }
+    rect (792, 109, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 141) "lib/wave.lloom" { size: 15 weight: 600 color: C.Ink }
+    text (792, 180) "Player   /   Playing     ·     360 × 720" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 213, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 254) "只替换播放中的封面" { size: 17 weight: 650 color: C.Ink }
+    text (792, 289) "新增独立图层，保留共享的 Cover0。" { size: 14 weight: 500 color: C.Sub }
+    text (792, 316) "暂停和缓冲仍显示原封面。" { size: 14 weight: 500 color: C.Sub }
+    Choice impact (792, 350, 280, 32) { label: "查看共享引用  →" bg: C.Light ink: C.Brand }
+    rect (792, 415, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 456) "✓   语法和六个状态预览通过" { size: 15 weight: 600 color: C.Green }
+    text (792, 488) "1 个文件    ·    1 个状态变化" { size: 14 weight: 500 color: C.Sub }
+    Choice changed (792, 534, 280, 32) { label: "演示导入文件变化" }
+    Choice cancel (792, 592, 280, 32) { label: "‹  返回方案，保留试稿" }
+    Choice confirm (792, 644, 280, 44) { label: "核对写回范围  →" bg: C.Brand ink: C.Paper }
+  }
+  @behavior("返回重选方案时不写入文件。")
+  layer Impact {
+    text (30, 50) "Cover0 的引用范围" { size: 23 weight: 700 color: C.Ink }
+    text (30, 85) "当前提案仅改 Player.Playing。下列页面继续引用原封面。" { size: 15 weight: 500 color: C.Sub }
+    scale Discover use0 (42, 154, 150, 300)
+    text (42, 548) "发现" { size: 15 weight: 600 color: C.Ink }
+    scale Album use1 (220, 154, 150, 300)
+    text (220, 548) "专辑" { size: 15 weight: 600 color: C.Ink }
+    scale MiniPlayer use2 (398, 214, 150, 200)
+    text (398, 548) "菜单栏弹窗" { size: 15 weight: 600 color: C.Ink }
+    scale Widget use3 (576, 244, 150, 150)
+    text (576, 548) "桌面小组件" { size: 15 weight: 600 color: C.Ink }
+    text (42, 682) "引用方来自 lib/wave.lloom 的直接实例。" { size: 14 weight: 600 color: C.Sub }
+    text (792, 54) "共享定义" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "Cover0    /    300 × 300" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 156) "9 个 Region   ·   11 处引用" { size: 17 weight: 650 color: C.Ink }
+    text (792, 202) "Discover     × 1          Album     × 2" { size: 14 weight: 500 color: C.Sub }
+    text (792, 236) "Player          × 1          Queue    × 1" { size: 14 weight: 500 color: C.Sub }
+    text (792, 270) "Recent         × 1          Search    × 2" { size: 14 weight: 500 color: C.Sub }
+    text (792, 304) "MiniPlayer  × 1          MiniQueue  × 1" { size: 14 weight: 500 color: C.Sub }
+    text (792, 338) "Widget         × 1" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 382, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 430) "直接修改 Cover0 会影响以上实例。" { size: 14 weight: 600 color: C.Amber }
+    text (792, 469) "本提案保留 Artwork，单独为" { size: 14 weight: 500 color: C.Sub }
+    text (792, 493) "Playing 绑定新图层。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (792, 644, 280, 32) { label: "返回提案" bg: C.Light ink: C.Brand }
+  }
+  @behavior("写入前核对当前方案的影响范围。")
+  layer Confirm {
+    text (58, 53) "写入前   /   工作区" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "写入后   /   预览" { size: 16 weight: 650 color: C.Ink }
+    text (792, 54) "确认写回" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "只修改本地工作区" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 150) "lib/wave.lloom" { size: 16 weight: 650 color: C.Ink }
+    text (792, 188) "Player.Playing   ·   封面图层" { size: 15 weight: 500 color: C.Ink }
+    text (792, 230) "版本与依赖已核对" { size: 15 weight: 650 color: C.Green }
+    rect (792, 266, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 312) "写入前保存只读快照。" { size: 15 weight: 500 color: C.Ink }
+    text (792, 398) "依赖    /    shared/sleeves.lloom" { size: 14 weight: 500 color: C.Sub }
+    text (792, 346) "不会自动暂存、提交或发布。" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer OriginalCheck {
+    text (792, 438) "已核对版本    8c21fa3" { size: 15 color: C.Green }
+    Choice error (792, 525, 280, 32) { label: "查看写入失败示例" }
+  }
+  layer FreshCheck {
+    text (792, 438) "已核对新版本    91bd022" { size: 15 color: C.Green }
+  }
+  layer Authorization {
+    Choice back (792, 590, 280, 32) { label: "取消，返回对照" }
+    Choice write (792, 644, 280, 32) { label: "确认写入 1 个文件" bg: C.Brand ink: C.Paper }
+  }
+  @behavior("依赖变化后即使重选同一方案也须复查。")
+  layer Blocked {
+    text (58, 53) "旧基线   /   8c21fa3" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "旧提案   /   已失效" { size: 16 weight: 650 color: C.Ink }
+    text (792, 54) "依赖已变化" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "已阻止写入，工作区保持不变。" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 168) "提案导入的图形已更新" { size: 17 weight: 650 color: C.Amber }
+    text (792, 210) "shared/sleeves.lloom   ·   示例" { size: 15 weight: 500 color: C.Ink }
+    text (792, 246) "8c21fa3    →    91bd022" { size: 15 weight: 500 color: C.Sub }
+    rect (792, 287, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 335) "保留的批注" { size: 16 weight: 650 color: C.Ink }
+    text (792, 373) "改成黑胶，保留橙色底。" { size: 15 weight: 500 color: C.Ink }
+    text (792, 418) "需在新版本上重新生成并确认。" { size: 14 weight: 500 color: C.Sub }
+    Choice cancel (792, 588, 280, 32) { label: "放弃旧提案" }
+    Choice refresh (792, 644, 280, 32) { label: "基于新版本重新生成" bg: C.Brand ink: C.Paper }
+  }
+  layer Rebased {
+    text (58, 53) "新基线   /   91bd022" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "新提案   /   未写入" { size: 16 weight: 650 color: C.Ink }
+    text (792, 54) "已重新生成" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "旧提案已失效" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 162) "✓   依赖和六个状态重新检查通过" { size: 15 weight: 600 color: C.Green }
+    text (792, 207) "新基线没有改变播放器取景。" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 250, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 302) "保留的批注" { size: 16 weight: 650 color: C.Ink }
+    text (792, 340) "改成黑胶，保留橙色底。" { size: 15 weight: 500 color: C.Ink }
+    text (792, 403) "lib/wave.lloom   ·   Playing" { size: 15 weight: 500 color: C.Ink }
+    Choice cancel (792, 590, 280, 32) { label: "‹  返回方案" }
+    Choice confirm (792, 644, 280, 44) { label: "重新核对写回范围  →" bg: C.Brand ink: C.Paper }
+  }
+  layer Failed {
+    text (58, 53) "工作区   /   未修改" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "提案   /   已保留" { size: 16 weight: 650 color: C.Ink }
+    text (792, 54) "写入失败" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "未获得目标文件的写入权限。" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 174) "lib/wave.lloom" { size: 16 weight: 650 color: C.Ink }
+    text (792, 219) "解除只读后，重新检查版本再尝试。" { size: 14 weight: 500 color: C.Sub }
+    Choice cancel (792, 590, 280, 32) { label: "返回方案" }
+    Choice retry (792, 644, 280, 32) { label: "重新检查" bg: C.Brand ink: C.Paper }
+  }
+  @constraint("写入后不自动暂存。")
+  @constraint("写入后不自动提交。")
+  @behavior("返回画布后保留本次写入的快照编号。")
+  layer Written {
+    text (58, 53) "写入前   /   已留快照" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "工作区   /   未暂存" { size: 16 weight: 650 color: C.Ink }
+    text (792, 54) "已写入工作区" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "lib/wave.lloom" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 164) "✓   1 个文件写入成功" { size: 17 weight: 650 color: C.Green }
+    text (792, 211) "Player.Playing 已使用新封面。" { size: 15 weight: 500 color: C.Ink }
+    text (792, 257) "未暂存   ·   未提交" { size: 15 weight: 500 color: C.Sub }
+    rect (792, 302, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 352) "已保存写入前和写入后的快照。" { size: 14 weight: 500 color: C.Sub }
+    Choice exit (792, 482, 280, 32) { label: "返回画布" bg: C.Light ink: C.Brand }
+    Choice verify (792, 644, 280, 32) { label: "验收本次修改  →" bg: C.Brand ink: C.Paper }
+    Choice history (792, 590, 280, 32) { label: "查看历史快照" }
+    Choice git (792, 536, 280, 32) { label: "查看 Git 视觉对比" }
+  }
+  layer Git {
+    text (792, 54) "Git 视觉对比" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "main    /    lib/wave.lloom" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 212) "Player    /    Playing" { size: 17 weight: 650 color: C.Ink }
+    text (792, 245) "360 × 720    ·    封面 316 × 316" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 273, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 312) "对照方式" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 500, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 539) "1 个状态变化   ·   5 个一致" { size: 15 weight: 600 color: C.Green }
+    Choice back (792, 595, 134, 32) { label: "‹  审阅首页" }
+    Choice exit (938, 595, 134, 32) { label: "返回画布" }
+    text (792, 572) "两侧独立加载依赖和字体。" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Pair {
+    text (58, 53) "暂存区   /   原稿" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "工作区   /   未暂存" { size: 16 weight: 650 color: C.Ink }
+  }
+  layer Overlay {
+    text (48, 54) "封面叠加    /    原稿 50% + 工作区 50%" { size: 18 weight: 650 color: C.Ink }
+  }
+  layer Highlight {
+    text (58, 53) "暂存区   /   原稿" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "工作区   /   变化范围" { size: 16 weight: 650 color: C.Ink }
+    rect (441, 177, 250, 250) { fill: #ff38aa26 stroke: #e80b87 strokeWidth: 3 radius: 2 }
+    text (426, 673) "封面区域变化，外框位置不变。" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Scope {
+    text (58, 53) "暂存区   /   原稿" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "工作区   /   未暂存" { size: 16 weight: 650 color: C.Ink }
+    text (792, 54) "比较范围" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "main    /    本地工作树" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    Choice back (792, 160, 280, 32) { label: "未暂存   ·   暂存区 → 工作区" bg: C.Light ink: C.Brand }
+    Choice staged (792, 216, 280, 32) { label: "已暂存   ·   HEAD → 暂存区" }
+    Choice branch (792, 272, 280, 32) { label: "分支   ·   main → cover-study" }
+    text (792, 371) "切换比较范围不会执行 Git 操作。" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Staged {
+    text (221, 342) "暂存区没有设计变更" { size: 24 weight: 700 color: C.Ink }
+    text (221, 388) "工作区的封面修改仍未暂存。" { size: 16 weight: 500 color: C.Sub }
+    text (792, 54) "已暂存" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "HEAD    →    暂存区" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 165) "0 个文件变化" { size: 16 weight: 600 color: C.Ink }
+    Choice back (792, 644, 280, 32) { label: "更换比较范围" bg: C.Light ink: C.Brand }
+  }
+  layer Branch {
+    text (58, 53) "main   /   8c21fa3" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "cover-study   /   4b3fa20" { size: 16 weight: 650 color: C.Ink }
+    scale PlayerB branch (426, 84, 280, 560)
+    text (792, 54) "分支对照" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "不包含未提交的本地修改" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 160) "Player   /   Playing" { size: 17 weight: 650 color: C.Ink }
+    text (792, 198) "封套版本   ·   视觉变化" { size: 14 weight: 500 color: C.Brand }
+    rect (792, 236, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 279) "其他检查结果" { size: 16 weight: 650 color: C.Ink }
+    text (792, 320) "新增            SleeveLabel" { size: 14 weight: 500 color: C.Sub }
+    text (792, 358) "删除            OldBadge" { size: 14 weight: 500 color: C.Sub }
+    text (792, 396) "匹配不明     CoverAlt" { size: 14 weight: 500 color: C.Amber }
+    text (792, 434) "渲染失败     Hero   ·   字体缺失" { size: 14 weight: 500 color: C.Amber }
+    text (792, 472) "仅源码         Widget   ·   画面一致" { size: 14 weight: 500 color: C.Sub }
+    Choice back (792, 644, 280, 32) { label: "更换比较范围" bg: C.Light ink: C.Brand }
+  }
+  @behavior("关闭源码后回到原对照模式。")
+  layer Code {
+    text (38, 60) "lib/wave.lloom" { size: 21 weight: 650 color: C.Ink }
+    rect (32, 97, 702, 491) { fill: C.Paper radius: 14 }
+    text (60, 149) "Player    /    Playing" { size: 16 weight: 500 color: C.Sub }
+    rect (48, 195, 670, 60) { fill: C.Field radius: 6 }
+    text (66, 232) "−    state Playing  { Frame Content Artwork Home }" { size: 17 weight: 600 color: C.Amber }
+    rect (48, 274, 670, 60) { fill: C.Light radius: 6 }
+    text (66, 311) "+    state Playing  { Frame Content NewCover Home }" { size: 17 weight: 600 color: C.Green }
+    text (65, 441) "未修改 Artwork 和 Cover0 的定义。" { size: 15 weight: 500 color: C.Sub }
+    text (792, 54) "源码变化" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "未暂存    /    摘录" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 162) "Player.NewCover.cover" { size: 17 weight: 650 color: C.Ink }
+    text (792, 202) "X  22      Y  124     ·     316 × 316" { size: 15 weight: 500 color: C.Ink }
+    text (792, 255) "新增封面层，仅在播放中显示。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (792, 644, 280, 32) { label: "返回视觉对比" bg: C.Light ink: C.Brand }
+  }
+  layer Timeline {
+    text (58, 53) "写入前   /   只读快照" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "写入后   /   只读快照" { size: 16 weight: 650 color: C.Ink }
+    text (792, 54) "历史快照" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "Wave    /    播放器封面" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 160) "当前会话" { size: 14 weight: 500 color: C.Sub }
+    rect (806, 196, 2, 106) { fill: C.Line radius: 0 }
+    circle (807, 199, 6) { fill: C.Brand }
+    circle (807, 302, 6) { fill: C.Sub }
+    text (828, 205) "14:36    写入后   ·   S02" { size: 16 weight: 650 color: C.Ink }
+    text (828, 236) "工作区   /   未暂存" { size: 14 weight: 500 color: C.Sub }
+    text (828, 308) "14:32    写入前   ·   S01" { size: 16 weight: 650 color: C.Ink }
+    text (828, 340) "Player.Playing   /   原稿" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 390, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 430) "快照固定源码、配置、字体和依赖。" { size: 14 weight: 500 color: C.Sub }
+    text (792, 453) "仅查看不会更改工作区。" { size: 14 weight: 500 color: C.Sub }
+    Choice home (792, 468, 280, 32) { label: "‹  审阅首页" }
+    Choice open (792, 512, 134, 32) { label: "查看 S01" bg: C.Light ink: C.Brand }
+    Choice latest (938, 512, 134, 32) { label: "查看 S02" bg: C.Light ink: C.Brand }
+    Choice git (792, 592, 280, 32) { label: "查看 Git 对比" }
+    Choice exit (792, 644, 280, 32) { label: "返回画布" }
+  }
+  layer Snapshot {
+    scale Player saved (229, 64, 306, 612) { state: "Playing" }
+    text (792, 54) "S01    /    只读" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "14:32    ·    写入前" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 157) "lib/wave.lloom" { size: 16 weight: 650 color: C.Ink }
+    text (792, 202) "Player.Artwork.cover" { size: 15 weight: 500 color: C.Ink }
+    text (792, 241) "Playing    ·    360 × 720" { size: 15 weight: 500 color: C.Ink }
+    rect (792, 287, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 337) "桌面端   /   主窗口   /   正在播放" { size: 15 weight: 500 color: C.Ink }
+    text (792, 378) "源文件、依赖与工程配置已固定。" { size: 14 weight: 500 color: C.Sub }
+    text (792, 425) "批注   ·   改成黑胶，保留橙色底。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (792, 590, 280, 32) { label: "返回时间线" }
+    Choice restore (792, 644, 280, 32) { label: "生成恢复提案  →" bg: C.Brand ink: C.Paper }
+  }
+  layer Latest {
+    text (792, 54) "S02    /    只读" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "14:36    ·    写入后" { size: 14 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 157) "lib/wave.lloom" { size: 16 weight: 650 color: C.Ink }
+    text (792, 202) "Player.NewCover.cover" { size: 15 color: C.Ink }
+    text (792, 241) "Playing    ·    360 × 720" { size: 15 color: C.Ink }
+    text (792, 337) "桌面端   /   主窗口   /   正在播放" { size: 15 color: C.Ink }
+    text (792, 378) "此快照不会跟随工作区变化。" { size: 14 color: C.Sub }
+    Choice back (792, 644, 280, 32) { label: "返回时间线" bg: C.Light ink: C.Brand }
+  }
+  @behavior("恢复旧快照后创建新快照。")
+  layer Restore {
+    text (58, 53) "恢复目标   /   S01" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "当前工作区   /   S02" { size: 16 weight: 650 color: C.Ink }
+    text (792, 54) "确认恢复提案" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "保留两份历史快照" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 156) "lib/wave.lloom" { size: 16 weight: 650 color: C.Ink }
+    text (792, 201) "将 Playing 重新绑定到 Artwork。" { size: 15 weight: 500 color: C.Ink }
+    text (792, 248) "版本已复核。仅写入本地文件。" { size: 14 weight: 500 color: C.Green }
+    text (792, 298) "恢复后新增 S03，不改动 Git 历史。" { size: 14 weight: 500 color: C.Sub }
+    Choice cancel (792, 590, 280, 32) { label: "取消恢复" }
+    Choice apply (792, 644, 280, 32) { label: "确认恢复原封面" bg: C.Brand ink: C.Paper }
+  }
+  layer Restored {
+    scale Player current (229, 64, 306, 612) { state: "Playing" }
+    text (792, 54) "已恢复原封面" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "工作区    /    新快照 S03" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 162) "✓   恢复提案已写入" { size: 16 weight: 650 color: C.Green }
+    text (792, 211) "S01 和 S02 仍然保留。" { size: 15 weight: 500 color: C.Ink }
+    text (792, 253) "未暂存，未创建提交。" { size: 14 weight: 500 color: C.Sub }
+    Choice verify (792, 590, 280, 32) { label: "验收恢复后的原封面" bg: C.Brand ink: C.Paper }
+    Choice exit (792, 644, 280, 32) { label: "返回画布" bg: C.Light ink: C.Brand }
+  }
+  // 滑动比较以实例宽度裁剪原稿。半透明参照使用不重叠的路径，避免透明度累积。
+  layer Ghost {
+    scale CoverOverlay reference (112, 94, 540, 540)
+  }
+  layer Wipe {
+    text (48, 54) "暂存区    /    左" { size: 17 weight: 650 color: C.Ink }
+    text (542, 54) "工作区    /    右" { size: 17 weight: 650 color: C.Ink }
+    CoverSlice reference (112, 94, 270, 540)
+    rect (380, 86, 4, 556) { fill: C.Paper radius: 0 }
+    circle (382, 364, 24) { fill: C.Brand }
+    text (366, 370) "‹   ›" { size: 18 weight: 700 color: C.Paper }
+  }
+  @behavior("权限恢复后重新确认写入。")
+  layer Retry {
+    text (58, 53) "已核对的基线" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "待写入的提案" { size: 16 weight: 650 color: C.Ink }
+    text (792, 54) "重新检查" { size: 24 weight: 700 color: C.Ink }
+    text (792, 86) "文件访问权限已恢复" { size: 14 weight: 500 color: C.Sub }
+    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
+    text (792, 168) "依赖和文件版本一致。" { size: 16 weight: 600 color: C.Green }
+    Choice confirm (792, 644, 280, 44) { label: "重新核对写回范围" bg: C.Brand ink: C.Paper }
+  }
+  layer SavedA {
+    scale PlayerA saved (229, 64, 306, 612)
+  }
+  layer AfterA {
+    scale PlayerA after (426, 84, 280, 560)
+  }
+  layer ReceiptA {
+    text (792, 395) "快照  S02-A    ·    黑胶唱片" { size: 15 weight: 600 color: C.Brand }
+  }
+  layer NameA {
+    text (42, 682) "A   /   黑胶唱片" { size: 14 weight: 600 color: C.Brand }
+  }
+  layer DetailA {
+    scale Record detail (112, 94, 540, 540)
+  }
+  layer ChangeA {
+    text (66, 386) "新增图层    NewCover    /    A   /   黑胶唱片" { size: 16 weight: 600 color: C.Green }
+  }
+  layer SavedB {
+    scale PlayerB saved (229, 64, 306, 612)
+  }
+  layer AfterB {
+    scale PlayerB after (426, 84, 280, 560)
+  }
+  layer ReceiptB {
+    text (792, 395) "快照  S02-B    ·    唱片封套" { size: 15 weight: 600 color: C.Brand }
+  }
+  layer NameB {
+    text (42, 682) "B   /   唱片封套" { size: 14 weight: 600 color: C.Brand }
+  }
+  layer DetailB {
+    scale Jacket detail (112, 94, 540, 540)
+  }
+  layer ChangeB {
+    text (66, 386) "新增图层    NewCover    /    B   /   唱片封套" { size: 16 weight: 600 color: C.Green }
+  }
+  layer SavedC {
+    scale PlayerC saved (229, 64, 306, 612)
+  }
+  layer AfterC {
+    scale PlayerC after (426, 84, 280, 560)
+  }
+  layer ReceiptC {
+    text (792, 395) "快照  S02-C    ·    日落声波" { size: 15 weight: 600 color: C.Brand }
+  }
+  layer NameC {
+    text (42, 682) "C   /   日落声波" { size: 14 weight: 600 color: C.Brand }
+  }
+  layer DetailC {
+    scale Sunset detail (112, 94, 540, 540)
+  }
+  layer ChangeC {
+    text (66, 386) "新增图层    NewCover    /    C   /   日落声波" { size: 16 weight: 600 color: C.Green }
+  }
+  layer SavedMix {
+    scale PlayerMix saved (229, 64, 306, 612)
+  }
+  layer AfterMix {
+    scale PlayerMix after (426, 84, 280, 560)
+  }
+  layer ReceiptMix {
+    text (792, 395) "快照  S02-Mix    ·    黑胶 × 封套" { size: 15 weight: 600 color: C.Brand }
+  }
+  layer NameMix {
+    text (42, 682) "A + B   /   黑胶 × 封套" { size: 14 weight: 600 color: C.Brand }
+  }
+  layer DetailMix {
+    scale Remix detail (112, 94, 540, 540)
+  }
+  layer ChangeMix {
+    text (66, 386) "新增图层    NewCover    /    A + B   /   黑胶 × 封套" { size: 16 weight: 600 color: C.Green }
+  }
+
+  layer GitActive {
+    rect (807, 361, 104, 3) { fill: C.Brand radius: 1 }
+  }
+  layer OverlayActive {
+    rect (953, 361, 104, 3) { fill: C.Brand radius: 1 }
+  }
+  layer WipeActive {
+    rect (807, 407, 104, 3) { fill: C.Brand radius: 1 }
+  }
+  layer HighlightActive {
+    rect (953, 407, 104, 3) { fill: C.Brand radius: 1 }
+  }
+  layer WipeLeft {
+    text (48, 54) "暂存区    /    左" { size: 17 weight: 650 color: C.Ink }
+    text (542, 54) "工作区    /    右" { size: 17 weight: 650 color: C.Ink }
+    CoverSlice reference (112, 94, 135, 540)
+    rect (245, 86, 4, 556) { fill: C.Paper radius: 0 }
+    circle (247, 364, 24) { fill: C.Brand }
+    text (231, 370) "‹   ›" { size: 18 weight: 700 color: C.Paper }
+  }
+  layer WipeRight {
+    text (48, 54) "暂存区    /    左" { size: 17 weight: 650 color: C.Ink }
+    text (542, 54) "工作区    /    右" { size: 17 weight: 650 color: C.Ink }
+    CoverSlice reference (112, 94, 405, 540)
+    rect (515, 86, 4, 556) { fill: C.Paper radius: 0 }
+    circle (517, 364, 24) { fill: C.Brand }
+    text (501, 370) "‹   ›" { size: 18 weight: 700 color: C.Paper }
+  }
+  layer ControlsA {
+    Choice scope (792, 133, 280, 32) { label: "未暂存   ·   比较范围  ▾" bg: C.Light ink: C.Brand }
+    Choice pair (792, 333, 134, 32) { label: "并排" }
+    Choice overlay (938, 333, 134, 32) { label: "叠加 50%" }
+    Choice wipe (792, 379, 134, 32) { label: "滑动分割" }
+    Choice highlight (938, 379, 134, 32) { label: "差异高亮" }
+    Choice code (792, 440, 280, 32) { label: "查看源码变化  ↗" }
+    Choice history (792, 644, 280, 32) { label: "历史快照  →" bg: C.Brand ink: C.Paper }
+  }
+  layer SliderA {
+    Choice left (346, 660, 94, 32) { label: "25%" bg: C.Paper ink: C.Ink }
+    Choice middle (450, 660, 94, 32) { label: "50%" bg: C.Paper ink: C.Ink }
+    Choice right (554, 660, 94, 32) { label: "75%" bg: C.Paper ink: C.Ink }
+  }
+  layer ControlsB {
+    Choice scope (792, 133, 280, 32) { label: "未暂存   ·   比较范围  ▾" bg: C.Light ink: C.Brand }
+    Choice pair (792, 333, 134, 32) { label: "并排" }
+    Choice overlay (938, 333, 134, 32) { label: "叠加 50%" }
+    Choice wipe (792, 379, 134, 32) { label: "滑动分割" }
+    Choice highlight (938, 379, 134, 32) { label: "差异高亮" }
+    Choice code (792, 440, 280, 32) { label: "查看源码变化  ↗" }
+    Choice history (792, 644, 280, 32) { label: "历史快照  →" bg: C.Brand ink: C.Paper }
+  }
+  layer SliderB {
+    Choice left (346, 660, 94, 32) { label: "25%" bg: C.Paper ink: C.Ink }
+    Choice middle (450, 660, 94, 32) { label: "50%" bg: C.Paper ink: C.Ink }
+    Choice right (554, 660, 94, 32) { label: "75%" bg: C.Paper ink: C.Ink }
+  }
+  layer ControlsC {
+    Choice scope (792, 133, 280, 32) { label: "未暂存   ·   比较范围  ▾" bg: C.Light ink: C.Brand }
+    Choice pair (792, 333, 134, 32) { label: "并排" }
+    Choice overlay (938, 333, 134, 32) { label: "叠加 50%" }
+    Choice wipe (792, 379, 134, 32) { label: "滑动分割" }
+    Choice highlight (938, 379, 134, 32) { label: "差异高亮" }
+    Choice code (792, 440, 280, 32) { label: "查看源码变化  ↗" }
+    Choice history (792, 644, 280, 32) { label: "历史快照  →" bg: C.Brand ink: C.Paper }
+  }
+  layer SliderC {
+    Choice left (346, 660, 94, 32) { label: "25%" bg: C.Paper ink: C.Ink }
+    Choice middle (450, 660, 94, 32) { label: "50%" bg: C.Paper ink: C.Ink }
+    Choice right (554, 660, 94, 32) { label: "75%" bg: C.Paper ink: C.Ink }
+  }
+  layer ControlsMix {
+    Choice scope (792, 133, 280, 32) { label: "未暂存   ·   比较范围  ▾" bg: C.Light ink: C.Brand }
+    Choice pair (792, 333, 134, 32) { label: "并排" }
+    Choice overlay (938, 333, 134, 32) { label: "叠加 50%" }
+    Choice wipe (792, 379, 134, 32) { label: "滑动分割" }
+    Choice highlight (938, 379, 134, 32) { label: "差异高亮" }
+    Choice code (792, 440, 280, 32) { label: "查看源码变化  ↗" }
+    Choice history (792, 644, 280, 32) { label: "历史快照  →" bg: C.Brand ink: C.Paper }
+  }
+  layer SliderMix {
+    Choice left (346, 660, 94, 32) { label: "25%" bg: C.Paper ink: C.Ink }
+    Choice middle (450, 660, 94, 32) { label: "50%" bg: C.Paper ink: C.Ink }
+    Choice right (554, 660, 94, 32) { label: "75%" bg: C.Paper ink: C.Ink }
+  }
+  layer TreesPair {
+    text (222, 53) "工作树比较" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "同一页面    /    Player.Playing    /    360 × 720" { size: 14 weight: 500 color: C.Sub }
+    text (226, 133) "主工作树    ·    原封面" { size: 16 weight: 650 color: C.Ink }
+    text (515, 133) "黑胶方案    ·    本地修改" { size: 16 weight: 650 color: C.Ink }
+    scale Player main (226, 158, 234, 468) { state: "Playing" }
+    scale Player vinyl (515, 158, 234, 468) { state: "Disc" }
+    text (226, 661) "main    /    8c21fa3" { size: 14 weight: 500 color: C.Sub }
+    text (515, 661) "cover-study    /    4b3fa20" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Trees {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "两个工作树" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "按各自的工程与依赖渲染" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 151) "Wave    ·    main" { size: 16 weight: 650 color: C.Ink }
+    text (818, 188) "~/work/wave" { size: 14 weight: 500 color: C.Ink }
+    text (818, 224) "干净   ·   无本地修改" { size: 14 weight: 500 color: C.Green }
+    rect (818, 263, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 306) "播放器封面   ·   cover-study" { size: 15 weight: 650 color: C.Ink }
+    text (818, 343) "~/work/wave-cover" { size: 14 weight: 500 color: C.Ink }
+    text (818, 379) "1 个未提交文件" { size: 14 weight: 500 color: C.Amber }
+    rect (818, 417, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 459) "同名实例，状态和尺寸一致。" { size: 14 weight: 500 color: C.Sub }
+    Choice keep (818, 588, 258, 32) { label: "保留主工作树" }
+    Choice choose (818, 646, 258, 32) { label: "检查黑胶方案的依赖" bg: C.Brand ink: C.Paper }
+  }
+  layer Conflict {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "共享文件冲突" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "cover-study    →    main" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 153) "lib/wave.lloom" { size: 16 weight: 650 color: C.Ink }
+    text (818, 191) "两端均修改了 Player。" { size: 14 weight: 500 color: C.Amber }
+    text (818, 237) "依赖    Record   ·   已存在" { size: 14 weight: 500 color: C.Ink }
+    rect (818, 274, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 313) "建议范围" { size: 16 weight: 650 color: C.Ink }
+    text (818, 359) "仅引入 Playing 的图层绑定。" { size: 14 weight: 500 color: C.Ink }
+    text (818, 397) "保留主分支的暂停与缓冲状态。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "取消" }
+    Choice scope (818, 646, 258, 32) { label: "查看局部方案" bg: C.Brand ink: C.Paper }
+  }
+  layer MergeScope {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "局部方案" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "1 个文件    /    1 个状态" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 168) "✓   Player.Playing" { size: 16 weight: 650 color: C.Green }
+    text (818, 212) "保留    Paused、Loading" { size: 14 weight: 500 color: C.Ink }
+    text (818, 256) "排除    其他本地变更" { size: 14 weight: 500 color: C.Ink }
+    rect (818, 304, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 345) "确认前不会合并或写入。" { size: 14 weight: 500 color: C.Sub }
+    text (818, 389) "A  黑胶唱片  ·  仅播放中" { size: 14 weight: 500 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "重新选择" }
+    Choice review (818, 646, 258, 32) { label: "进入提案审阅  →" bg: C.Brand ink: C.Paper }
+  }
+  layer Keep {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "保留主工作树" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "main   /   8c21fa3" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 168) "未修改任一工作树。" { size: 15 weight: 650 color: C.Green }
+    Choice back (818, 646, 258, 32) { label: "重新比较" bg: C.Brand ink: C.Paper }
+  }
+  layer TreeNav {
+    rect (0, 0, 190, 720) { fill: C.Paper radius: 0 }
+    text (22, 50) "工作树" { size: 22 weight: 700 color: C.Ink }
+    text (22, 91) "Wave    /    只读" { size: 14 weight: 500 color: C.Sub }
+    Choice back (16, 645, 158, 32) { label: "‹  审阅首页" }
+  }
+  layer Checking {
+    text (58, 53) "新基线   /   91bd022" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "草稿   /   未授权" { size: 16 weight: 650 color: C.Ink }
+    text (792, 54) "重新检查依赖" { size: 24 weight: 700 color: C.Ink }
+    text (792, 125) "旧版本 8c21fa3 已停用。" { size: 15 weight: 600 color: C.Amber }
+    text (792, 170) "正在重新生成并检查 6 个预览。" { size: 14 weight: 500 color: C.Sub }
+    text (792, 205) "停止后保留试稿和批注。" { size: 14 weight: 500 color: C.Sub }
+    Choice stop (792, 588, 280, 32) { label: "停止并返回方案" }
+    Choice next (792, 644, 280, 32) { label: "查看复查结果" bg: C.Brand ink: C.Paper }
+  }
+  layer Writing {
+    text (58, 53) "写入前   /   S01" { size: 16 weight: 650 color: C.Ink }
+    text (426, 53) "目标   /   Player.Playing" { size: 16 weight: 650 color: C.Ink }
+    text (792, 54) "正在写入工作区" { size: 23 weight: 700 color: C.Ink }
+    text (792, 122) "✓  写入前快照已保存" { size: 15 weight: 600 color: C.Green }
+    text (792, 162) "正在写入 lib/wave.lloom" { size: 14 weight: 500 color: C.Sub }
+    text (792, 200) "写入已开始，请等待文件复核。" { size: 14 weight: 500 color: C.Sub }
+    Choice done (792, 644, 280, 32) { label: "查看写入结果" bg: C.Brand ink: C.Paper }
+  }
+  default state Options "多方案 · 同尺寸对照" { Base Options Entry }
+  state FreshOptions "依赖已变化 · 重新选择" { Base Options Fresh }
+  state Trees "工作树 · 比较" { Base TreeNav TreesPair Trees }
+  state Conflict "工作树 · 冲突" { Base TreeNav TreesPair Conflict }
+  state MergeScope "工作树 · 局部方案" { Base TreeNav TreesPair MergeScope }
+  state Keep "工作树 · 保留主工作树" { Base TreeNav TreesPair Keep }
+  state ReviewA "提案 · 黑胶唱片" { Base Before AfterA NameA Proposal }
+  state ConfirmA "授权 · 黑胶唱片" { Base Before AfterA NameA Confirm OriginalCheck Authorization }
+  state FailedA "写入失败 · 黑胶唱片" { Base Before AfterA NameA Failed }
+  state RetryA "写入前复查 · 黑胶唱片" { Base Before AfterA NameA Retry }
+  state BlockedA "导入冲突 · 黑胶唱片" { Base Before AfterA NameA Blocked }
+  state RebasedA "重新生成 · 黑胶唱片" { Base Before AfterA NameA Rebased }
+  state ConfirmNewA "新提案授权 · 黑胶唱片" { Base Before AfterA NameA Confirm FreshCheck Authorization }
+  state CheckingA "复查 · A" { Base Before AfterA NameA Checking }
+  state WritingA "写入中 · A" { Base Before AfterA NameA Writing }
+  state WrittenA "已写入 · 黑胶唱片" { Base Before AfterA NameA Written ReceiptA }
+  state HistoryA "快照 · 黑胶唱片" { Base Before AfterA NameA Timeline }
+  state RestoreA "恢复提案 · 黑胶唱片" { Base Before AfterA NameA Restore }
+  state LatestA "写入后快照 · 黑胶唱片" { Base SavedA Latest }
+  state SnapshotA "只读详情 · 黑胶唱片" { Base Snapshot }
+  state ImpactA "影响范围 · 黑胶唱片" { Base Impact }
+  state ScopeA "比较范围 · 黑胶唱片" { Base Before AfterA NameA Scope }
+  state StagedA "暂存区 · 黑胶唱片" { Base Staged }
+  state BranchA "分支 · 黑胶唱片" { Base Before Branch }
+  state CodeA "源码 · 黑胶唱片" { Base Code ChangeA }
+  state GitA "Git 并排 · 黑胶唱片" { Base Git Before AfterA Pair NameA ControlsA GitActive }
+  state OverlayA "Git 叠加 · 黑胶唱片" { Base Git DetailA Overlay Ghost NameA ControlsA OverlayActive }
+  state WipeA "Git 滑动 · 黑胶唱片" { Base Git DetailA Wipe NameA ControlsA WipeActive SliderA }
+  state WipeLeftA "25% · Git 滑动 · 黑胶唱片" { Base Git DetailA WipeLeft NameA ControlsA WipeActive SliderA }
+  state WipeRightA "75% · Git 滑动 · 黑胶唱片" { Base Git DetailA WipeRight NameA ControlsA WipeActive SliderA }
+  state HighlightA "Git 差异 · 黑胶唱片" { Base Git Before AfterA Highlight ControlsA HighlightActive }
+  state ReviewB "提案 · 唱片封套" { Base Before AfterB NameB Proposal }
+  state ConfirmB "授权 · 唱片封套" { Base Before AfterB NameB Confirm OriginalCheck Authorization }
+  state FailedB "写入失败 · 唱片封套" { Base Before AfterB NameB Failed }
+  state RetryB "写入前复查 · 唱片封套" { Base Before AfterB NameB Retry }
+  state BlockedB "导入冲突 · 唱片封套" { Base Before AfterB NameB Blocked }
+  state RebasedB "重新生成 · 唱片封套" { Base Before AfterB NameB Rebased }
+  state ConfirmNewB "新提案授权 · 唱片封套" { Base Before AfterB NameB Confirm FreshCheck Authorization }
+  state CheckingB "复查 · B" { Base Before AfterB NameB Checking }
+  state WritingB "写入中 · B" { Base Before AfterB NameB Writing }
+  state WrittenB "已写入 · 唱片封套" { Base Before AfterB NameB Written ReceiptB }
+  state HistoryB "快照 · 唱片封套" { Base Before AfterB NameB Timeline }
+  state RestoreB "恢复提案 · 唱片封套" { Base Before AfterB NameB Restore }
+  state LatestB "写入后快照 · 唱片封套" { Base SavedB Latest }
+  state SnapshotB "只读详情 · 唱片封套" { Base Snapshot }
+  state ImpactB "影响范围 · 唱片封套" { Base Impact }
+  state ScopeB "比较范围 · 唱片封套" { Base Before AfterB NameB Scope }
+  state StagedB "暂存区 · 唱片封套" { Base Staged }
+  state BranchB "分支 · 唱片封套" { Base Before Branch }
+  state CodeB "源码 · 唱片封套" { Base Code ChangeB }
+  state GitB "Git 并排 · 唱片封套" { Base Git Before AfterB Pair NameB ControlsB GitActive }
+  state OverlayB "Git 叠加 · 唱片封套" { Base Git DetailB Overlay Ghost NameB ControlsB OverlayActive }
+  state WipeB "Git 滑动 · 唱片封套" { Base Git DetailB Wipe NameB ControlsB WipeActive SliderB }
+  state WipeLeftB "25% · Git 滑动 · 唱片封套" { Base Git DetailB WipeLeft NameB ControlsB WipeActive SliderB }
+  state WipeRightB "75% · Git 滑动 · 唱片封套" { Base Git DetailB WipeRight NameB ControlsB WipeActive SliderB }
+  state HighlightB "Git 差异 · 唱片封套" { Base Git Before AfterB Highlight ControlsB HighlightActive }
+  state ReviewC "提案 · 日落声波" { Base Before AfterC NameC Proposal }
+  state ConfirmC "授权 · 日落声波" { Base Before AfterC NameC Confirm OriginalCheck Authorization }
+  state FailedC "写入失败 · 日落声波" { Base Before AfterC NameC Failed }
+  state RetryC "写入前复查 · 日落声波" { Base Before AfterC NameC Retry }
+  state BlockedC "导入冲突 · 日落声波" { Base Before AfterC NameC Blocked }
+  state RebasedC "重新生成 · 日落声波" { Base Before AfterC NameC Rebased }
+  state ConfirmNewC "新提案授权 · 日落声波" { Base Before AfterC NameC Confirm FreshCheck Authorization }
+  state CheckingC "复查 · C" { Base Before AfterC NameC Checking }
+  state WritingC "写入中 · C" { Base Before AfterC NameC Writing }
+  state WrittenC "已写入 · 日落声波" { Base Before AfterC NameC Written ReceiptC }
+  state HistoryC "快照 · 日落声波" { Base Before AfterC NameC Timeline }
+  state RestoreC "恢复提案 · 日落声波" { Base Before AfterC NameC Restore }
+  state LatestC "写入后快照 · 日落声波" { Base SavedC Latest }
+  state SnapshotC "只读详情 · 日落声波" { Base Snapshot }
+  state ImpactC "影响范围 · 日落声波" { Base Impact }
+  state ScopeC "比较范围 · 日落声波" { Base Before AfterC NameC Scope }
+  state StagedC "暂存区 · 日落声波" { Base Staged }
+  state BranchC "分支 · 日落声波" { Base Before Branch }
+  state CodeC "源码 · 日落声波" { Base Code ChangeC }
+  state GitC "Git 并排 · 日落声波" { Base Git Before AfterC Pair NameC ControlsC GitActive }
+  state OverlayC "Git 叠加 · 日落声波" { Base Git DetailC Overlay Ghost NameC ControlsC OverlayActive }
+  state WipeC "Git 滑动 · 日落声波" { Base Git DetailC Wipe NameC ControlsC WipeActive SliderC }
+  state WipeLeftC "25% · Git 滑动 · 日落声波" { Base Git DetailC WipeLeft NameC ControlsC WipeActive SliderC }
+  state WipeRightC "75% · Git 滑动 · 日落声波" { Base Git DetailC WipeRight NameC ControlsC WipeActive SliderC }
+  state HighlightC "Git 差异 · 日落声波" { Base Git Before AfterC Highlight ControlsC HighlightActive }
+  state ReviewMix "提案 · 黑胶 × 封套" { Base Before AfterMix NameMix Proposal }
+  state ConfirmMix "授权 · 黑胶 × 封套" { Base Before AfterMix NameMix Confirm OriginalCheck Authorization }
+  state FailedMix "写入失败 · 黑胶 × 封套" { Base Before AfterMix NameMix Failed }
+  state RetryMix "写入前复查 · 黑胶 × 封套" { Base Before AfterMix NameMix Retry }
+  state BlockedMix "导入冲突 · 黑胶 × 封套" { Base Before AfterMix NameMix Blocked }
+  state RebasedMix "重新生成 · 黑胶 × 封套" { Base Before AfterMix NameMix Rebased }
+  state ConfirmNewMix "新提案授权 · 黑胶 × 封套" { Base Before AfterMix NameMix Confirm FreshCheck Authorization }
+  state CheckingMix "复查 · Mix" { Base Before AfterMix NameMix Checking }
+  state WritingMix "写入中 · Mix" { Base Before AfterMix NameMix Writing }
+  state WrittenMix "已写入 · 黑胶 × 封套" { Base Before AfterMix NameMix Written ReceiptMix }
+  state HistoryMix "快照 · 黑胶 × 封套" { Base Before AfterMix NameMix Timeline }
+  state RestoreMix "恢复提案 · 黑胶 × 封套" { Base Before AfterMix NameMix Restore }
+  state LatestMix "写入后快照 · 黑胶 × 封套" { Base SavedMix Latest }
+  state SnapshotMix "只读详情 · 黑胶 × 封套" { Base Snapshot }
+  state ImpactMix "影响范围 · 黑胶 × 封套" { Base Impact }
+  state ScopeMix "比较范围 · 黑胶 × 封套" { Base Before AfterMix NameMix Scope }
+  state StagedMix "暂存区 · 黑胶 × 封套" { Base Staged }
+  state BranchMix "分支 · 黑胶 × 封套" { Base Before Branch }
+  state CodeMix "源码 · 黑胶 × 封套" { Base Code ChangeMix }
+  state GitMix "Git 并排 · 黑胶 × 封套" { Base Git Before AfterMix Pair NameMix ControlsMix GitActive }
+  state OverlayMix "Git 叠加 · 黑胶 × 封套" { Base Git DetailMix Overlay Ghost NameMix ControlsMix OverlayActive }
+  state WipeMix "Git 滑动 · 黑胶 × 封套" { Base Git DetailMix Wipe NameMix ControlsMix WipeActive SliderMix }
+  state WipeLeftMix "25% · Git 滑动 · 黑胶 × 封套" { Base Git DetailMix WipeLeft NameMix ControlsMix WipeActive SliderMix }
+  state WipeRightMix "75% · Git 滑动 · 黑胶 × 封套" { Base Git DetailMix WipeRight NameMix ControlsMix WipeActive SliderMix }
+  state HighlightMix "Git 差异 · 黑胶 × 封套" { Base Git Before AfterMix Highlight ControlsMix HighlightActive }
+
+  state CodeOverlayA "源码 · 黑胶唱片 · 叠加" { Base Code ChangeA }
+  state CodeWipeA "源码 · 黑胶唱片 · 滑动" { Base Code ChangeA }
+  state CodeWipeLeftA "源码 · 黑胶唱片 · 滑动 25%" { Base Code ChangeA }
+  state CodeWipeRightA "源码 · 黑胶唱片 · 滑动 75%" { Base Code ChangeA }
+  state CodeHighlightA "源码 · 黑胶唱片 · 高亮" { Base Code ChangeA }
+  state CodeOverlayB "源码 · 唱片封套 · 叠加" { Base Code ChangeB }
+  state CodeWipeB "源码 · 唱片封套 · 滑动" { Base Code ChangeB }
+  state CodeWipeLeftB "源码 · 唱片封套 · 滑动 25%" { Base Code ChangeB }
+  state CodeWipeRightB "源码 · 唱片封套 · 滑动 75%" { Base Code ChangeB }
+  state CodeHighlightB "源码 · 唱片封套 · 高亮" { Base Code ChangeB }
+  state CodeOverlayC "源码 · 日落声波 · 叠加" { Base Code ChangeC }
+  state CodeWipeC "源码 · 日落声波 · 滑动" { Base Code ChangeC }
+  state CodeWipeLeftC "源码 · 日落声波 · 滑动 25%" { Base Code ChangeC }
+  state CodeWipeRightC "源码 · 日落声波 · 滑动 75%" { Base Code ChangeC }
+  state CodeHighlightC "源码 · 日落声波 · 高亮" { Base Code ChangeC }
+  state CodeOverlayMix "源码 · 黑胶 × 封套 · 叠加" { Base Code ChangeMix }
+  state CodeWipeMix "源码 · 黑胶 × 封套 · 滑动" { Base Code ChangeMix }
+  state CodeWipeLeftMix "源码 · 黑胶 × 封套 · 滑动 25%" { Base Code ChangeMix }
+  state CodeWipeRightMix "源码 · 黑胶 × 封套 · 滑动 75%" { Base Code ChangeMix }
+  state CodeHighlightMix "源码 · 黑胶 × 封套 · 高亮" { Base Code ChangeMix }
+  state Restored "历史 · 新建恢复快照" { Base Restored }
+
+  @setState("CodeOverlayA")
+  on press ControlsA.code in OverlayA -> press_ControlsA_code_in_OverlayA
+  @setState("OverlayA")
+  on press Code.back in CodeOverlayA -> press_Code_back_in_CodeOverlayA
+  @setState("CodeWipeA")
+  on press ControlsA.code in WipeA -> press_ControlsA_code_in_WipeA
+  @setState("WipeA")
+  on press Code.back in CodeWipeA -> press_Code_back_in_CodeWipeA
+  @setState("CodeWipeLeftA")
+  on press ControlsA.code in WipeLeftA -> press_ControlsA_code_in_WipeLeftA
+  @setState("WipeLeftA")
+  on press Code.back in CodeWipeLeftA -> press_Code_back_in_CodeWipeLeftA
+  @setState("CodeWipeRightA")
+  on press ControlsA.code in WipeRightA -> press_ControlsA_code_in_WipeRightA
+  @setState("WipeRightA")
+  on press Code.back in CodeWipeRightA -> press_Code_back_in_CodeWipeRightA
+  @setState("CodeHighlightA")
+  on press ControlsA.code in HighlightA -> press_ControlsA_code_in_HighlightA
+  @setState("HighlightA")
+  on press Code.back in CodeHighlightA -> press_Code_back_in_CodeHighlightA
+  @setState("CodeOverlayB")
+  on press ControlsB.code in OverlayB -> press_ControlsB_code_in_OverlayB
+  @setState("OverlayB")
+  on press Code.back in CodeOverlayB -> press_Code_back_in_CodeOverlayB
+  @setState("CodeWipeB")
+  on press ControlsB.code in WipeB -> press_ControlsB_code_in_WipeB
+  @setState("WipeB")
+  on press Code.back in CodeWipeB -> press_Code_back_in_CodeWipeB
+  @setState("CodeWipeLeftB")
+  on press ControlsB.code in WipeLeftB -> press_ControlsB_code_in_WipeLeftB
+  @setState("WipeLeftB")
+  on press Code.back in CodeWipeLeftB -> press_Code_back_in_CodeWipeLeftB
+  @setState("CodeWipeRightB")
+  on press ControlsB.code in WipeRightB -> press_ControlsB_code_in_WipeRightB
+  @setState("WipeRightB")
+  on press Code.back in CodeWipeRightB -> press_Code_back_in_CodeWipeRightB
+  @setState("CodeHighlightB")
+  on press ControlsB.code in HighlightB -> press_ControlsB_code_in_HighlightB
+  @setState("HighlightB")
+  on press Code.back in CodeHighlightB -> press_Code_back_in_CodeHighlightB
+  @setState("CodeOverlayC")
+  on press ControlsC.code in OverlayC -> press_ControlsC_code_in_OverlayC
+  @setState("OverlayC")
+  on press Code.back in CodeOverlayC -> press_Code_back_in_CodeOverlayC
+  @setState("CodeWipeC")
+  on press ControlsC.code in WipeC -> press_ControlsC_code_in_WipeC
+  @setState("WipeC")
+  on press Code.back in CodeWipeC -> press_Code_back_in_CodeWipeC
+  @setState("CodeWipeLeftC")
+  on press ControlsC.code in WipeLeftC -> press_ControlsC_code_in_WipeLeftC
+  @setState("WipeLeftC")
+  on press Code.back in CodeWipeLeftC -> press_Code_back_in_CodeWipeLeftC
+  @setState("CodeWipeRightC")
+  on press ControlsC.code in WipeRightC -> press_ControlsC_code_in_WipeRightC
+  @setState("WipeRightC")
+  on press Code.back in CodeWipeRightC -> press_Code_back_in_CodeWipeRightC
+  @setState("CodeHighlightC")
+  on press ControlsC.code in HighlightC -> press_ControlsC_code_in_HighlightC
+  @setState("HighlightC")
+  on press Code.back in CodeHighlightC -> press_Code_back_in_CodeHighlightC
+  @setState("CodeOverlayMix")
+  on press ControlsMix.code in OverlayMix -> press_ControlsMix_code_in_OverlayMix
+  @setState("OverlayMix")
+  on press Code.back in CodeOverlayMix -> press_Code_back_in_CodeOverlayMix
+  @setState("CodeWipeMix")
+  on press ControlsMix.code in WipeMix -> press_ControlsMix_code_in_WipeMix
+  @setState("WipeMix")
+  on press Code.back in CodeWipeMix -> press_Code_back_in_CodeWipeMix
+  @setState("CodeWipeLeftMix")
+  on press ControlsMix.code in WipeLeftMix -> press_ControlsMix_code_in_WipeLeftMix
+  @setState("WipeLeftMix")
+  on press Code.back in CodeWipeLeftMix -> press_Code_back_in_CodeWipeLeftMix
+  @setState("CodeWipeRightMix")
+  on press ControlsMix.code in WipeRightMix -> press_ControlsMix_code_in_WipeRightMix
+  @setState("WipeRightMix")
+  on press Code.back in CodeWipeRightMix -> press_Code_back_in_CodeWipeRightMix
+  @setState("CodeHighlightMix")
+  on press ControlsMix.code in HighlightMix -> press_ControlsMix_code_in_HighlightMix
+  @setState("HighlightMix")
+  on press Code.back in CodeHighlightMix -> press_Code_back_in_CodeHighlightMix
+  on press Written.verify -> verifyCurrent
+  on press Written.exit -> backToOrigin
+  on press Git.exit -> backToOrigin
+  @setState("GitA")
+  on press Entry.git -> press_Entry_git
+  @setState("HistoryA")
+  on press Entry.history -> press_Entry_history
+  @setState("Trees")
+  on press Entry.trees -> press_Entry_trees
+  @setState("Options")
+  on press TreeNav.back -> press_TreeNav_back
+  @setState("Options")
+  on press Git.back -> press_Git_back
+  @setState("Options")
+  on press Timeline.home -> press_Timeline_home
+  @setState("Conflict")
+  on press Trees.choose -> Trees_choose
+  @setState("Keep")
+  on press Trees.keep -> Trees_keep
+  @setState("Trees")
+  on press Conflict.back -> Conflict_back
+  @setState("MergeScope")
+  on press Conflict.scope -> Conflict_scope
+  @setState("Trees")
+  on press MergeScope.back -> MergeScope_back
+  @setState("ReviewA")
+  on press MergeScope.review -> press_MergeScope_review
+  @setState("Trees")
+  on press Keep.back -> press_Keep_back
+  @setState("FreshOptions")
+  on press Checking.stop -> press_Checking_stop
+
+  on press Options.exit -> backToOrigin
+  @setState("Options")
+  on press Proposal.cancel -> Proposal_cancel
+  @setState("FreshOptions")
+  on press Blocked.cancel -> Blocked_cancel
+  @setState("FreshOptions")
+  on press Rebased.cancel -> Rebased_cancel
+  @setState("Options")
+  on press Failed.cancel -> Failed_cancel
+  on press Timeline.exit -> backToOrigin
+  on press Restored.verify -> verifyCurrent
+  on press Restored.exit -> backToOrigin
+  @setState("ReviewA")
+  on click Options.cardA -> Options_A
+  @setState("ImpactA")
+  on press Proposal.impact in ReviewA -> Proposal_impactInReviewA
+  @setState("ConfirmA")
+  on press Proposal.confirm in ReviewA -> Proposal_confirmInReviewA
+  @setState("BlockedA")
+  on press Proposal.changed in ReviewA -> Proposal_changedInReviewA
+  @setState("WritingA")
+  on press Authorization.write in ConfirmA -> Confirm_writeInConfirmA
+  @setState("ReviewA")
+  on press Authorization.back in ConfirmA -> Confirm_backInConfirmA
+  @setState("FailedA")
+  on press OriginalCheck.error in ConfirmA -> Confirm_errorInConfirmA
+  @setState("RetryA")
+  on press Failed.retry in FailedA -> Failed_retryInFailedA
+  @setState("ConfirmA")
+  on press Retry.confirm in RetryA -> Retry_confirmInRetryA
+  @setState("CheckingA")
+  on press Blocked.refresh in BlockedA -> Blocked_refreshInBlockedA
+  @setState("ConfirmNewA")
+  on press Rebased.confirm in RebasedA -> Rebased_confirmInRebasedA
+  @setState("WritingA")
+  on press Authorization.write in ConfirmNewA -> Confirm_writeInConfirmNewA
+  @setState("RebasedA")
+  on press Authorization.back in ConfirmNewA -> Confirm_backInConfirmNewA
+  @setState("GitA")
+  on press Written.git in WrittenA -> Written_gitInWrittenA
+  @setState("HistoryA")
+  on press Written.history in WrittenA -> Written_historyInWrittenA
+  @setState("LatestA")
+  on press Timeline.latest in HistoryA -> inspectLatestA
+  @setState("HistoryA")
+  on press Latest.back in LatestA -> closeLatestA
+  @setState("SnapshotA")
+  on press Timeline.open in HistoryA -> Timeline_openInHistoryA
+  @setState("GitA")
+  on press Timeline.git in HistoryA -> Timeline_gitInHistoryA
+  @setState("HistoryA")
+  on press Restore.cancel in RestoreA -> Restore_cancelInRestoreA
+  @setState("HistoryA")
+  on press Snapshot.back in SnapshotA -> Snapshot_backInSnapshotA
+  @setState("RestoreA")
+  on press Snapshot.restore in SnapshotA -> Snapshot_restoreInSnapshotA
+  @setState("ReviewA")
+  on press Impact.back in ImpactA -> Impact_backInImpactA
+  @setState("GitA")
+  on press Scope.back in ScopeA -> Scope_backInScopeA
+  @setState("StagedA")
+  on press Scope.staged in ScopeA -> Scope_stagedInScopeA
+  @setState("BranchA")
+  on press Scope.branch in ScopeA -> Scope_branchInScopeA
+  @setState("ScopeA")
+  on press Staged.back in StagedA -> Staged_backInStagedA
+  @setState("ScopeA")
+  on press Branch.back in BranchA -> Branch_backInBranchA
+  @setState("GitA")
+  on press Code.back in CodeA -> Code_backInCodeA
+  @setState("ReviewB")
+  on click Options.cardB -> Options_B
+  @setState("ImpactB")
+  on press Proposal.impact in ReviewB -> Proposal_impactInReviewB
+  @setState("ConfirmB")
+  on press Proposal.confirm in ReviewB -> Proposal_confirmInReviewB
+  @setState("BlockedB")
+  on press Proposal.changed in ReviewB -> Proposal_changedInReviewB
+  @setState("WritingB")
+  on press Authorization.write in ConfirmB -> Confirm_writeInConfirmB
+  @setState("ReviewB")
+  on press Authorization.back in ConfirmB -> Confirm_backInConfirmB
+  @setState("FailedB")
+  on press OriginalCheck.error in ConfirmB -> Confirm_errorInConfirmB
+  @setState("RetryB")
+  on press Failed.retry in FailedB -> Failed_retryInFailedB
+  @setState("ConfirmB")
+  on press Retry.confirm in RetryB -> Retry_confirmInRetryB
+  @setState("CheckingB")
+  on press Blocked.refresh in BlockedB -> Blocked_refreshInBlockedB
+  @setState("ConfirmNewB")
+  on press Rebased.confirm in RebasedB -> Rebased_confirmInRebasedB
+  @setState("WritingB")
+  on press Authorization.write in ConfirmNewB -> Confirm_writeInConfirmNewB
+  @setState("RebasedB")
+  on press Authorization.back in ConfirmNewB -> Confirm_backInConfirmNewB
+  @setState("GitB")
+  on press Written.git in WrittenB -> Written_gitInWrittenB
+  @setState("HistoryB")
+  on press Written.history in WrittenB -> Written_historyInWrittenB
+  @setState("LatestB")
+  on press Timeline.latest in HistoryB -> inspectLatestB
+  @setState("HistoryB")
+  on press Latest.back in LatestB -> closeLatestB
+  @setState("SnapshotB")
+  on press Timeline.open in HistoryB -> Timeline_openInHistoryB
+  @setState("GitB")
+  on press Timeline.git in HistoryB -> Timeline_gitInHistoryB
+  @setState("HistoryB")
+  on press Restore.cancel in RestoreB -> Restore_cancelInRestoreB
+  @setState("HistoryB")
+  on press Snapshot.back in SnapshotB -> Snapshot_backInSnapshotB
+  @setState("RestoreB")
+  on press Snapshot.restore in SnapshotB -> Snapshot_restoreInSnapshotB
+  @setState("ReviewB")
+  on press Impact.back in ImpactB -> Impact_backInImpactB
+  @setState("GitB")
+  on press Scope.back in ScopeB -> Scope_backInScopeB
+  @setState("StagedB")
+  on press Scope.staged in ScopeB -> Scope_stagedInScopeB
+  @setState("BranchB")
+  on press Scope.branch in ScopeB -> Scope_branchInScopeB
+  @setState("ScopeB")
+  on press Staged.back in StagedB -> Staged_backInStagedB
+  @setState("ScopeB")
+  on press Branch.back in BranchB -> Branch_backInBranchB
+  @setState("GitB")
+  on press Code.back in CodeB -> Code_backInCodeB
+  @setState("ReviewC")
+  on click Options.cardC -> Options_C
+  @setState("ImpactC")
+  on press Proposal.impact in ReviewC -> Proposal_impactInReviewC
+  @setState("ConfirmC")
+  on press Proposal.confirm in ReviewC -> Proposal_confirmInReviewC
+  @setState("BlockedC")
+  on press Proposal.changed in ReviewC -> Proposal_changedInReviewC
+  @setState("WritingC")
+  on press Authorization.write in ConfirmC -> Confirm_writeInConfirmC
+  @setState("ReviewC")
+  on press Authorization.back in ConfirmC -> Confirm_backInConfirmC
+  @setState("FailedC")
+  on press OriginalCheck.error in ConfirmC -> Confirm_errorInConfirmC
+  @setState("RetryC")
+  on press Failed.retry in FailedC -> Failed_retryInFailedC
+  @setState("ConfirmC")
+  on press Retry.confirm in RetryC -> Retry_confirmInRetryC
+  @setState("CheckingC")
+  on press Blocked.refresh in BlockedC -> Blocked_refreshInBlockedC
+  @setState("ConfirmNewC")
+  on press Rebased.confirm in RebasedC -> Rebased_confirmInRebasedC
+  @setState("WritingC")
+  on press Authorization.write in ConfirmNewC -> Confirm_writeInConfirmNewC
+  @setState("RebasedC")
+  on press Authorization.back in ConfirmNewC -> Confirm_backInConfirmNewC
+  @setState("GitC")
+  on press Written.git in WrittenC -> Written_gitInWrittenC
+  @setState("HistoryC")
+  on press Written.history in WrittenC -> Written_historyInWrittenC
+  @setState("LatestC")
+  on press Timeline.latest in HistoryC -> inspectLatestC
+  @setState("HistoryC")
+  on press Latest.back in LatestC -> closeLatestC
+  @setState("SnapshotC")
+  on press Timeline.open in HistoryC -> Timeline_openInHistoryC
+  @setState("GitC")
+  on press Timeline.git in HistoryC -> Timeline_gitInHistoryC
+  @setState("HistoryC")
+  on press Restore.cancel in RestoreC -> Restore_cancelInRestoreC
+  @setState("HistoryC")
+  on press Snapshot.back in SnapshotC -> Snapshot_backInSnapshotC
+  @setState("RestoreC")
+  on press Snapshot.restore in SnapshotC -> Snapshot_restoreInSnapshotC
+  @setState("ReviewC")
+  on press Impact.back in ImpactC -> Impact_backInImpactC
+  @setState("GitC")
+  on press Scope.back in ScopeC -> Scope_backInScopeC
+  @setState("StagedC")
+  on press Scope.staged in ScopeC -> Scope_stagedInScopeC
+  @setState("BranchC")
+  on press Scope.branch in ScopeC -> Scope_branchInScopeC
+  @setState("ScopeC")
+  on press Staged.back in StagedC -> Staged_backInStagedC
+  @setState("ScopeC")
+  on press Branch.back in BranchC -> Branch_backInBranchC
+  @setState("GitC")
+  on press Code.back in CodeC -> Code_backInCodeC
+  @setState("ReviewMix")
+  on press Options.mix -> Options_mix
+  @setState("ImpactMix")
+  on press Proposal.impact in ReviewMix -> Proposal_impactInReviewMix
+  @setState("ConfirmMix")
+  on press Proposal.confirm in ReviewMix -> Proposal_confirmInReviewMix
+  @setState("BlockedMix")
+  on press Proposal.changed in ReviewMix -> Proposal_changedInReviewMix
+  @setState("WritingMix")
+  on press Authorization.write in ConfirmMix -> Confirm_writeInConfirmMix
+  @setState("ReviewMix")
+  on press Authorization.back in ConfirmMix -> Confirm_backInConfirmMix
+  @setState("FailedMix")
+  on press OriginalCheck.error in ConfirmMix -> Confirm_errorInConfirmMix
+  @setState("RetryMix")
+  on press Failed.retry in FailedMix -> Failed_retryInFailedMix
+  @setState("ConfirmMix")
+  on press Retry.confirm in RetryMix -> Retry_confirmInRetryMix
+  @setState("CheckingMix")
+  on press Blocked.refresh in BlockedMix -> Blocked_refreshInBlockedMix
+  @setState("ConfirmNewMix")
+  on press Rebased.confirm in RebasedMix -> Rebased_confirmInRebasedMix
+  @setState("WritingMix")
+  on press Authorization.write in ConfirmNewMix -> Confirm_writeInConfirmNewMix
+  @setState("RebasedMix")
+  on press Authorization.back in ConfirmNewMix -> Confirm_backInConfirmNewMix
+  @setState("GitMix")
+  on press Written.git in WrittenMix -> Written_gitInWrittenMix
+  @setState("HistoryMix")
+  on press Written.history in WrittenMix -> Written_historyInWrittenMix
+  @setState("LatestMix")
+  on press Timeline.latest in HistoryMix -> inspectLatestMix
+  @setState("HistoryMix")
+  on press Latest.back in LatestMix -> closeLatestMix
+  @setState("SnapshotMix")
+  on press Timeline.open in HistoryMix -> Timeline_openInHistoryMix
+  @setState("GitMix")
+  on press Timeline.git in HistoryMix -> Timeline_gitInHistoryMix
+  @setState("HistoryMix")
+  on press Restore.cancel in RestoreMix -> Restore_cancelInRestoreMix
+  @setState("HistoryMix")
+  on press Snapshot.back in SnapshotMix -> Snapshot_backInSnapshotMix
+  @setState("RestoreMix")
+  on press Snapshot.restore in SnapshotMix -> Snapshot_restoreInSnapshotMix
+  @setState("ReviewMix")
+  on press Impact.back in ImpactMix -> Impact_backInImpactMix
+  @setState("GitMix")
+  on press Scope.back in ScopeMix -> Scope_backInScopeMix
+  @setState("StagedMix")
+  on press Scope.staged in ScopeMix -> Scope_stagedInScopeMix
+  @setState("BranchMix")
+  on press Scope.branch in ScopeMix -> Scope_branchInScopeMix
+  @setState("ScopeMix")
+  on press Staged.back in StagedMix -> Staged_backInStagedMix
+  @setState("ScopeMix")
+  on press Branch.back in BranchMix -> Branch_backInBranchMix
+  @setState("GitMix")
+  on press Code.back in CodeMix -> Code_backInCodeMix
+  @setState("ScopeA")
+  on press ControlsA.scope -> ControlsA_scope
+  @setState("GitA")
+  on press ControlsA.pair -> ControlsA_pair
+  @setState("OverlayA")
+  on press ControlsA.overlay -> ControlsA_overlay
+  @setState("WipeA")
+  on press ControlsA.wipe -> ControlsA_wipe
+  @setState("HighlightA")
+  on press ControlsA.highlight -> ControlsA_highlight
+  @setState("CodeA")
+  on press ControlsA.code -> ControlsA_code
+  @setState("HistoryA")
+  on press ControlsA.history -> ControlsA_history
+  @setState("WipeLeftA")
+  on press SliderA.left -> SliderA_left
+  @setState("WipeA")
+  on press SliderA.middle -> SliderA_middle
+  @setState("WipeRightA")
+  on press SliderA.right -> SliderA_right
+  @setState("ScopeB")
+  on press ControlsB.scope -> ControlsB_scope
+  @setState("GitB")
+  on press ControlsB.pair -> ControlsB_pair
+  @setState("OverlayB")
+  on press ControlsB.overlay -> ControlsB_overlay
+  @setState("WipeB")
+  on press ControlsB.wipe -> ControlsB_wipe
+  @setState("HighlightB")
+  on press ControlsB.highlight -> ControlsB_highlight
+  @setState("CodeB")
+  on press ControlsB.code -> ControlsB_code
+  @setState("HistoryB")
+  on press ControlsB.history -> ControlsB_history
+  @setState("WipeLeftB")
+  on press SliderB.left -> SliderB_left
+  @setState("WipeB")
+  on press SliderB.middle -> SliderB_middle
+  @setState("WipeRightB")
+  on press SliderB.right -> SliderB_right
+  @setState("ScopeC")
+  on press ControlsC.scope -> ControlsC_scope
+  @setState("GitC")
+  on press ControlsC.pair -> ControlsC_pair
+  @setState("OverlayC")
+  on press ControlsC.overlay -> ControlsC_overlay
+  @setState("WipeC")
+  on press ControlsC.wipe -> ControlsC_wipe
+  @setState("HighlightC")
+  on press ControlsC.highlight -> ControlsC_highlight
+  @setState("CodeC")
+  on press ControlsC.code -> ControlsC_code
+  @setState("HistoryC")
+  on press ControlsC.history -> ControlsC_history
+  @setState("WipeLeftC")
+  on press SliderC.left -> SliderC_left
+  @setState("WipeC")
+  on press SliderC.middle -> SliderC_middle
+  @setState("WipeRightC")
+  on press SliderC.right -> SliderC_right
+  @setState("ScopeMix")
+  on press ControlsMix.scope -> ControlsMix_scope
+  @setState("GitMix")
+  on press ControlsMix.pair -> ControlsMix_pair
+  @setState("OverlayMix")
+  on press ControlsMix.overlay -> ControlsMix_overlay
+  @setState("WipeMix")
+  on press ControlsMix.wipe -> ControlsMix_wipe
+  @setState("HighlightMix")
+  on press ControlsMix.highlight -> ControlsMix_highlight
+  @setState("CodeMix")
+  on press ControlsMix.code -> ControlsMix_code
+  @setState("HistoryMix")
+  on press ControlsMix.history -> ControlsMix_history
+  @setState("WipeLeftMix")
+  on press SliderMix.left -> SliderMix_left
+  @setState("WipeMix")
+  on press SliderMix.middle -> SliderMix_middle
+  @setState("WipeRightMix")
+  on press SliderMix.right -> SliderMix_right
+  @setState("CheckingA")
+  on click Options.cardA in FreshOptions -> click_Options_cardA_in_FreshOptions
+  @setState("RebasedA")
+  on press Checking.next in CheckingA -> press_Checking_next_in_CheckingA
+  @setState("WrittenA")
+  on press Writing.done in WritingA -> savedA
+  @setState("CheckingB")
+  on click Options.cardB in FreshOptions -> click_Options_cardB_in_FreshOptions
+  @setState("RebasedB")
+  on press Checking.next in CheckingB -> press_Checking_next_in_CheckingB
+  @setState("WrittenB")
+  on press Writing.done in WritingB -> savedB
+  @setState("CheckingC")
+  on click Options.cardC in FreshOptions -> click_Options_cardC_in_FreshOptions
+  @setState("RebasedC")
+  on press Checking.next in CheckingC -> press_Checking_next_in_CheckingC
+  @setState("WrittenC")
+  on press Writing.done in WritingC -> savedC
+  @setState("CheckingMix")
+  on press Options.mix in FreshOptions -> press_Options_mix_in_FreshOptions
+  @setState("RebasedMix")
+  on press Checking.next in CheckingMix -> press_Checking_next_in_CheckingMix
+  @setState("WrittenMix")
+  on press Writing.done in WritingMix -> savedMix
+  @setState("Restored")
+  on press Restore.apply -> restoredSnapshot
+}
+
+// 所有试稿沿用同一份 Playing，仅替换 (22, 124, 316, 316)。
+region PlayerA (360, 720) {
+  layer Body {
+    Player player (0, 0, 360, 720) { state: "Playing" }
+    Record cover (22, 124, 316, 316)
+  }
+}
+
+region PlayerB (360, 720) {
+  layer Body {
+    Player player (0, 0, 360, 720) { state: "Playing" }
+    Jacket cover (22, 124, 316, 316)
+  }
+}
+
+region PlayerC (360, 720) {
+  layer Body {
+    Player player (0, 0, 360, 720) { state: "Playing" }
+    Sunset cover (22, 124, 316, 316)
+  }
+}
+
+region PlayerMix (360, 720) {
+  layer Body {
+    Player player (0, 0, 360, 720) { state: "Playing" }
+    Remix cover (22, 124, 316, 316)
+  }
+}
+
+region CoverSlice (540, 540) {
+  layer Original { scale Cover0 cover (0, 0, 540, 540) }
+}
+
+// 与 lib/wave.lloom 的 Cover0.Print 保持一致。
+region CoverOverlay (300, 300) {
+  layer Overlay {
+    path "M0 0 H300 V300 H0 Z M10 150 a140 140 0 1 0 280 0 a140 140 0 1 0 -280 0 Z M23 161 a127 127 0 1 1 254 0 a127 127 0 1 1 -254 0 Z M36 172 a114 114 0 1 0 228 0 a114 114 0 1 0 -228 0 Z M49 183 a101 101 0 1 1 202 0 a101 101 0 1 1 -202 0 Z M62 194 a88 88 0 1 0 176 0 a88 88 0 1 0 -176 0 Z M75 205 a75 75 0 1 1 150 0 a75 75 0 1 1 -150 0 Z M88 216 a62 62 0 1 0 124 0 a62 62 0 1 0 -124 0 Z M101 227 a49 49 0 1 1 98 0 a49 49 0 1 1 -98 0 Z M114 238 a36 36 0 1 0 72 0 a36 36 0 1 0 -72 0 Z M127 249 a23 23 0 1 1 46 0 a23 23 0 1 1 -46 0 Z" { fill: #ff653d opacity: 0.5 }
+    path "M10 150 a140 140 0 1 1 280 0 a140 140 0 1 1 -280 0 Z M23 161 a127 127 0 1 0 254 0 a127 127 0 1 0 -254 0 Z M36 172 a114 114 0 1 1 228 0 a114 114 0 1 1 -228 0 Z M49 183 a101 101 0 1 0 202 0 a101 101 0 1 0 -202 0 Z M62 194 a88 88 0 1 1 176 0 a88 88 0 1 1 -176 0 Z M75 205 a75 75 0 1 0 150 0 a75 75 0 1 0 -150 0 Z M88 216 a62 62 0 1 1 124 0 a62 62 0 1 1 -124 0 Z M101 227 a49 49 0 1 0 98 0 a49 49 0 1 0 -98 0 Z M114 238 a36 36 0 1 1 72 0 a36 36 0 1 1 -72 0 Z M127 249 a23 23 0 1 0 46 0 a23 23 0 1 0 -46 0 Z" { fill: #19191e opacity: 0.5 }
+    text (17, 285) "W / 01" { size: 13 weight: 700 color: C.Paper opacity: 0.5 }
+  }
+}

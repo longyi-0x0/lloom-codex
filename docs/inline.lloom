@@ -1,0 +1,842 @@
+import { ReplyShell, OptionsCard, ConfirmCard, Receipt, FeedbackCard } from "./cards.lloom"
+import { Sleeve } from "./covers.lloom"
+import { Choice } from "../../../packages/lloom-ui/docs/controls.lloom"
+import { C } from "../../../packages/lloom-ui/docs/theme.lloom"
+import { Player, Cover0, Record } from "../../../packages/lloom-ui/docs/wave.lloom"
+
+/// 在对话卡片里选择封面、确认写入并查看验收结果。
+@gallery("Codex")
+@entry
+@page("插件/多方案对比")
+@viewport("Codex/对话预览")
+@data("每条回复只展示一种预览来源。")
+@behavior("预览操作只影响当前回复。")
+@behavior("全屏由 Codex 宿主承载，仅在宿主返回 fullscreen 后呈现为全屏。")
+@behavior("宿主未提供或未授予全屏时，将当前预览交给对话右侧的会话面板。")
+region InlinePreview "多方案对比" {
+  layer Shell { ReplyShell part (0, 0, 712, 404) }
+  /// 状态切换模拟会话中的连续回复。预览、选择、写入授权和验收各自独立。
+  @data("本稿使用固定方案和验收夹具，写入结果为模拟。")
+  layer Options { OptionsCard card (0, 0, 712, 404) }
+  layer Confirm {
+    ConfirmCard card (0, 0, 712, 404)
+    scale Cover0 original (24, 92, 178, 178)
+  }
+  layer Result { Receipt card (0, 0, 712, 404) }
+  layer Feedback { FeedbackCard card (0, 0, 712, 404) }
+  layer Cancelled {
+    text (28, 54) "已取消修改" { size: 21 weight: 700 color: C.Ink }
+    text (28, 92) "文件保持原样，仍可重新查看方案。" { size: 15 color: C.Sub }
+    scale Cover0 (28, 125, 180, 180)
+    Choice back (28, 344, 130, 40) { label: "重新查看方案" }
+  }
+  layer Deviation {
+    text (254, 247) "验收发现偏差" { size: 16 weight: 650 color: C.Amber }
+    text (254, 278) "封面上沿比设计稿低 16 px，建议检查垂直位置。" { size: 14 color: C.Sub }
+  }
+  layer Pending {
+    text (254, 247) "待采集截图" { size: 16 weight: 650 color: C.Amber }
+    text (254, 278) "尚无匹配此版本的截图，暂时无法判断是否一致。" { size: 14 color: C.Sub }
+    Choice capture (420, 347, 148, 40) { label: "采集并检查" ink: C.Brand bg: C.Light }
+  }
+  @data("采集完成的示例使用同一快照的匹配截图。")
+  @behavior("仅在检查返回匹配结果后展示通过，等待和失败时不能展示通过。")
+  layer Passed {
+    text (254, 247) "截图验收通过" { size: 16 weight: 650 color: C.Green }
+    text (254, 278) "本次截图与封面位置、尺寸一致，未检测到偏移。" { size: 14 color: C.Sub }
+  }
+  layer Done {
+    text (254, 247) "已结束本次审阅" { size: 16 weight: 650 color: C.Green }
+    Choice back (254, 274, 132, 38) { label: "查看验收记录" }
+  }
+  portal OriginalZoom (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Cover0 (124, 58, 560, 560)
+  }
+  default state Options "多方案对比" { Shell Options }
+  /// 全屏并排查看当前回复的四个方案，退出后再选择。
+  portal CompareAll (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    text (24, 35) "多方案对比   /   播放器封面" { size: 16 weight: 600 color: C.Paper }
+    scale Sleeve optionA (118, 59, 260, 260) { state: "A" }
+    text (248, 345) "A · 黑胶唱片" { size: 15 weight: 600 color: C.Paper align: center }
+    scale Sleeve optionB (430, 59, 260, 260) { state: "B" }
+    text (560, 345) "B · 唱片封套" { size: 15 weight: 600 color: C.Paper align: center }
+    scale Sleeve optionC (118, 366, 260, 260) { state: "C" }
+    text (248, 652) "C · 日落声波" { size: 15 weight: 600 color: C.Paper align: center }
+    scale Sleeve optionMix (430, 366, 260, 260) { state: "Mix" }
+    text (560, 652) "A + B · 组合" { size: 15 weight: 600 color: C.Paper align: center }
+  }
+  state Comparison "全屏 · 多方案对比" { CompareAll }
+  @setState("Comparison")
+  on compare Options.card in Options
+  @setState("Options")
+  on close CompareAll.chrome in Comparison
+
+  on original Options.card -> viewProjectReference
+  @setState("Cancelled")
+  on cancel Options.card
+  @setState("Cancelled")
+  on cancel Confirm.card
+  @setState("Options")
+  on press Cancelled.back
+  @setState("Options")
+  on back Confirm.card
+  state Cancelled "取消 · 未写入" { Shell Cancelled }
+  state Feedback "等待回复" { Shell Feedback }
+  @setState("Feedback")
+  on feedback Options.card -> requestFeedback
+  @setState("Options")
+  on back Feedback.card in Feedback
+
+  layer ProposalA {
+    text (218, 77) "A · 黑胶唱片" { size: 13 weight: 650 color: C.Brand }
+    scale Sleeve image (218, 92, 178, 178) { state: "A" }
+  }
+  layer SavedA {
+    scale Sleeve image (24, 98, 190, 190) { state: "A" }
+    text (254, 117) "黑胶唱片    /    S02-A" { size: 18 weight: 650 color: C.Ink }
+  }
+  portal ZoomA (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Sleeve (124, 58, 560, 560) { state: "A" }
+  }
+  state ConfirmA "对照 · 黑胶唱片" { Shell Confirm ProposalA }
+  state ResultA "验收 · 黑胶唱片" { Shell Result SavedA Deviation }
+  state DoneA "已结束 · 黑胶唱片" { Shell SavedA Done }
+  @setState("ConfirmA")
+  on selectA Options.card -> selectA
+  @setState("ResultA")
+  on write Confirm.card in ConfirmA -> confirmWriteA
+  @setState("DoneA")
+  on done Result.card in ResultA
+  @setState("ResultA")
+  on press Done.back in DoneA
+  state OriginalA "全屏原稿 · 黑胶唱片" { OriginalZoom }
+  @setState("OriginalA")
+  on click Confirm.original in ConfirmA
+  @setState("ConfirmA")
+  on close OriginalZoom.chrome in OriginalA
+  state ZoomOptionsA { ZoomA }
+  @setState("ZoomOptionsA")
+  on zoomA Options.card in Options
+  @setState("Options")
+  on close ZoomA.chrome in ZoomOptionsA
+  state ZoomConfirmA { ZoomA }
+  @setState("ZoomConfirmA")
+  on click ProposalA.image in ConfirmA
+  @setState("ConfirmA")
+  on close ZoomA.chrome in ZoomConfirmA
+  state FeedbackConfirmA { Shell Feedback }
+  @setState("FeedbackConfirmA")
+  on feedback Confirm.card in ConfirmA -> requestFeedback
+  @setState("ConfirmA")
+  on back Feedback.card in FeedbackConfirmA
+  state ZoomResultA { ZoomA }
+  @setState("ZoomResultA")
+  on click SavedA.image in ResultA
+  @setState("ResultA")
+  on close ZoomA.chrome in ZoomResultA
+  state FeedbackResultA { Shell Feedback }
+  @setState("FeedbackResultA")
+  on feedback Result.card in ResultA -> requestFeedback
+  @setState("ResultA")
+  on back Feedback.card in FeedbackResultA
+  state ZoomDoneA { ZoomA }
+  @setState("ZoomDoneA")
+  on click SavedA.image in DoneA
+  @setState("DoneA")
+  on close ZoomA.chrome in ZoomDoneA
+
+  layer ProposalB {
+    text (218, 77) "B · 唱片封套" { size: 13 weight: 650 color: C.Brand }
+    scale Sleeve image (218, 92, 178, 178) { state: "B" }
+  }
+  layer SavedB {
+    scale Sleeve image (24, 98, 190, 190) { state: "B" }
+    text (254, 117) "唱片封套    /    S02-B" { size: 18 weight: 650 color: C.Ink }
+  }
+  portal ZoomB (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Sleeve (124, 58, 560, 560) { state: "B" }
+  }
+  state ConfirmB "对照 · 唱片封套" { Shell Confirm ProposalB }
+  state ResultB "验收 · 唱片封套" { Shell Result SavedB Pending }
+  state DoneB "已结束 · 唱片封套" { Shell SavedB Done }
+  @setState("ConfirmB")
+  on selectB Options.card -> selectB
+  @setState("ResultB")
+  on write Confirm.card in ConfirmB -> confirmWriteB
+  @setState("DoneB")
+  on done Result.card in ResultB
+  @setState("ResultB")
+  on press Done.back in DoneB
+  state OriginalB "全屏原稿 · 唱片封套" { OriginalZoom }
+  @setState("OriginalB")
+  on click Confirm.original in ConfirmB
+  @setState("ConfirmB")
+  on close OriginalZoom.chrome in OriginalB
+  state CheckedB "截图匹配 · 唱片封套" { Shell Result SavedB Passed }
+  @setState("CheckedB")
+  on press Pending.capture in ResultB -> requestCaptureB
+  state ClosedB { Shell SavedB Done }
+  @setState("ClosedB")
+  on done Result.card in CheckedB
+  @setState("CheckedB")
+  on press Done.back in ClosedB
+  state ZoomClosedB { ZoomB }
+  @setState("ZoomClosedB")
+  on click SavedB.image in ClosedB
+  @setState("ClosedB")
+  on close ZoomB.chrome in ZoomClosedB
+  state ZoomOptionsB { ZoomB }
+  @setState("ZoomOptionsB")
+  on zoomB Options.card in Options
+  @setState("Options")
+  on close ZoomB.chrome in ZoomOptionsB
+  state ZoomConfirmB { ZoomB }
+  @setState("ZoomConfirmB")
+  on click ProposalB.image in ConfirmB
+  @setState("ConfirmB")
+  on close ZoomB.chrome in ZoomConfirmB
+  state FeedbackConfirmB { Shell Feedback }
+  @setState("FeedbackConfirmB")
+  on feedback Confirm.card in ConfirmB -> requestFeedback
+  @setState("ConfirmB")
+  on back Feedback.card in FeedbackConfirmB
+  state ZoomResultB { ZoomB }
+  @setState("ZoomResultB")
+  on click SavedB.image in ResultB
+  @setState("ResultB")
+  on close ZoomB.chrome in ZoomResultB
+  state FeedbackResultB { Shell Feedback }
+  @setState("FeedbackResultB")
+  on feedback Result.card in ResultB -> requestFeedback
+  @setState("ResultB")
+  on back Feedback.card in FeedbackResultB
+  state ZoomDoneB { ZoomB }
+  @setState("ZoomDoneB")
+  on click SavedB.image in DoneB
+  @setState("DoneB")
+  on close ZoomB.chrome in ZoomDoneB
+  state ZoomCheckedB { ZoomB }
+  @setState("ZoomCheckedB")
+  on click SavedB.image in CheckedB
+  @setState("CheckedB")
+  on close ZoomB.chrome in ZoomCheckedB
+  state FeedbackCheckedB { Shell Feedback }
+  @setState("FeedbackCheckedB")
+  on feedback Result.card in CheckedB -> requestFeedback
+  @setState("CheckedB")
+  on back Feedback.card in FeedbackCheckedB
+
+  layer ProposalC {
+    text (218, 77) "C · 日落声波" { size: 13 weight: 650 color: C.Brand }
+    scale Sleeve image (218, 92, 178, 178) { state: "C" }
+  }
+  layer SavedC {
+    scale Sleeve image (24, 98, 190, 190) { state: "C" }
+    text (254, 117) "日落声波    /    S02-C" { size: 18 weight: 650 color: C.Ink }
+  }
+  portal ZoomC (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Sleeve (124, 58, 560, 560) { state: "C" }
+  }
+  state ConfirmC "对照 · 日落声波" { Shell Confirm ProposalC }
+  state ResultC "验收 · 日落声波" { Shell Result SavedC Pending }
+  state DoneC "已结束 · 日落声波" { Shell SavedC Done }
+  @setState("ConfirmC")
+  on selectC Options.card -> selectC
+  @setState("ResultC")
+  on write Confirm.card in ConfirmC -> confirmWriteC
+  @setState("DoneC")
+  on done Result.card in ResultC
+  @setState("ResultC")
+  on press Done.back in DoneC
+  state OriginalC "全屏原稿 · 日落声波" { OriginalZoom }
+  @setState("OriginalC")
+  on click Confirm.original in ConfirmC
+  @setState("ConfirmC")
+  on close OriginalZoom.chrome in OriginalC
+  state CheckedC "截图匹配 · 日落声波" { Shell Result SavedC Passed }
+  @setState("CheckedC")
+  on press Pending.capture in ResultC -> requestCaptureC
+  state ClosedC { Shell SavedC Done }
+  @setState("ClosedC")
+  on done Result.card in CheckedC
+  @setState("CheckedC")
+  on press Done.back in ClosedC
+  state ZoomClosedC { ZoomC }
+  @setState("ZoomClosedC")
+  on click SavedC.image in ClosedC
+  @setState("ClosedC")
+  on close ZoomC.chrome in ZoomClosedC
+  state ZoomOptionsC { ZoomC }
+  @setState("ZoomOptionsC")
+  on zoomC Options.card in Options
+  @setState("Options")
+  on close ZoomC.chrome in ZoomOptionsC
+  state ZoomConfirmC { ZoomC }
+  @setState("ZoomConfirmC")
+  on click ProposalC.image in ConfirmC
+  @setState("ConfirmC")
+  on close ZoomC.chrome in ZoomConfirmC
+  state FeedbackConfirmC { Shell Feedback }
+  @setState("FeedbackConfirmC")
+  on feedback Confirm.card in ConfirmC -> requestFeedback
+  @setState("ConfirmC")
+  on back Feedback.card in FeedbackConfirmC
+  state ZoomResultC { ZoomC }
+  @setState("ZoomResultC")
+  on click SavedC.image in ResultC
+  @setState("ResultC")
+  on close ZoomC.chrome in ZoomResultC
+  state FeedbackResultC { Shell Feedback }
+  @setState("FeedbackResultC")
+  on feedback Result.card in ResultC -> requestFeedback
+  @setState("ResultC")
+  on back Feedback.card in FeedbackResultC
+  state ZoomDoneC { ZoomC }
+  @setState("ZoomDoneC")
+  on click SavedC.image in DoneC
+  @setState("DoneC")
+  on close ZoomC.chrome in ZoomDoneC
+  state ZoomCheckedC { ZoomC }
+  @setState("ZoomCheckedC")
+  on click SavedC.image in CheckedC
+  @setState("CheckedC")
+  on close ZoomC.chrome in ZoomCheckedC
+  state FeedbackCheckedC { Shell Feedback }
+  @setState("FeedbackCheckedC")
+  on feedback Result.card in CheckedC -> requestFeedback
+  @setState("CheckedC")
+  on back Feedback.card in FeedbackCheckedC
+
+  layer ProposalMix {
+    text (218, 77) "Mix · 黑胶 × 封套" { size: 13 weight: 650 color: C.Brand }
+    scale Sleeve image (218, 92, 178, 178) { state: "Mix" }
+  }
+  layer SavedMix {
+    scale Sleeve image (24, 98, 190, 190) { state: "Mix" }
+    text (254, 117) "黑胶 × 封套    /    S02-Mix" { size: 18 weight: 650 color: C.Ink }
+  }
+  portal ZoomMix (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Sleeve (124, 58, 560, 560) { state: "Mix" }
+  }
+  state ConfirmMix "对照 · 黑胶 × 封套" { Shell Confirm ProposalMix }
+  state ResultMix "验收 · 黑胶 × 封套" { Shell Result SavedMix Pending }
+  state DoneMix "已结束 · 黑胶 × 封套" { Shell SavedMix Done }
+  @setState("ConfirmMix")
+  on selectMix Options.card -> selectMix
+  @setState("ResultMix")
+  on write Confirm.card in ConfirmMix -> confirmWriteMix
+  @setState("DoneMix")
+  on done Result.card in ResultMix
+  @setState("ResultMix")
+  on press Done.back in DoneMix
+  state OriginalMix "全屏原稿 · 黑胶 × 封套" { OriginalZoom }
+  @setState("OriginalMix")
+  on click Confirm.original in ConfirmMix
+  @setState("ConfirmMix")
+  on close OriginalZoom.chrome in OriginalMix
+  state CheckedMix "截图匹配 · 黑胶 × 封套" { Shell Result SavedMix Passed }
+  @setState("CheckedMix")
+  on press Pending.capture in ResultMix -> requestCaptureMix
+  state ClosedMix { Shell SavedMix Done }
+  @setState("ClosedMix")
+  on done Result.card in CheckedMix
+  @setState("CheckedMix")
+  on press Done.back in ClosedMix
+  state ZoomClosedMix { ZoomMix }
+  @setState("ZoomClosedMix")
+  on click SavedMix.image in ClosedMix
+  @setState("ClosedMix")
+  on close ZoomMix.chrome in ZoomClosedMix
+  state ZoomOptionsMix { ZoomMix }
+  @setState("ZoomOptionsMix")
+  on zoomMix Options.card in Options
+  @setState("Options")
+  on close ZoomMix.chrome in ZoomOptionsMix
+  state ZoomConfirmMix { ZoomMix }
+  @setState("ZoomConfirmMix")
+  on click ProposalMix.image in ConfirmMix
+  @setState("ConfirmMix")
+  on close ZoomMix.chrome in ZoomConfirmMix
+  state FeedbackConfirmMix { Shell Feedback }
+  @setState("FeedbackConfirmMix")
+  on feedback Confirm.card in ConfirmMix -> requestFeedback
+  @setState("ConfirmMix")
+  on back Feedback.card in FeedbackConfirmMix
+  state ZoomResultMix { ZoomMix }
+  @setState("ZoomResultMix")
+  on click SavedMix.image in ResultMix
+  @setState("ResultMix")
+  on close ZoomMix.chrome in ZoomResultMix
+  state FeedbackResultMix { Shell Feedback }
+  @setState("FeedbackResultMix")
+  on feedback Result.card in ResultMix -> requestFeedback
+  @setState("ResultMix")
+  on back Feedback.card in FeedbackResultMix
+  state ZoomDoneMix { ZoomMix }
+  @setState("ZoomDoneMix")
+  on click SavedMix.image in DoneMix
+  @setState("DoneMix")
+  on close ZoomMix.chrome in ZoomDoneMix
+  state ZoomCheckedMix { ZoomMix }
+  @setState("ZoomCheckedMix")
+  on click SavedMix.image in CheckedMix
+  @setState("CheckedMix")
+  on close ZoomMix.chrome in ZoomCheckedMix
+  state FeedbackCheckedMix { Shell Feedback }
+  @setState("FeedbackCheckedMix")
+  on feedback Result.card in CheckedMix -> requestFeedback
+  @setState("CheckedMix")
+  on back Feedback.card in FeedbackCheckedMix
+}
+
+/// 核对当前预览引用的工程文件、组件和状态。
+@gallery("Codex")
+@page("插件/工程引用")
+@viewport("Codex/对话预览")
+@data("每条回复只展示一种预览来源。")
+@behavior("预览操作只影响当前回复。")
+@behavior("全屏由 Codex 宿主承载，仅在宿主返回 fullscreen 后呈现为全屏。")
+@behavior("宿主未提供或未授予全屏时，将当前预览交给对话右侧的会话面板。")
+@behavior("加入对话草稿后返回原预览状态。")
+@behavior("失效引用重新加载后恢复先前状态。")
+region InlineReference "工程引用" {
+  layer Shell { ReplyShell part (0, 0, 712, 404) }
+  layer PreviewWell {
+    rect (14, 14, 440, 376) { fill: C.Canvas radius: 10 }
+  }
+  layer FullscreenButton {
+    rect expand (412, 22, 32, 32) { fill: C.Canvas opacity: 0 }
+    path "M421 35v-4h4m6 0h4v4m0 6v4h-4m-6 0h-4v-4" { fill: none stroke: C.Sub strokeWidth: 1.45 }
+  }
+  layer File {
+    text (474, 31) "Player" { size: 22 weight: 650 color: C.Ink }
+    text (474, 53) "360 × 720 · 44%" { size: 13 color: C.Sub }
+  }
+  layer Actions {
+    Choice quote (474, 120, 140, 32) { label: "将封面加入草稿" bg: C.Field ink: C.Ink }
+    rect action (622, 120, 72, 32) { fill: C.Paper opacity: 0 }
+    text (658, 141) "查看引用" { size: 13 color: C.Sub align: center }
+  }
+  layer Added {
+    text (474, 141) "✓ 已加入草稿" { size: 13 weight: 550 color: C.Green }
+    Choice back (606, 120, 88, 32) { label: "返回预览" }
+  }
+  /// 这条回复的封面任务只针对播放中，避免把提案误用于暂停或缓冲状态。
+  layer CoverTask {
+    rect (474, 184, 220, 1) { fill: C.Line }
+    text (474, 221) "封面修改" { size: 15 weight: 650 color: C.Ink }
+    text (474, 247) "只改播放中，确认后才写入" { size: 13 color: C.Sub }
+    Choice open (474, 266, 220, 40) { label: "对比方案" bg: C.Light ink: C.Brand }
+  }
+  layer Playing {
+    scale Player player (155, 44, 158, 316) { state: "Playing" }
+    Choice mode0 (474, 72, 72, 32) { label: "播放中" bg: C.Light ink: C.Brand }
+    Choice mode1 (548, 72, 72, 32) { label: "暂停" }
+    Choice mode2 (622, 72, 72, 32) { label: "缓冲中" }
+  }
+  layer Reference {
+    rect (14, 14, 684, 376) { fill: #24232e radius: 10 }
+    text (36, 44) "工程引用" { size: 14 weight: 500 color: C.Light }
+    text (36, 67) "file = lib/wave.lloom" { size: 14 weight: 500 color: C.Light }
+    text (36, 90) "target = Player" { size: 14 weight: 500 color: C.Light }
+    text (36, 136) "width = 360" { size: 14 weight: 500 color: C.Light }
+    Choice missing (36, 338, 128, 32) { label: "模拟引用失效" }
+    text (36, 181) "revision = 8c21fa3" { size: 14 weight: 500 color: C.Light }
+    text (36, 159) "height = 720" { size: 14 weight: 500 color: C.Light }
+    Choice back (568, 338, 108, 32) { label: "返回预览" }
+  }
+  layer RefPlaying {
+    text (36, 113) "state = Playing" { size: 14 weight: 500 color: C.Light }
+  }
+  layer RefPaused {
+    text (36, 113) "state = Paused" { size: 14 weight: 500 color: C.Light }
+  }
+  layer RefLoading {
+    text (36, 113) "state = Loading" { size: 14 weight: 500 color: C.Light }
+  }
+  layer Paused {
+    scale Player player (155, 44, 158, 316) { state: "Paused" }
+    Choice mode0 (474, 72, 72, 32) { label: "播放中" }
+    Choice mode1 (548, 72, 72, 32) { label: "暂停" bg: C.Light ink: C.Brand }
+    Choice mode2 (622, 72, 72, 32) { label: "缓冲中" }
+  }
+  layer Loading {
+    scale Player player (155, 44, 158, 316) { state: "Loading" }
+    Choice mode0 (474, 72, 72, 32) { label: "播放中" }
+    Choice mode1 (548, 72, 72, 32) { label: "暂停" }
+    Choice mode2 (622, 72, 72, 32) { label: "缓冲中" bg: C.Light ink: C.Brand }
+  }
+  layer Missing {
+    rect (14, 14, 440, 376) { fill: C.Canvas radius: 10 }
+    text (44, 124) "无法定位 Player" { size: 20 weight: 650 color: C.Amber }
+    text (44, 162) "lib/wave.lloom 中找不到这个 Region。" { size: 14 weight: 500 color: C.Ink }
+    text (44, 193) "已保留原引用，请确认文件和名称后重试。" { size: 14 weight: 500 color: C.Sub }
+    text (474, 31) "Player" { size: 23 weight: 700 color: C.Ink }
+    Choice retry (474, 92, 108, 32) { label: "重新加载" bg: C.Light ink: C.Brand }
+  }
+  // 对话卡片的视口原点是窗口内的 (48, 156)。
+  portal PlayingWindow (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Player artwork (254, 38, 300, 600) { state: "Playing" }
+  }
+  portal PausedWindow (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Player artwork (254, 38, 300, 600) { state: "Paused" }
+  }
+  portal LoadingWindow (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Player artwork (254, 38, 300, 600) { state: "Loading" }
+  }
+  layer LostPlaying {
+    text (474, 53) "Playing   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer LostPaused {
+    text (474, 53) "Paused   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer LostLoading {
+    text (474, 53) "Loading   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
+  }
+
+  default state Playing "工程 · 播放中" { Shell PreviewWell File Playing Actions CoverTask FullscreenButton }
+  state AddedPlaying "已添加 · Playing" { Shell PreviewWell File Playing Added FullscreenButton }
+  state RefPlaying "引用 · 播放中" { Shell Reference RefPlaying }
+  state Paused "工程 · 暂停" { Shell PreviewWell File Paused Actions FullscreenButton }
+  state AddedPaused "已添加 · Paused" { Shell PreviewWell File Paused Added FullscreenButton }
+  state RefPaused "引用 · 暂停" { Shell Reference RefPaused }
+  state Loading "工程 · 缓冲中" { Shell PreviewWell File Loading Actions FullscreenButton }
+  state AddedLoading "已添加 · Loading" { Shell PreviewWell File Loading Added FullscreenButton }
+  state RefLoading "引用 · 缓冲中" { Shell Reference RefLoading }
+  state Missing "引用失效 · Playing" { Shell Missing LostPlaying }
+  state MissingPaused "引用失效 · Paused" { Shell Missing LostPaused }
+  state MissingLoading "引用失效 · Loading" { Shell Missing LostLoading }
+  state FullscreenPlaying "全屏 · 播放中" { Shell PlayingWindow }
+  state FullscreenPaused "全屏 · 暂停" { Shell PausedWindow }
+  state FullscreenLoading "全屏 · 缓冲中" { Shell LoadingWindow }
+  state FullscreenAddedPlaying "全屏 · 播放中" { Shell PlayingWindow }
+  state FullscreenAddedPaused "全屏 · 暂停" { Shell PausedWindow }
+  state FullscreenAddedLoading "全屏 · 缓冲中" { Shell LoadingWindow }
+
+  on press CoverTask.open in Playing -> openCoverSelection
+  @setState("FullscreenPlaying")
+  on click FullscreenButton.expand in Playing -> expandPlaying
+  @setState("Playing")
+  on close PlayingWindow.chrome in FullscreenPlaying -> exitFullscreenPlaying
+  @setState("FullscreenPaused")
+  on click FullscreenButton.expand in Paused -> expandPaused
+  @setState("Paused")
+  on close PausedWindow.chrome in FullscreenPaused -> exitFullscreenPaused
+  @setState("FullscreenLoading")
+  on click FullscreenButton.expand in Loading -> expandLoading
+  @setState("Loading")
+  on close LoadingWindow.chrome in FullscreenLoading -> exitFullscreenLoading
+  @setState("FullscreenAddedPlaying")
+  on click FullscreenButton.expand in AddedPlaying -> expandAddedPlaying
+  @setState("AddedPlaying")
+  on close PlayingWindow.chrome in FullscreenAddedPlaying -> exitFullscreenAddedPlaying
+  @setState("FullscreenAddedPaused")
+  on click FullscreenButton.expand in AddedPaused -> expandAddedPaused
+  @setState("AddedPaused")
+  on close PausedWindow.chrome in FullscreenAddedPaused -> exitFullscreenAddedPaused
+  @setState("FullscreenAddedLoading")
+  on click FullscreenButton.expand in AddedLoading -> expandAddedLoading
+  @setState("AddedLoading")
+  on close LoadingWindow.chrome in FullscreenAddedLoading -> exitFullscreenAddedLoading
+
+  @setState("AddedPlaying")
+  on press Actions.quote in Playing -> press_Actions_quote_in_Playing
+  @setState("Playing")
+  on press Added.back in AddedPlaying -> press_Added_back_in_AddedPlaying
+  @setState("AddedPaused")
+  on press Actions.quote in Paused -> press_Actions_quote_in_Paused
+  @setState("Paused")
+  on press Added.back in AddedPaused -> press_Added_back_in_AddedPaused
+  @setState("AddedLoading")
+  on press Actions.quote in Loading -> press_Actions_quote_in_Loading
+  @setState("Loading")
+  on press Added.back in AddedLoading -> press_Added_back_in_AddedLoading
+
+  @setState("Paused")
+  on press Playing.mode1 -> showPaused8
+  @setState("Loading")
+  on press Playing.mode2 -> showLoading9
+  @setState("RefPlaying")
+  on click Actions.action in Playing -> showRefPlaying10
+  @setState("Playing")
+  on press Reference.back in RefPlaying -> showPlaying11
+  @setState("Playing")
+  on press Paused.mode0 -> showPlaying12
+  @setState("Loading")
+  on press Paused.mode2 -> showLoading13
+  @setState("RefPaused")
+  on click Actions.action in Paused -> showRefPaused14
+  @setState("Paused")
+  on press Reference.back in RefPaused -> showPaused15
+  @setState("Playing")
+  on press Loading.mode0 -> showPlaying16
+  @setState("Paused")
+  on press Loading.mode1 -> showPaused17
+  @setState("RefLoading")
+  on click Actions.action in Loading -> showRefLoading18
+  @setState("Loading")
+  on press Reference.back in RefLoading -> showLoading19
+  @setState("Missing")
+  on press Reference.missing in RefPlaying -> press_Reference_missing_in_Playing
+  @setState("Playing")
+  on press Missing.retry in Missing -> press_Missing_retry_in_Missing
+  @setState("MissingPaused")
+  on press Reference.missing in RefPaused -> press_Reference_missing_in_Paused
+  @setState("Paused")
+  on press Missing.retry in MissingPaused -> press_Missing_retry_in_MissingPaused
+  @setState("MissingLoading")
+  on press Reference.missing in RefLoading -> press_Reference_missing_in_Loading
+  @setState("Loading")
+  on press Missing.retry in MissingLoading -> press_Missing_retry_in_MissingLoading
+}
+
+/// 在对话卡片里查看临时源码，并按需复制或另存。
+@gallery("Codex")
+@page("插件/独立试稿")
+@viewport("Codex/对话预览")
+@data("每条回复只展示一种预览来源。")
+@behavior("预览操作只影响当前回复。")
+@behavior("全屏由 Codex 宿主承载，仅在宿主返回 fullscreen 后呈现为全屏。")
+@behavior("宿主未提供或未授予全屏时，将当前预览交给对话右侧的会话面板。")
+region InlineSketch "独立试稿" {
+  layer Shell { ReplyShell part (0, 0, 712, 404) }
+  layer PreviewWell {
+    rect (14, 14, 440, 376) { fill: C.Canvas radius: 10 }
+  }
+  layer FullscreenButton {
+    rect expand (412, 22, 32, 32) { fill: C.Canvas opacity: 0 }
+    path "M421 35v-4h4m6 0h4v4m0 6v4h-4m-6 0h-4v-4" { fill: none stroke: C.Sub strokeWidth: 1.45 }
+  }
+  @constraint("预览临时源码不创建文件。")
+  layer Sketch {
+    Now sample (74, 122, 320, 160)
+  }
+  layer Local {
+    text (474, 31) "Now" { size: 23 weight: 700 color: C.Ink }
+    text (474, 53) "320 × 160 · 100%" { size: 13 weight: 500 color: C.Sub }
+    text (474, 86) "本条回复中的源码" { size: 13 color: C.Sub }
+  }
+  layer Unsaved {
+    Choice action (594, 120, 100, 32) { label: "查看源码" }
+    Choice save (474, 120, 112, 32) { label: "另存试稿…" ink: C.Ink }
+  }
+  @behavior("复制成功后显示反馈。")
+  layer Source {
+    rect (14, 14, 684, 376) { fill: #24232e radius: 10 }
+    text (36, 44) "region Now (320, 160) {" { size: 14 weight: 500 color: C.Light }
+    text (54, 67) "layer Music {" { size: 14 weight: 500 color: C.Paper }
+    text (72, 90) "rect (0,0,320,160) { fill: #23222c radius: 20 }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 113) "circle (80,80,60) { fill: #dafe65 }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 136) "circle (80,80,22) { fill: #23222c }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 159) "circle (80,80,5) { fill: #ffffff }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 182) "text (160,80) \"Afterglow\" { size: 24 color: #ffffff }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 205) "text (160,106) \"Nova Lane\" { size: 16 color: #bfc0ca }" { size: 14 weight: 500 color: C.Paper }
+    text (54, 228) "}" { size: 14 weight: 500 color: C.Paper }
+    text (36, 251) "}" { size: 14 weight: 500 color: C.Light }
+    Choice copy (446, 338, 108, 32) { label: "复制源码" bg: C.Light ink: C.Brand }
+    Choice back (568, 338, 108, 32) { label: "返回预览" }
+  }
+  layer Copy {
+    text (36, 360) "✓  已复制源码" { size: 14 weight: 600 color: C.Paper }
+  }
+  layer Save {
+    text (474, 86) "将创建 Now.lloom · 当前工作区" { size: 13 weight: 500 color: C.Sub }
+    Choice cancel (474, 120, 104, 32) { label: "取消" }
+    Choice write (586, 120, 108, 32) { label: "确认另存" bg: C.Brand ink: C.Paper }
+  }
+  layer Saved {
+    text (474, 86) "✓ 已另存为 Now.lloom" { size: 15 weight: 650 color: C.Green }
+    Choice back (474, 120, 112, 32) { label: "返回试稿" }
+  }
+  portal SketchWindow (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Now artwork (84, 178, 640, 320)
+  }
+
+  default state Sketch "源码 · 即时试稿" { Shell PreviewWell Sketch Local Unsaved FullscreenButton }
+  state Source "试稿 · 完整源码" { Shell Source }
+  state Copy "复制完成" { Shell Source Copy }
+  state Save "另存前确认" { Shell PreviewWell Sketch Local Save FullscreenButton }
+  state Saved "已另存" { Shell PreviewWell Sketch Local Saved FullscreenButton }
+  state FullscreenSketch "全屏 · 试稿" { Shell SketchWindow }
+  state FullscreenSave "全屏 · 试稿" { Shell SketchWindow }
+  state FullscreenSaved "全屏 · 试稿" { Shell SketchWindow }
+
+  @setState("FullscreenSketch")
+  on click FullscreenButton.expand in Sketch -> expandSketch
+  @setState("Sketch")
+  on close SketchWindow.chrome in FullscreenSketch -> exitFullscreenSketch
+  @setState("FullscreenSave")
+  on click FullscreenButton.expand in Save -> expandSave
+  @setState("Save")
+  on close SketchWindow.chrome in FullscreenSave -> exitFullscreenSave
+  @setState("FullscreenSaved")
+  on click FullscreenButton.expand in Saved -> expandSaved
+  @setState("Saved")
+  on close SketchWindow.chrome in FullscreenSaved -> exitFullscreenSaved
+
+  @setState("Save")
+  on press Unsaved.save -> press_Unsaved_save
+  @setState("Sketch")
+  on press Save.cancel -> press_Save_cancel
+  @setState("Saved")
+  on press Save.write -> press_Save_write
+  @setState("Sketch")
+  on press Saved.back -> press_Saved_back
+  @setState("Copy")
+  on press Source.copy -> press_Source_copy
+  @setState("Source")
+  on press Unsaved.action -> showSource6
+  @setState("Sketch")
+  on press Source.back -> showSketch7
+}
+
+/// 在一条回复里对照同一组件的多个实例。封面对照直接在全屏查看。
+@gallery("Codex")
+@page("插件/组合预览")
+@viewport("Codex/对话预览")
+@data("每条回复只展示一种预览来源。")
+@behavior("预览操作只影响当前回复。")
+@behavior("全屏由 Codex 宿主承载，仅在宿主返回 fullscreen 后呈现为全屏。")
+@behavior("宿主未提供或未授予全屏时，将当前预览交给对话右侧的会话面板。")
+region InlineComposition "组合预览" {
+  layer Shell { ReplyShell part (0, 0, 712, 404) }
+  layer PreviewWell {
+    rect (14, 14, 440, 376) { fill: C.Canvas radius: 10 }
+  }
+  layer FullscreenButton {
+    rect expand (412, 22, 32, 32) { fill: C.Canvas opacity: 0 }
+    path "M421 35v-4h4m6 0h4v4m0 6v4h-4m-6 0h-4v-4" { fill: none stroke: C.Sub strokeWidth: 1.45 }
+  }
+  layer Pair {
+    scale Compare pair (67.2222, 44, 333.5556, 316)
+  }
+  layer Composition {
+    text (474, 31) "Compare" { size: 23 weight: 700 color: C.Ink }
+    text (474, 53) "760 × 720 · 44%" { size: 13 weight: 500 color: C.Sub }
+    Choice action (594, 130, 100, 32) { label: "组合源码" }
+  }
+  layer Legend {
+    text (474, 85) "左侧     Playing   ·   原封面" { size: 14 weight: 500 color: C.Ink }
+    text (474, 109) "右侧     Disc         ·   黑胶唱片" { size: 14 weight: 500 color: C.Ink }
+    Choice detail (474, 130, 112, 32) { label: "全屏看封面" }
+  }
+  layer CompareSource {
+    rect (14, 14, 684, 376) { fill: #24232e radius: 10 }
+    text (36, 44) "import { Player } from \"./lib/wave.lloom\"" { size: 14 weight: 500 color: C.Light }
+    text (36, 67) "// baseDir: apps/design/docs" { size: 14 weight: 500 color: C.Light }
+    text (36, 90) "region Compare (760, 720) {" { size: 14 weight: 500 color: C.Light }
+    text (54, 113) "layer Main {" { size: 14 weight: 500 color: C.Paper }
+    text (72, 136) "Player left (0, 0, 360, 720) { state: \"Playing\" }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 159) "Player right (400, 0, 360, 720) { state: \"Disc\" }" { size: 14 weight: 500 color: C.Paper }
+    text (54, 182) "}" { size: 14 weight: 500 color: C.Paper }
+    text (36, 205) "}" { size: 14 weight: 500 color: C.Light }
+    Choice back (568, 338, 108, 32) { label: "返回预览" }
+  }
+  portal CompareWindow (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Compare artwork (91.5556, 42, 624.8889, 592)
+  }
+  portal DetailWindow (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Cover0 original (67, 175, 326, 326)
+    scale Record vinyl (415, 175, 326, 326)
+  }
+
+  default state Compare "组合 · 同一组件的两种状态" { Shell PreviewWell Pair Composition Legend FullscreenButton }
+  state CompareSource "组合源码 · 返回全图" { Shell CompareSource }
+  state FullscreenCompare "全屏 · 组合" { Shell CompareWindow }
+  state FullscreenDetail "全屏 · 封面对照" { Shell DetailWindow }
+
+  @setState("FullscreenCompare")
+  on click FullscreenButton.expand in Compare -> expandCompare
+  @setState("Compare")
+  on close CompareWindow.chrome in FullscreenCompare -> exitFullscreenCompare
+  @setState("FullscreenDetail")
+  on press Legend.detail in Compare -> expandDetail
+  @setState("Compare")
+  on close DetailWindow.chrome in FullscreenDetail -> exitFullscreenDetail
+
+  @setState("CompareSource")
+  on press Composition.action in Compare -> showCompareSource22
+  @setState("Compare")
+  on press CompareSource.back in CompareSource -> showCompare23
+}
+
+region Now (320, 160) {
+  layer Music {
+    rect (0,0,320,160) { fill: #23222c radius: 20 }
+    circle (80,80,60) { fill: #dafe65 }
+    circle (80,80,22) { fill: #23222c }
+    circle (80,80,5) { fill: #ffffff }
+    text (160,80) "Afterglow" { size: 24 color: #ffffff }
+    text (160,106) "Nova Lane" { size: 16 color: #bfc0ca }
+  }
+}
+
+region Compare (760, 720) {
+  layer Main {
+    Player left (0, 0, 360, 720) { state: "Playing" }
+    Player right (400, 0, 360, 720) { state: "Disc" }
+  }
+}
+
+region InlineFullscreenChrome "全屏预览控件" (808, 676) {
+  layer Window {
+    rect backdrop (0, 0, 100%, 100%) { fill: #202127 radius: 14 }
+    rect close (end(12), 12, 96, 32) { fill: #33343c radius: 7 }
+    icon (end(86), 21, 14, 14) { name: "close" color: #f0eff4 strokeWidth: 1.7 }
+    text (end(24), 33) "退出全屏" { size: 12 color: #f0eff4 align: end }
+  }
+  on click Window.close -> close
+}
+
+
+/// 从「全屏组合预览」开始走查，可继续操作原有原型。
+@gallery("Codex")
+@entry
+@page("插件/组合预览")
+@viewport("Codex/全屏预览")
+@behavior("关闭全屏后返回发起操作的卡片并恢复原状态。")
+region FullscreenComposition "全屏组合预览" {
+  layer Content { InlineComposition preview (48, 156, 712, 404) { state: "FullscreenCompare" } }
+  layer Covers { InlineComposition preview (48, 156, 712, 404) { state: "FullscreenDetail" } }
+  default state Composition "组合全图" { Content }
+  state CoverDetail "封面对照" { Covers }
+}
+
+/// 从「全屏工程引用」开始走查，可继续操作原有原型。
+@gallery("Codex")
+@page("插件/工程引用")
+@viewport("Codex/全屏预览")
+@behavior("关闭全屏后返回发起操作的卡片并恢复原状态。")
+region FullscreenReference "全屏工程引用" {
+  layer Content { InlineReference preview (48, 156, 712, 404) { state: "FullscreenPlaying" } }
+}
+
+/// 从「全屏独立试稿」开始走查，可继续操作原有原型。
+@gallery("Codex")
+@page("插件/独立试稿")
+@viewport("Codex/全屏预览")
+@behavior("关闭全屏后返回发起操作的卡片并恢复原状态。")
+region FullscreenSketch "全屏独立试稿" {
+  layer Content { InlineSketch preview (48, 156, 712, 404) { state: "FullscreenSketch" } }
+}
+
+/// 从「全屏多方案对比」开始走查，可继续操作原有原型。
+@gallery("Codex")
+@page("插件/多方案对比")
+@viewport("Codex/全屏预览")
+@behavior("关闭全屏后返回发起操作的卡片并恢复原状态。")
+region FullscreenSelection "全屏多方案对比" {
+  layer Content { InlinePreview preview (48, 156, 712, 404) { state: "Comparison" } }
+}

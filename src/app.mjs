@@ -1,3 +1,9 @@
+import "./app.css";
+import "@lonyi/lloom-ui/gallery.css";
+import "@lonyi/lloom-ui/ui.css";
+import "@lonyi/lloom-ui/page-workspace.css";
+import "@lonyi/lloom-ui/project-overview.css";
+import "@lonyi/lloom-ui/project-tree.css";
 import { App } from "@modelcontextprotocol/ext-apps";
 import { z } from "zod";
 import manifest from "../plugin.json" with { type: "json" };

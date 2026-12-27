@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="376" viewBox="0 0 760 376" font-family="system-ui, sans-serif" font-size="14" fill="#25262a">
+  <rect width="760" height="376" fill="#fff"/>
+  <text x="24" y="32" font-weight="600">Codex　 /　 Wave</text>
+  <rect x="24" y="60" width="712" height="204" rx="16" fill="#fff" stroke="#dedfe3"/>
+  <rect x="34" y="70" width="692" height="72" rx="10" fill="#f4f4f7"/>
+  <path d="M51 184h10l7-8h10v24H51Z" stroke="#777881" fill="none" stroke-width="1.5"/>
+  <rect x="24" y="278" width="712" height="74" rx="18" fill="#fff" stroke="#dedfe3"/>
+  <text x="46" y="321" font-size="20">＋</text>
+  <text x="84" y="321" font-size="16">@lloom</text>
+  <circle cx="696" cy="315" r="18" fill="#292a2e"/>
+  <path d="M696 323v-16m-7 7 7-7 7 7" stroke="white" stroke-width="2" fill="none"/>
+</svg>

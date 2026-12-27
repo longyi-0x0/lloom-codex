@@ -1,0 +1,303 @@
+import { Sleeve } from "./covers.lloom"
+import { C, Mark } from "../../../packages/lloom-ui/docs/theme.lloom"
+import { Player, MiniPlayer, Widget, Record, Cover0 } from "../../../packages/lloom-ui/docs/wave.lloom"
+
+/// 页面只负责本地预览。切换样例不操作文件、Git 或宿主输入框。
+@constraint("使用独立网页，不占用宿主的原生 Git 区域。")
+region BrowserPreview "Wave · 网页审阅" (1000, 664) {
+  layer Shell {
+    rect (0, 0, 1000, 664) { fill: C.Canvas radius: 0 }
+    rect (0, 0, 1000, 56) { fill: C.Paper radius: 0 }
+    scale Mark logo (24, 12, 32, 32)
+    text (64, 35) "Wave" { size: 19 weight: 700 color: C.Ink }
+    NavItem tab0 (238, 0, 94, 56) { label: "文件画廊" }
+    NavItem tab1 (336, 0, 94, 56) { label: "工程画布" }
+    NavItem tab2 (434, 0, 94, 56) { label: "Git 对比" }
+    NavItem tab3 (532, 0, 94, 56) { label: "修改提案" }
+    NavItem tab4 (630, 0, 94, 56) { label: "实现验收" }
+    circle (891, 28, 4) { fill: C.Green }
+    text (904, 33) "本地预览" { size: 13 weight: 500 color: C.Sub }
+    rect (0, 56, 1000, 1) { fill: C.Line radius: 0 }
+  }
+  layer Tab0 {
+    rect (251, 54, 68, 3) { fill: C.Brand radius: 1 }
+  }
+  layer Tab1 {
+    rect (349, 54, 68, 3) { fill: C.Brand radius: 1 }
+  }
+  layer Tab2 {
+    rect (447, 54, 68, 3) { fill: C.Brand radius: 1 }
+  }
+  layer Tab3 {
+    rect (545, 54, 68, 3) { fill: C.Brand radius: 1 }
+  }
+  layer Tab4 {
+    rect (643, 54, 68, 3) { fill: C.Brand radius: 1 }
+  }
+  layer Gallery {
+    text (32, 104) "lib/wave.lloom" { size: 24 weight: 700 color: C.Ink }
+    text (32, 133) "Player    /    360 × 720      ·      选择播放状态，定位封面图层" { size: 14 weight: 500 color: C.Sub }
+    rect (32, 157, 304, 460) { fill: C.Paper radius: 14 }
+    scale Player view0 (92, 183, 184, 368) { state: "Playing" }
+    text (56, 592) "播放中" { size: 16 weight: 650 color: C.Ink }
+    text (217, 592) "Playing" { size: 14 weight: 500 color: C.Sub }
+    rect (348, 157, 304, 460) { fill: C.Paper radius: 14 }
+    scale Player view1 (408, 183, 184, 368) { state: "Paused" }
+    text (372, 592) "暂停" { size: 16 weight: 650 color: C.Ink }
+    text (533, 592) "Paused" { size: 14 weight: 500 color: C.Sub }
+    rect (664, 157, 304, 460) { fill: C.Paper radius: 14 }
+    scale Player view2 (724, 183, 184, 368) { state: "Loading" }
+    text (688, 592) "缓冲中" { size: 16 weight: 650 color: C.Ink }
+    text (849, 592) "Loading" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Playing {
+    scale Player view (216, 164, 224, 448) { state: "Playing" }
+    rect (228, 240, 200, 200) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (224, 236, 8, 8) { fill: C.Brand radius: 0 }
+    rect (224, 436, 8, 8) { fill: C.Brand radius: 0 }
+    rect (424, 236, 8, 8) { fill: C.Brand radius: 0 }
+    rect (424, 436, 8, 8) { fill: C.Brand radius: 0 }
+    text (712, 448) "Player  /  Playing" { size: 14 weight: 650 color: C.Ink }
+  }
+  layer Paused {
+    scale Player view (216, 164, 224, 448) { state: "Paused" }
+    rect (228, 240, 200, 200) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (224, 236, 8, 8) { fill: C.Brand radius: 0 }
+    rect (224, 436, 8, 8) { fill: C.Brand radius: 0 }
+    rect (424, 236, 8, 8) { fill: C.Brand radius: 0 }
+    rect (424, 436, 8, 8) { fill: C.Brand radius: 0 }
+    text (712, 448) "Player  /  Paused" { size: 14 weight: 650 color: C.Ink }
+  }
+  layer Loading {
+    scale Player view (216, 164, 224, 448) { state: "Loading" }
+    rect (228, 240, 200, 200) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (224, 236, 8, 8) { fill: C.Brand radius: 0 }
+    rect (224, 436, 8, 8) { fill: C.Brand radius: 0 }
+    rect (424, 236, 8, 8) { fill: C.Brand radius: 0 }
+    rect (424, 436, 8, 8) { fill: C.Brand radius: 0 }
+    text (712, 448) "Player  /  Loading" { size: 14 weight: 650 color: C.Ink }
+  }
+  layer Selection {
+    text (32, 104) "Player   /   封面" { size: 24 weight: 700 color: C.Ink }
+    text (32, 133) "lib/wave.lloom     ›     Player     ›     Artwork     ›     cover" { size: 14 weight: 500 color: C.Sub }
+    rect (688, 157, 280, 460) { fill: C.Paper radius: 14 }
+    text (712, 197) "引用选区" { size: 18 weight: 650 color: C.Ink }
+    text (712, 223) "选取下方文字，粘贴到对话" { size: 13 weight: 500 color: C.Sub }
+    rect (712, 244, 232, 1) { fill: C.Line radius: 0 }
+    text (712, 278) "图层" { size: 13 weight: 500 color: C.Sub }
+    text (798, 278) "Artwork.cover" { size: 14 weight: 600 color: C.Ink }
+    text (712, 314) "位置" { size: 13 weight: 500 color: C.Sub }
+    text (798, 314) "22, 124" { size: 14 weight: 600 color: C.Ink }
+    text (712, 350) "尺寸" { size: 13 weight: 500 color: C.Sub }
+    text (798, 350) "316 × 316" { size: 14 weight: 600 color: C.Ink }
+    rect (712, 379, 232, 1) { fill: C.Line radius: 0 }
+    text (712, 418) "lib/wave.lloom" { size: 14 weight: 650 color: C.Ink }
+    text (712, 477) "Artwork.cover" { size: 14 weight: 650 color: C.Ink }
+    text (712, 520) "试试「把封面换成黑胶唱片」" { size: 13 weight: 500 color: C.Sub }
+    Action action (712, 550, 232, 42) { label: "查看提案示例  →" }
+  }
+  layer Project {
+    text (32, 104) "Wave   /   正在播放" { size: 24 weight: 700 color: C.Ink }
+    text (32, 133) "lloom.design.json     ›     桌面端     ›     播放器      ·      3 个视口" { size: 14 weight: 500 color: C.Sub }
+    scale Player main (72, 190, 200, 400) { state: "Playing" }
+    scale MiniPlayer mini (345, 190, 240, 320)
+    scale Widget widget (654, 190, 264, 264)
+    text (72, 177) "主窗口     360 × 720" { size: 14 weight: 500 color: C.Sub }
+    text (345, 177) "迷你播放器     360 × 480" { size: 14 weight: 500 color: C.Sub }
+    text (654, 177) "桌面小组件     360 × 360" { size: 14 weight: 500 color: C.Sub }
+    text (72, 628) "点击主窗口定位封面" { size: 14 weight: 600 color: C.Brand }
+  }
+  layer Pair {
+    scale Player left (65, 202, 198, 396) { state: "Playing" }
+    scale Player right (381, 202, 198, 396) { state: "Disc" }
+    text (303, 408) "→" { size: 26 weight: 500 color: C.Sub }
+  }
+  layer Diff {
+    text (32, 104) "Player   /   播放中" { size: 24 weight: 700 color: C.Ink }
+    text (32, 133) "lib/wave.lloom     ·     HEAD  与工作区     ·     360 × 720" { size: 14 weight: 500 color: C.Sub }
+    text (65, 183) "HEAD" { size: 14 weight: 500 color: C.Sub }
+    text (381, 183) "工作区" { size: 14 weight: 650 color: C.Green }
+    rect (688, 157, 280, 460) { fill: C.Paper radius: 14 }
+    text (712, 197) "封面已替换" { size: 18 weight: 650 color: C.Ink }
+    text (712, 223) "1 个图层变化   ·   布局未变" { size: 13 weight: 500 color: C.Sub }
+    rect (712, 244, 232, 1) { fill: C.Line radius: 0 }
+    text (712, 278) "原组件" { size: 13 weight: 500 color: C.Sub }
+    text (798, 278) "Cover0" { size: 14 weight: 600 color: C.Ink }
+    text (712, 314) "新组件" { size: 13 weight: 500 color: C.Sub }
+    text (798, 314) "Record" { size: 14 weight: 600 color: C.Ink }
+    text (712, 350) "尺寸" { size: 13 weight: 500 color: C.Sub }
+    text (798, 350) "316 × 316" { size: 14 weight: 600 color: C.Ink }
+    rect (712, 380, 232, 1) { fill: C.Line radius: 0 }
+    text (712, 416) "受影响的状态" { size: 14 weight: 500 color: C.Sub }
+    text (712, 452) "播放中、暂停、缓冲中" { size: 15 weight: 600 color: C.Ink }
+    Action action (712, 550, 232, 42) { label: "放大对比  →" }
+  }
+  layer Detail {
+    text (32, 104) "Artwork.cover" { size: 24 weight: 700 color: C.Ink }
+    text (32, 133) "同一坐标与尺寸     ·     封面细节" { size: 14 weight: 500 color: C.Sub }
+    scale Cover0 before (52, 204, 300, 300)
+    scale Record after (368, 204, 300, 300)
+    text (52, 186) "HEAD   /   Cover0" { size: 14 weight: 500 color: C.Sub }
+    text (368, 186) "工作区   /   Record" { size: 14 weight: 650 color: C.Green }
+    rect (688, 157, 280, 460) { fill: C.Paper radius: 14 }
+    text (712, 197) "图层变化" { size: 18 weight: 650 color: C.Ink }
+    text (712, 223) "lib/wave.lloom    /    Player" { size: 13 weight: 500 color: C.Sub }
+    rect (712, 244, 232, 1) { fill: C.Line radius: 0 }
+    text (712, 295) "−   Cover0   cover" { size: 16 weight: 650 color: C.Amber }
+    text (712, 338) "+   Record   cover" { size: 16 weight: 650 color: C.Green }
+    text (712, 394) "位置和外框保持不变" { size: 14 weight: 500 color: C.Sub }
+    Action action (712, 550, 232, 42) { label: "返回完整画面" }
+  }
+  layer Proposal {
+    text (32, 104) "替换播放器封面" { size: 24 weight: 700 color: C.Ink }
+    text (32, 133) "提案预览     ·     原文件尚未修改" { size: 14 weight: 500 color: C.Sub }
+    text (65, 183) "原稿" { size: 14 weight: 500 color: C.Sub }
+    text (381, 183) "草稿   /   黑胶唱片" { size: 14 weight: 650 color: C.Brand }
+    rect (688, 157, 280, 460) { fill: C.Paper radius: 14 }
+    text (712, 197) "等待确认" { size: 18 weight: 650 color: C.Ink }
+    text (712, 223) "只修改 Player 的封面" { size: 13 weight: 500 color: C.Sub }
+    rect (712, 244, 232, 1) { fill: C.Line radius: 0 }
+    scale Record cover (762, 270, 132, 132)
+    text (712, 449) "检查通过" { size: 15 weight: 650 color: C.Green }
+    text (712, 485) "回到对话确认后再写入。" { size: 14 weight: 500 color: C.Sub }
+    Action action (712, 550, 232, 42) { label: "比较其他方案" }
+  }
+  @behavior("选择方案后显示对应草稿。")
+  layer Options {
+    text (32, 104) "选择封面方向" { size: 24 weight: 700 color: C.Ink }
+    text (32, 133) "Player   /   Artwork.cover     ·     回到对话说明要采用的方案" { size: 14 weight: 500 color: C.Sub }
+    scale Cover0 option0 (32, 173, 304, 304)
+    text (32, 517) "原稿   同心圆" { size: 17 weight: 650 color: C.Ink }
+    scale Record option1 (348, 173, 304, 304)
+    text (348, 517) "A   黑胶唱片" { size: 17 weight: 650 color: C.Ink }
+    scale Sleeve option2 (664, 173, 304, 304) { state: "B" }
+    text (664, 517) "B   唱片封套" { size: 17 weight: 650 color: C.Ink }
+    Action jacket (688, 568, 232, 42) { label: "查看 B 方案草稿" }
+    Action action (384, 568, 232, 42) { label: "查看 A 方案草稿" }
+  }
+  layer Jacket {
+    scale Sleeve jacket (393.1, 270.2, 173.8, 173.8) { state: "B" }
+    scale Sleeve cover (762, 270, 132, 132) { state: "B" }
+    rect (380, 158, 270, 32) { fill: C.Canvas radius: 0 }
+    text (381, 183) "草稿   /   B 唱片封套" { size: 15 weight: 650 color: C.Brand }
+  }
+  layer Verify {
+    text (32, 104) "实现验收   /   播放中" { size: 24 weight: 700 color: C.Ink }
+    text (32, 133) "示例截图     ·     同一视口 360 × 720     ·     1 处偏差" { size: 14 weight: 500 color: C.Sub }
+    text (65, 183) "设计稿" { size: 14 weight: 500 color: C.Sub }
+    text (381, 183) "运行画面" { size: 14 weight: 500 color: C.Sub }
+    scale Player design (65, 202, 198, 396) { state: "Disc" }
+    scale Player app (381, 202, 198, 396) { state: "Disc" }
+    rect (390, 268, 180, 190) { fill: #19191e radius: 0 }
+    scale Record shifted (393.1, 279, 173.8, 173.8)
+    rect (393, 270, 174, 174) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (688, 157, 280, 460) { fill: C.Paper radius: 14 }
+    text (712, 197) "封面向下偏移" { size: 18 weight: 650 color: C.Ink }
+    text (712, 223) "Artwork.cover    /    Y 坐标" { size: 13 weight: 500 color: C.Sub }
+    rect (712, 244, 232, 1) { fill: C.Line radius: 0 }
+    text (712, 278) "设计稿" { size: 13 weight: 500 color: C.Sub }
+    text (798, 278) "124 px" { size: 14 weight: 600 color: C.Ink }
+    text (712, 314) "运行画面" { size: 13 weight: 500 color: C.Sub }
+    text (798, 314) "140 px" { size: 14 weight: 600 color: C.Ink }
+    text (712, 350) "偏移量" { size: 13 weight: 500 color: C.Sub }
+    text (798, 350) "+16 px" { size: 14 weight: 600 color: C.Ink }
+    rect (712, 380, 232, 1) { fill: C.Line radius: 0 }
+    text (712, 420) "建议检查封面上方的间距。" { size: 14 weight: 500 color: C.Sub }
+    Action action (712, 550, 232, 42) { label: "查看尺寸矩阵" }
+  }
+  layer Matrix {
+    text (32, 104) "播放器   /   尺寸矩阵" { size: 24 weight: 700 color: C.Ink }
+    text (32, 133) "示例报告     ·     9 项检查     ·     1 处偏差     ·     1 项未运行" { size: 14 weight: 500 color: C.Sub }
+    rect (32, 164, 936, 370) { fill: C.Paper radius: 12 }
+    text (62, 209) "状态" { size: 14 weight: 500 color: C.Sub }
+    text (292, 209) "320 × 640" { size: 14 weight: 500 color: C.Sub }
+    text (522, 209) "360 × 720" { size: 14 weight: 500 color: C.Sub }
+    text (752, 209) "414 × 828" { size: 14 weight: 500 color: C.Sub }
+    rect (60, 235, 878, 1) { fill: C.Line radius: 0 }
+    text (62, 288) "播放中" { size: 16 weight: 600 color: C.Ink }
+    text (292, 288) "通过" { size: 15 weight: 600 color: C.Green }
+    Action action (496, 261, 152, 42) { label: "偏移 16 px  →" }
+    text (752, 288) "通过" { size: 15 weight: 600 color: C.Green }
+    rect (60, 329, 878, 1) { fill: C.Line radius: 0 }
+    text (62, 382) "暂停" { size: 16 weight: 600 color: C.Ink }
+    text (292, 382) "通过" { size: 15 weight: 600 color: C.Green }
+    text (522, 382) "通过" { size: 15 weight: 600 color: C.Green }
+    text (752, 382) "通过" { size: 15 weight: 600 color: C.Green }
+    rect (60, 423, 878, 1) { fill: C.Line radius: 0 }
+    text (62, 476) "缓冲中" { size: 16 weight: 600 color: C.Ink }
+    text (292, 476) "通过" { size: 15 weight: 600 color: C.Green }
+    text (522, 476) "通过" { size: 15 weight: 600 color: C.Green }
+    text (752, 476) "未运行" { size: 15 weight: 500 color: C.Muted }
+  }
+
+  default state Gallery "播放器 · 三个状态" { Shell Tab0 Gallery }
+  state Playing "引用封面 · Playing" { Shell Tab0 Selection Playing }
+  state Paused "引用封面 · Paused" { Shell Tab0 Selection Paused }
+  state Loading "引用封面 · Loading" { Shell Tab0 Selection Loading }
+  state Project "工程 · 三个视口" { Shell Tab1 Project }
+  state Diff "Git · 并排对照" { Shell Tab2 Pair Diff }
+  state Detail "Git · 封面细节" { Shell Tab2 Detail }
+  state Proposal "草稿 · 等待确认" { Shell Tab3 Pair Proposal }
+  state Jacket "草稿 · B 唱片封套" { Shell Tab3 Pair Proposal Jacket }
+  state Options "草稿 · 方案比较" { Shell Tab3 Options }
+  state Verify "验收 · 运行偏差示例" { Shell Tab4 Verify }
+  state Matrix "验收 · 尺寸矩阵" { Shell Tab4 Matrix }
+
+  @setState("Gallery")
+  on press Shell.tab0 -> openGallery
+  @setState("Project")
+  on press Shell.tab1 -> openProject
+  @setState("Diff")
+  on press Shell.tab2 -> openDiff
+  @setState("Proposal")
+  on press Shell.tab3 -> openProposal
+  @setState("Verify")
+  on press Shell.tab4 -> openVerify
+  @setState("Playing")
+  on click Gallery.view0 -> selectPlaying
+  @setState("Paused")
+  on click Gallery.view1 -> selectPaused
+  @setState("Loading")
+  on click Gallery.view2 -> selectLoading
+  @setState("Proposal")
+  on press Selection.action -> goSelection
+  @setState("Playing")
+  on click Project.main -> inspectMain
+  @setState("Detail")
+  on press Diff.action -> goDiff
+  @setState("Diff")
+  on press Detail.action -> goDetail
+  @setState("Options")
+  on press Proposal.action -> goProposal
+  @setState("Proposal")
+  on press Options.action -> viewDraft
+  @setState("Jacket")
+  on press Options.jacket -> press_Options_jacket
+  @setState("Jacket")
+  on click Options.option2 -> click_Options_option2
+  @setState("Proposal")
+  on click Options.option1 -> click_Options_option1
+
+  @setState("Matrix")
+  on press Verify.action -> goVerify
+  @setState("Verify")
+  on press Matrix.action -> inspectIssue
+}
+
+region Action (232, 42) {
+  prop label = ""
+  layer Body {
+    rect (0, 0, 100%, 42) { fill: C.Brand radius: 9 }
+    text (50%, 26) label { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  on click -> press
+}
+
+region NavItem (94, 56) {
+  prop label = ""
+  layer Body {
+    rect (0, 0, 94, 56) { fill: C.Paper }
+    text (47, 34) label { size: 14 weight: 550 color: C.Ink align: center }
+  }
+  on click -> press
+}

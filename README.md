@@ -2,9 +2,11 @@
 
 在 Codex 中预览、检查和修改 `.lloom` 设计。插件提供三个通用技能、一个 Codex 操作技能和本地 MCP 服务。
 
+[Codex 设计稿](docs/README.md)包含对话、单文件和全局入口的画板、外框和视口配置。
+
 ## 安装
 
-需要 Node.js 22 或更新版本。Git 视觉对照使用本机 Git。在本目录构建后再安装本地插件。
+需要 Node.js 22 或更新版本。Git 视觉对照使用本机 Git。在总工作区先运行 `pnpm install --frozen-lockfile` 和 `pnpm run build`，然后在本目录构建并安装插件。独立检出时，将 `LLOOM_UI_ROOT` 指向已构建的 lloom-ui 仓库。
 
 ```sh
 npm ci
@@ -40,4 +42,4 @@ codex plugin add lloom@lloom
 
 请在 [lloom-skills](https://github.com/longyi-0x0/lloom-skills) 修改三个通用技能和参考文档。[lloom-codex](skills/lloom-codex/SKILL.md) 在本仓库维护。本仓库的 [同步工作流](.github/workflows/sync-lloom-skill.yml) 在 `main` 收到推送时和每天 UTC 03:17 运行，也可在 Actions 中手动触发。
 
-工作流从 lloom-skills 的 `main` 镜像三个通用技能。工程解析器由 `@lonyi/lloom-project` 提供。有差异时由 GitHub Actions 提交到本仓库的 `main`。事件运行器 `vendor/prototype.mts` 源自 Design，并允许指定初始状态和实例尺寸。
+工作流从 lloom-skills 的 `main` 镜像三个通用技能。有差异时由 GitHub Actions 提交到本仓库的 `main`。工程解析器由 `@lonyi/lloom-project` 提供。画廊、工程导航和画布组件由 `@lonyi/lloom-ui` 提供。

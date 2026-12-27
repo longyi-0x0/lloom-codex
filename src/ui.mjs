@@ -1,9 +1,8 @@
+import { mountSceneLayers } from "@lonyi/lloom-ui/page-workspace";
 import { part, read, resolveStateId } from "@lonyi/lloom-core";
-import { compileDrawing } from "@lonyi/lloom-drawing";
-import { createCanvasRenderer } from "@lonyi/lloom-renderer-canvas";
-import { renderScene } from "@lonyi/lloom-renderer-svg";
 import { createSceneIndex } from "@lonyi/lloom-scene";
-import { createPrototype } from "../vendor/prototype.mts";
+import { mountArtwork } from "@lonyi/lloom-ui/artwork";
+import { createPrototype } from "@lonyi/lloom-ui/prototype";
 import { openDocument } from "./design.mjs";
 
 export function element(tag, attrs = {}, ...children) {
@@ -72,32 +71,17 @@ export function reference(view) {
   };
 }
 
-export function layerList(view, change) {
+export function layerList(view, change, disabled = false) {
   const scene = view.runtime.scene;
-  return element("div", { class: "layer-list" }, [...scene.children, ...scene.portals].map(layer =>
-    element("details", { open: layer.children.some(item => view.selected.has(item.id)) },
-      element("summary", {}, layer.name || layer.id.split(".").at(-1)),
-      ...layer.children.map(node => button(node.id.split(".").at(-1), () => change(node.id), {
-        class: view.selected.has(node.id) ? "active" : "", title: node.id,
-      })))));
-}
-
-function paint(surface, scene, box) {
-  const canvas = element("canvas", { "aria-hidden": "true" });
-  surface.replaceChildren(canvas);
-  try {
-    const { width, height } = surface.getBoundingClientRect();
-    if (!width || !height) throw new Error("画板尚未布局。");
-    createCanvasRenderer(canvas).render(compileDrawing(scene, box), {
-      width, height, fontFamily: "system-ui, sans-serif",
-      pixelRatio: Math.min(devicePixelRatio, 2, 4096 / Math.max(width, height)),
-    });
-  } catch {
-    surface.replaceChildren(element("img", {
-      alt: "", draggable: "false",
-      src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(renderScene(scene, box).toWellFormed()),
-    }));
-  }
+  const expanded = view.expandedLayers ??= new Set([...scene.children, ...scene.portals]
+    .filter(plane => [...view.selected].some(id => id.startsWith(plane.id + "."))).map(plane => plane.id));
+  return mountSceneLayers(document.createDocumentFragment(), scene, {
+    selected: view.selected, expanded, disabled,
+    select(id) {
+      change(id);
+      document.querySelector(`[data-layer-node="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+    },
+  });
 }
 
 export function artwork(view, { update, activate, annotate, output, onScale, decorate, compact = false, interactive = true, fit = Infinity, inset = 12 } = {}) {
@@ -111,6 +95,7 @@ export function artwork(view, { update, activate, annotate, output, onScale, dec
   const overlay = element("div", { class: "overlay", "aria-hidden": "true" });
   figure.append(surface, overlay);
   viewport.append(figure);
+  const paint = mountArtwork(surface, { maxPixelRatio: 2 });
   const positionDecoration = decorate?.(figure, viewport, view.crop ?? view.runtime.scene.frame);
   let pointer;
   let index;
@@ -137,7 +122,7 @@ export function artwork(view, { update, activate, annotate, output, onScale, dec
     figure.style.width = box[2] * scale + "px";
     figure.style.height = box[3] * scale + "px";
     figure.style.transform = "translate(" + view.pan[0] + "px," + view.pan[1] + "px)";
-    paint(surface, scene, box);
+    paint.update(scene, box);
     index = createSceneIndex(scene);
     highlights();
     positionDecoration?.();
@@ -152,7 +137,7 @@ export function artwork(view, { update, activate, annotate, output, onScale, dec
   }
   const observer = new ResizeObserver(draw);
   observer.observe(viewport);
-  viewport.dispose = () => observer.disconnect();
+  viewport.dispose = () => { observer.disconnect(); paint.destroy(); };
   viewport.redraw = draw;
 
   const point = event => {

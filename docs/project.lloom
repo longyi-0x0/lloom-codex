@@ -1,0 +1,729 @@
+import { ProjectTree } from "../../../packages/lloom-ui/docs/navigation.lloom"
+import { Studio } from "../../../packages/lloom-ui/docs/studio.lloom"
+import { EmbeddedPageWorkspace } from "../../../packages/lloom-ui/docs/events.lloom"
+import { EmbeddedProjectOverview } from "../../../packages/lloom-ui/docs/project.lloom"
+import { ReplyPreview } from "./cards.lloom"
+import { GlobalModes } from "./gallery.lloom"
+import { C, Mark } from "../../../packages/lloom-ui/docs/theme.lloom"
+import { Choice } from "../../../packages/lloom-ui/docs/controls.lloom"
+import { Discover, Album, Player, Recent, MiniPlayer, Widget, Cover0 } from "../../../packages/lloom-ui/docs/wave.lloom"
+
+region RecentLink (224, 26) {
+  prop name = ""
+  layer Row {
+    rect (0, 0, 100%, 100%) { fill: C.Paper }
+    text (0, 18) name { size: 14 weight: 400 color: C.Muted }
+  }
+  on click -> open
+}
+
+/// 全局入口只区分工程选择、全景、画布与流程预演。浏览和切换空间都在画布内完成。
+@data("工程名、空间、页面和预演步骤来自当前工程，Wave 与 Design 仅为样例。")
+@behavior("退出流程后恢复原取景。")
+region GlobalDesign "全局入口 · 共用原型" (1100, 720) {
+  layer Browse {
+    CodexBrowse workspace (0, 0, 1100, 720)
+  }
+  layer Base {
+    rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
+  }
+  layer Tree {
+    ProjectTree files (0, 0, 214, 720) { mainSelection: C.Light }
+  }
+  layer MiniTree {
+    ProjectTree files (0, 0, 214, 720) { miniSelection: C.Light }
+  }
+  layer WidgetTree {
+    ProjectTree files (0, 0, 214, 720) { widgetSelection: C.Light }
+  }
+  layer Footer {
+    GlobalProjectFooter project (0, 0, 1100, 720)
+  }
+  layer DesignTree {
+    ProjectTree files (0, 0, 214, 720) { state: "DesignPlatform" projectName: "Design" }
+  }
+  layer DesignFooter {
+    GlobalProjectFooter project (0, 0, 1100, 720) {
+      projectName: "Design" projectInitial: "D" projectTile: C.Light projectInk: C.Brand
+      waveActive: C.Paper designActive: C.Field waveCheck: "none" designCheck: C.Sub
+    }
+  }
+  layer DesignCanvas {
+    text (244, 41) "Codex / 对话预览" { size: 14 weight: 500 color: C.Sub }
+    ReplyPreview card (301, 158, 712, 404)
+  }
+  layer RunAction {
+    Choice run (963, 24, 114, 32) { label: "▷  运行流程" bg: C.Light ink: C.Brand }
+  }
+  layer Main {
+    rect (838.56, 0, 261.44, 720) { fill: C.Paper }
+    scale EmbeddedPageWorkspace workspace (214, 0, 886, 653.61)
+  }
+  layer CommentEntry {
+    CommentToggle start (600, 48, 50, 24)
+  }
+  layer Review {
+    ReviewBoard board (214, 0, 886, 720) { state: "Box" }
+  }
+  @setState("Comments")
+  on press CommentEntry.start -> comment
+  @setState("Player")
+  on close Review.board -> finishComments
+  @setState("Overview")
+  on back Review.board -> commentsToOverview
+  on draftReady Review.board -> addCommentToDraft
+  state Comments "画布 · 评论" { Base Tree Main Footer Review }
+  layer CanvasTools {
+    rect (214, 654, 886, 66) { fill: C.Paper }
+    rect (214, 654, 886, 1) { fill: C.Line }
+    Choice browse (234, 670, 112, 34) { label: "浏览页面" }
+    Choice run (953, 670, 126, 34) { label: "运行流程  →" bg: C.Brand ink: C.Paper }
+  }
+  layer Overview {
+    rect (838.56, 0, 261.44, 720) { fill: C.Paper }
+    scale EmbeddedProjectOverview workspace (214, 0, 886, 653.61)
+    text (233, 23) "全景" { size: 12 weight: 550 color: C.Ink }
+  }
+  layer Mini {
+    scale MiniPlayer art (324, 120, 360, 480)
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 51) "菜单栏弹窗" { size: 21 weight: 700 color: C.Ink }
+    text (818, 101) "MiniPlayer" { size: 16 weight: 600 color: C.Ink }
+    text (818, 147) "360 × 480    /    100%" { size: 14 weight: 500 color: C.Ink }
+    Choice back (818, 642, 258, 32) { label: "返回主窗口" bg: C.Light ink: C.Brand }
+  }
+  layer Widget {
+    scale Widget art (324, 180, 360, 360)
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 51) "桌面小组件" { size: 21 weight: 700 color: C.Ink }
+    text (818, 101) "Widget" { size: 16 weight: 600 color: C.Ink }
+    text (818, 147) "360 × 360    /    100%" { size: 14 weight: 500 color: C.Ink }
+    Choice back (818, 642, 258, 32) { label: "返回主窗口" bg: C.Light ink: C.Brand }
+  }
+  layer Entry {
+    rect (0, 0, 1100, 720) { fill: C.Paper radius: 0 }
+    scale Mark logo (180, 108, 64, 64)
+    text (260, 152) "Design" { size: 36 weight: 700 color: C.Ink }
+    text (180, 246) "最近工程" { size: 22 weight: 700 color: C.Ink }
+  }
+  layer NoRecent {
+    text (180, 295) "暂无最近工程。" { size: 14 color: C.Muted }
+    Choice choose (180, 345, 224, 32) { label: "选择工作区…" bg: C.Light ink: C.Brand }
+  }
+  layer Recent {
+    rect (180, 282, 740, 150) { fill: C.Canvas radius: 16 }
+    scale Cover0 cover (202, 305, 104, 104)
+    text (330, 343) "Wave" { size: 24 weight: 700 color: C.Ink }
+    text (330, 384) "本地工作区   /   Wave   /   lloom.design.json" { size: 15 weight: 500 color: C.Sub }
+    Choice wave (748, 340, 144, 32) { label: "继续设计  →" bg: C.Brand ink: C.Paper }
+    Choice choose (180, 477, 224, 32) { label: "选择工作区…" bg: C.Light ink: C.Brand }
+  }
+  @data("按最近打开时间倒序排列其余工程，排除主卡片中的工程。")
+  @layout("列表超出可用高度时在列表内纵向滚动，过长的工程名以省略号截断。")
+  @behavior("点击整行打开对应工程，键盘聚焦时可按回车打开。")
+  layer History {
+    RecentLink design (180, 527, 224, 26) { name: "Design" }
+    RecentLink atlas (180, 553, 224, 26) { name: "Atlas" }
+    RecentLink orbit (180, 579, 224, 26) { name: "Orbit" }
+  }
+  layer Picker {
+    rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
+    rect (266, 165, 568, 390) { fill: C.Paper radius: 18 }
+    text (298, 226) "选择工作区" { size: 24 weight: 700 color: C.Ink }
+    text (298, 283) "本机   /   项目" { size: 15 weight: 500 color: C.Sub }
+    rect (298, 312, 504, 76) { fill: C.Light radius: 10 }
+    text (321, 344) "Wave" { size: 17 weight: 650 color: C.Brand }
+    text (321, 370) "lloom.design.json   ·   3 个空间" { size: 14 weight: 500 color: C.Sub }
+    Choice cancel (526, 475, 114, 32) { label: "取消" }
+    Choice open (656, 475, 146, 32) { label: "打开工程" bg: C.Brand ink: C.Paper }
+  }
+  layer Run0 {
+    rect (0, 0, 1100, 720) { fill: C.Ink radius: 0 }
+    scale Discover screen (370, 0, 360, 720)
+    text (42, 68) "Wave    /    主窗口" { size: 16 weight: 650 color: C.Paper }
+    text (42, 126) "01    发现" { size: 25 weight: 700 color: C.Paper }
+    text (42, 170) "第 1 步，共 3 步" { size: 15 weight: 500 color: C.Light }
+    Choice next (42, 222, 208, 32) { label: "下一步  →" bg: C.Brand ink: C.Paper }
+    Choice exit (888, 34, 172, 32) { label: "退出运行" }
+  }
+  layer Run1 {
+    rect (0, 0, 1100, 720) { fill: C.Ink radius: 0 }
+    scale Album screen (370, 0, 360, 720)
+    text (42, 68) "Wave    /    主窗口" { size: 16 weight: 650 color: C.Paper }
+    text (42, 126) "02    专辑" { size: 25 weight: 700 color: C.Paper }
+    text (42, 170) "第 2 步，共 3 步" { size: 15 weight: 500 color: C.Light }
+    Choice next (42, 222, 208, 32) { label: "下一步  →" bg: C.Brand ink: C.Paper }
+    Choice exit (888, 34, 172, 32) { label: "退出运行" }
+  }
+  layer Run2 {
+    rect (0, 0, 1100, 720) { fill: C.Ink radius: 0 }
+    scale Player screen (370, 0, 360, 720) { state: "Playing" }
+    text (42, 68) "Wave    /    主窗口" { size: 16 weight: 650 color: C.Paper }
+    text (42, 126) "03    正在播放" { size: 25 weight: 700 color: C.Paper }
+    text (42, 170) "第 3 步，流程结束" { size: 15 weight: 500 color: C.Light }
+    Choice next (42, 222, 208, 32) { label: "重新运行  →" bg: C.Brand ink: C.Paper }
+    Choice exit (888, 34, 172, 32) { label: "退出运行" }
+  }
+
+  @setState("Browse")
+  on press CanvasTools.browse -> browsePages
+  @setState("Discover")
+  on press CanvasTools.run -> previewFlow
+  state Browse "画布 · 浏览页面" { Base Browse }
+  @setState("Overview")
+  on openProject Browse.workspace
+  @setState("Player")
+  on hostAction Browse.workspace
+  state Player "主窗口 · 页面工作区" { Base Tree Main CanvasTools Footer CommentEntry }
+  state Overview "工程全景" { Base Tree Overview Footer }
+  state Mini "空间 · 菜单栏弹窗" { Base MiniTree Mini RunAction Footer }
+  state Widget "空间 · 桌面小组件" { Base WidgetTree Widget RunAction Footer }
+  state DesignProject "Design · 对话预览" { Base DesignTree DesignCanvas DesignFooter }
+  state PlayerPicker "主窗口 · 打开项目" { Base Picker }
+  state OverviewPicker "全景 · 打开项目" { Base Picker }
+  state MiniPicker "菜单栏弹窗 · 打开项目" { Base Picker }
+  state WidgetPicker "桌面小组件 · 打开项目" { Base Picker }
+  state DesignPicker "Design · 打开项目" { Base Picker }
+  state NoRecent "最近工程 · 无记录" { Entry NoRecent }
+  default state Recent "恢复失败 · 多个记录" { Entry Recent History }
+  state Single "恢复失败 · 单个记录" { Entry Recent }
+  state Discover "运行 · 发现" { Base Run0 }
+  state Album "运行 · 专辑" { Base Run1 }
+  state RunPlayer "运行 · 正在播放" { Base Run2 }
+
+  state DiscoverMini "运行 · Discover / Mini" { Base Run0 }
+  state AlbumMini "运行 · Album / Mini" { Base Run1 }
+  state RunPlayerMini "运行 · RunPlayer / Mini" { Base Run2 }
+  state DiscoverWidget "运行 · Discover / Widget" { Base Run0 }
+  state AlbumWidget "运行 · Album / Widget" { Base Run1 }
+  state RunPlayerWidget "运行 · RunPlayer / Widget" { Base Run2 }
+
+  @setState("DiscoverMini")
+  on press RunAction.run in Mini -> press_RunAction_run_in_Mini
+  @setState("AlbumMini")
+  on press Run0.next in DiscoverMini -> press_Run0_next_in_DiscoverMini
+  @setState("Mini")
+  on press Run0.exit in DiscoverMini -> press_Run0_exit_in_DiscoverMini
+  @setState("RunPlayerMini")
+  on press Run1.next in AlbumMini -> press_Run1_next_in_AlbumMini
+  @setState("Mini")
+  on press Run1.exit in AlbumMini -> press_Run1_exit_in_AlbumMini
+  @setState("DiscoverMini")
+  on press Run2.next in RunPlayerMini -> press_Run2_next_in_RunPlayerMini
+  @setState("Mini")
+  on press Run2.exit in RunPlayerMini -> press_Run2_exit_in_RunPlayerMini
+  @setState("DiscoverWidget")
+  on press RunAction.run in Widget -> press_RunAction_run_in_Widget
+  @setState("AlbumWidget")
+  on press Run0.next in DiscoverWidget -> press_Run0_next_in_DiscoverWidget
+  @setState("Widget")
+  on press Run0.exit in DiscoverWidget -> press_Run0_exit_in_DiscoverWidget
+  @setState("RunPlayerWidget")
+  on press Run1.next in AlbumWidget -> press_Run1_next_in_AlbumWidget
+  @setState("Widget")
+  on press Run1.exit in AlbumWidget -> press_Run1_exit_in_AlbumWidget
+  @setState("DiscoverWidget")
+  on press Run2.next in RunPlayerWidget -> press_Run2_next_in_RunPlayerWidget
+  @setState("Widget")
+  on press Run2.exit in RunPlayerWidget -> press_Run2_exit_in_RunPlayerWidget
+  @setState("DesignProject")
+  on chooseDesign Footer.project -> switchToDesign
+  @setState("Player")
+  on chooseWave DesignFooter.project -> switchToWave
+  @setState("PlayerPicker")
+  on openProject Footer.project in Player -> chooseProjectFromPlayer
+  @setState("OverviewPicker")
+  on openProject Footer.project in Overview -> chooseProjectFromOverview
+  @setState("Player")
+  on press Picker.cancel in PlayerPicker -> cancelPickerToPlayer
+  @setState("Overview")
+  on press Picker.cancel in OverviewPicker -> cancelPickerToOverview
+  @setState("MiniPicker")
+  on openProject Footer.project in Mini -> chooseProjectFromMini
+  @setState("Mini")
+  on press Picker.cancel in MiniPicker -> cancelPickerToMini
+  @setState("WidgetPicker")
+  on openProject Footer.project in Widget -> chooseProjectFromWidget
+  @setState("Widget")
+  on press Picker.cancel in WidgetPicker -> cancelPickerToWidget
+  @setState("DesignPicker")
+  on openProject DesignFooter.project in DesignProject -> chooseProjectFromDesignProject
+  @setState("DesignProject")
+  on press Picker.cancel in DesignPicker -> cancelPickerToDesignProject
+  @setState("Player")
+  on showMain Tree.files -> viewPlayerFromMainSpace_player
+  @setState("Mini")
+  on showMini Tree.files -> viewMiniFromMainSpace_mini
+  @setState("Widget")
+  on showWidget Tree.files -> viewWidgetFromMainSpace_widget
+  @setState("Overview")
+  on openOverview Main.workspace -> openOverview
+  @setState("Player")
+  on openCanvas Overview.workspace -> openCanvas
+  on openTask Main.workspace -> requestDesignTask
+  @setState("Widget")
+  on showWidget MiniTree.files -> viewWidgetFromMini_widget
+  @setState("Player")
+  on press Mini.back -> viewPlayerFromMini_back
+  @setState("Player")
+  on showMain MiniTree.files -> viewPlayerFromMini_main
+  @setState("Mini")
+  on showMini WidgetTree.files -> viewMiniFromWidget_mini
+  @setState("Player")
+  on press Widget.back -> viewPlayerFromWidget_back
+  @setState("Player")
+  on showMain WidgetTree.files -> viewPlayerFromWidget_main
+  @setState("Player")
+  on press Recent.wave -> viewPlayerFromRecent_wave
+  @setState("DesignProject")
+  on open History.design -> openDesignFromHistory
+  on open History.atlas -> openAtlas
+  on open History.orbit -> openOrbit
+  @behavior("点击后直接打开系统文件选择框，选择 lloom.design.json 后打开工程。")
+  @behavior("系统文件选择框取消后保留最近工程页面。")
+  @a11y("关闭系统文件选择框后，仍在当前页面时将焦点归还给选择工作区按钮。")
+  @behavior("没有系统文件选择能力的宿主在当前页面展开工程路径输入框。")
+  on press Recent.choose -> chooseWorkspace
+  @behavior("点击后直接打开系统文件选择框，选择 lloom.design.json 后打开工程。")
+  @behavior("系统文件选择框取消后保留当前页面。")
+  @a11y("关闭系统文件选择框后，仍在当前页面时将焦点归还给选择工作区按钮。")
+  @behavior("没有系统文件选择能力的宿主在当前页面展开工程路径输入框。")
+  on press NoRecent.choose -> chooseWorkspace
+  @setState("Player")
+  on press Picker.open -> viewPlayerFromPicker_open
+  @setState("Album")
+  on press Run0.next -> viewAlbumFromRun0_next
+  @setState("Player")
+  on press Run0.exit -> viewPlayerFromRun0_exit
+  @setState("RunPlayer")
+  on press Run1.next -> viewRunPlayerFromRun1_next
+  @setState("Player")
+  on press Run1.exit -> viewPlayerFromRun1_exit
+  @setState("Discover")
+  on press Run2.next -> viewDiscoverFromRun2_next
+  @setState("Player")
+  on press Run2.exit -> viewPlayerFromRun2_exit
+}
+
+region GlobalProjectFooter "项目切换与工程设置" (214, 720) {
+  prop projectName = "Wave"
+  prop projectInitial = "W"
+  prop projectTile = #ffe9dd
+  prop projectInk = #8b442b
+  prop waveActive = C.Field
+  prop designActive = C.Paper
+  prop waveCheck = C.Sub
+  prop designCheck = "none"
+
+  layer Bar {
+    rect project (8, end(8), 152, 40) { fill: C.Paper opacity: 0 }
+    circle (24, 692, 9) { fill: projectTile }
+    text (24, end(24.5)) projectInitial { size: 9 weight: 650 color: projectInk align: center }
+    text (40, end(23.5)) projectName { size: 13 weight: 500 color: C.Sub }
+    rect settings (167, end(8), 38, 40) { fill: C.Paper opacity: 0 }
+    group gear (178, 684) {
+      path "M6.6 1.2h2.8l.4 1.9 1.4.8 1.8-.6 1.4 2.5-1.4 1.2v1.7l1.4 1.2-1.4 2.5-1.8-.6-1.4.8-.4 1.9H6.6l-.4-1.9-1.4-.8-1.8.6-1.4-2.5L3 8.7V7l-1.4-1.2L3 3.3l1.8.6 1.4-.8Z" { fill: none stroke: C.Sub strokeWidth: 1.25 }
+      circle (8, 7.9, 2) { fill: none stroke: C.Sub strokeWidth: 1.25 }
+    }
+  }
+  layer Menu {
+    rect dismiss (0, 0, 100%, 100%) { fill: C.Paper opacity: 0 }
+    rect (8, end(61), 197, 150) { fill: C.Ink radius: 12 opacity: 0.04 }
+    rect panel (8, end(63), 197, 150) { fill: C.Paper stroke: C.Line radius: 12 }
+    text (20, end(191)) "最近项目" { size: 12 weight: 500 color: C.Sub }
+    rect wave (13, end(151), 187, 34) { fill: waveActive radius: 7 }
+    rect (21, end(157), 22, 22) { fill: #ffe9dd radius: 6 }
+    text (32, end(163)) "W" { size: 11 weight: 700 color: #8b442b align: center }
+    text (52, end(163)) "Wave" { size: 13 weight: 500 color: C.Ink }
+    icon (177, end(161), 14, 14) { name: "check" color: waveCheck }
+    rect design (13, end(115), 187, 34) { fill: designActive radius: 7 }
+    rect (21, end(121), 22, 22) { fill: C.Light radius: 6 }
+    text (32, end(127)) "D" { size: 11 weight: 700 color: C.Brand align: center }
+    text (52, end(127)) "Design" { size: 13 weight: 500 color: C.Ink }
+    icon (177, end(125), 14, 14) { name: "check" color: designCheck }
+    rect (18, end(109), 177, 1) { fill: C.Line }
+    rect open (13, end(69), 187, 34) { fill: C.Paper radius: 7 }
+    icon (24, end(78), 16, 16) { name: "folder" color: C.Sub strokeWidth: 1.6 }
+    text (52, end(81)) "打开项目…" { size: 13 color: C.Ink }
+  }
+  layer Settings {
+    rect dismiss (0, 0, 100%, 100%) { fill: C.Paper opacity: 0 }
+    rect (8, end(61), 197, 206) { fill: C.Ink radius: 12 opacity: 0.04 }
+    rect panel (8, end(63), 197, 206) { fill: C.Paper stroke: C.Line radius: 12 }
+    text (21, end(243)) "工程设置" { size: 14 weight: 700 color: C.Ink }
+    text (21, end(211)) "项目名称" { size: 12 color: C.Sub }
+    rect (20, end(171), 173, 34) { fill: C.Field radius: 7 }
+    text (30, end(182)) projectName { size: 13 color: C.Ink }
+    text (21, end(151)) "配置文件" { size: 12 color: C.Sub }
+    rect (20, end(111), 173, 34) { fill: C.Field radius: 7 }
+    text (30, end(122)) "lloom.design.json" { size: 13 color: C.Ink }
+    Choice close (111, end(72), 82, 32) { label: "完成" ink: C.Ink }
+  }
+
+  layer ProjectActive {
+    rect (8, end(12), 152, 32) { fill: C.Field radius: 7 }
+    path "M142 694l3.5 -3.5 3.5 3.5" { fill: none stroke: C.Sub strokeWidth: 1.2 }
+  }
+  layer SettingsActive {
+    rect (170, end(12), 32, 32) { fill: C.Field radius: 7 }
+  }
+
+  default state Closed { Bar }
+  state HoverProject { ProjectActive Bar }
+  state HoverSettings { SettingsActive Bar }
+  state Projects "最近项目" { Menu ProjectActive Bar }
+  state ProjectSettings "工程设置" { Settings SettingsActive Bar }
+
+  @setState("HoverProject")
+  on pointerEnter Bar.project in Closed -> highlightProject
+  @setState("Closed")
+  on pointerLeave Bar.project in HoverProject -> clearProjectHighlight
+  @setState("HoverSettings")
+  on pointerEnter Bar.settings in Closed -> highlightSettings
+  @setState("Closed")
+  on pointerLeave Bar.settings in HoverSettings -> clearSettingsHighlight
+  @setState("Projects")
+  on click Bar.project -> showProjects
+  @setState("Closed")
+  on click Bar.project in Projects -> hideProjects
+  @setState("ProjectSettings")
+  on click Bar.settings -> showSettings
+  @setState("Closed")
+  on click Bar.settings in ProjectSettings -> hideSettings
+  @setState("Closed")
+  on click Menu.dismiss -> dismissProjects
+  @setState("Closed")
+  on click Menu.wave -> chooseWave
+  @setState("Closed")
+  on click Menu.design -> chooseDesign
+  @setState("Closed")
+  on click Menu.open -> openProject
+  @setState("Closed")
+  on click Settings.dismiss -> dismissSettings
+  @setState("Closed")
+  on press Settings.close -> closeSettings
+  on click Menu.panel -> keepProjects
+  on click Settings.panel -> keepSettings
+}
+
+region CodexBrowse (1100, 720) {
+  layer Browse {
+    scale Studio workspace (0, 0, 1100, 720) { context: "Codex" secondary: "返回画布" }
+  }
+  on openProject Browse.workspace -> openProject
+  on hostAction Browse.workspace -> hostAction
+}
+
+/// 首次打开 Design 时，在没有历史记录的情况下从这里选择工程。
+@behavior("启动时有明确的项目深链接则打开链接指定的工程。")
+@behavior("启动时没有深链接且有最近工程，直接恢复最后打开的工程。")
+@behavior("没有最近工程时显示无记录的首页。")
+@behavior("恢复最近工程失败时在首页显示原因，并提供最近工程和选择工作区入口。")
+@gallery("Codex")
+@entry
+@page("插件/最近工程")
+@viewport("Codex/全局入口")
+region GlobalRecent "最近工程" {
+  layer Content { GlobalDesign preview (0, 0, 1100, 720) { state: "NoRecent" } }
+  on chooseWorkspace Content.preview -> chooseWorkspace
+  on openAtlas Content.preview -> openAtlas
+  on openOrbit Content.preview -> openOrbit
+}
+
+/// 从「工程全景」开始走查，可继续操作原有原型。
+@gallery("Codex")
+@page("工作区/全景")
+@viewport("Codex/全局入口")
+region GlobalOverview "工程全景" {
+  layer Content {
+    GlobalDesign preview (0, 0, 1100, 720) { state: "Overview" }
+    GlobalModes modes (99, 8, 110, 34) { platform: C.Light }
+  }
+  on openCanvas Content.modes -> openCanvas
+  on openCanvas Content.preview -> openCanvas
+  on openGallery Content.modes -> openGallery
+}
+
+/// 从「页面工作区」开始走查，可继续操作原有原型。
+@gallery("Codex")
+@page("工作区/画布")
+@viewport("Codex/全局入口")
+region GlobalCanvas "页面工作区" {
+  layer Content {
+    GlobalDesign preview (0, 0, 1100, 720) { state: "Player" }
+    GlobalModes modes (99, 8, 110, 34) { canvas: C.Light }
+  }
+  on openPlatform Content.modes -> openPlatform
+  on openOverview Content.preview -> openPlatform
+  on openGallery Content.modes -> openGallery
+}
+
+/// 从「流程预演」开始走查，可继续操作原有原型。
+@gallery("Codex")
+@page("插件/流程预演")
+@viewport("Codex/全局入口")
+region GlobalRun "流程预演" {
+  layer Content { GlobalDesign preview (0, 0, 1100, 720) { state: "Discover" } }
+}
+
+@gallery("Codex")
+@page("工作区/评论")
+@viewport("Codex/全局入口")
+region GlobalComments "页面评论" {
+  layer Shell {
+    rect (0, 0, 1100, 720) { fill: C.Canvas }
+    ProjectTree files (0, 0, 214, 720) { mainSelection: C.Light }
+    rect (838.56, 0, 261.44, 720) { fill: C.Paper }
+    scale EmbeddedPageWorkspace workspace (214, 0, 886, 653.61)
+    GlobalProjectFooter project (0, 0, 1100, 720)
+    GlobalModes modes (99, 8, 110, 34) { canvas: C.Light }
+  }
+  on openPlatform Shell.modes -> commentsToOverview
+  on openGallery Shell.modes -> openGallery
+  layer Normal { ReviewBoard board (214, 0, 886, 720) { state: "Idle" } }
+  layer BoxTool { ReviewBoard board (214, 0, 886, 720) { state: "Box" } }
+  layer BoxMarked { ReviewBoard board (214, 0, 886, 720) { state: "BoxMarked" } }
+  layer PenTool { ReviewBoard board (214, 0, 886, 720) { state: "Pen" } }
+  layer ArrowTool { ReviewBoard board (214, 0, 886, 720) { state: "Arrow" } }
+  layer CommentTool { ReviewBoard board (214, 0, 886, 720) { state: "Point" } }
+  layer Writing { ReviewBoard board (214, 0, 886, 720) { state: "Edit" } }
+  layer Marked { ReviewBoard board (214, 0, 886, 720) { state: "Marked" } }
+  layer Submitted { ReviewBoard board (214, 0, 886, 720) { state: "Saved" } }
+  layer Detail { ReviewBoard board (214, 0, 886, 720) { state: "Preview" } }
+  layer Rejected { ReviewBoard board (214, 0, 886, 720) { state: "Failed" } }
+  layer Sent { ReviewBoard board (214, 0, 886, 720) { state: "Sent" } }
+  default state Idle "普通画布" { Shell Normal }
+  state Box "评论模式 · 框选" { Shell BoxTool }
+  state BoxMarked "已框选区域" { Shell BoxMarked }
+  state Pen "评论模式 · 画笔" { Shell PenTool }
+  state Arrow "评论模式 · 箭头" { Shell ArrowTool }
+  state Point "评论模式 · 点选评论" { Shell CommentTool }
+  state Edit "填写评论" { Shell Writing }
+  state Marked "标注与评论" { Shell Marked }
+  state Saved "已加入对话草稿" { Shell Submitted }
+  state Preview "查看待发送批注" { Shell Detail }
+  state Failed "未能加入草稿" { Shell Rejected }
+  state Sent "已随消息发送" { Shell Sent }
+  on close Normal.board -> finishComments
+  on back Normal.board -> commentsToOverview
+  on draftReady Normal.board -> addCommentToDraft
+  on close BoxTool.board -> finishComments
+  on back BoxTool.board -> commentsToOverview
+  on draftReady BoxTool.board -> addCommentToDraft
+  on close BoxMarked.board -> finishComments
+  on back BoxMarked.board -> commentsToOverview
+  on draftReady BoxMarked.board -> addCommentToDraft
+  on close PenTool.board -> finishComments
+  on back PenTool.board -> commentsToOverview
+  on draftReady PenTool.board -> addCommentToDraft
+  on close ArrowTool.board -> finishComments
+  on back ArrowTool.board -> commentsToOverview
+  on draftReady ArrowTool.board -> addCommentToDraft
+  on close CommentTool.board -> finishComments
+  on back CommentTool.board -> commentsToOverview
+  on draftReady CommentTool.board -> addCommentToDraft
+  on close Writing.board -> finishComments
+  on back Writing.board -> commentsToOverview
+  on draftReady Writing.board -> addCommentToDraft
+  on close Marked.board -> finishComments
+  on back Marked.board -> commentsToOverview
+  on draftReady Marked.board -> addCommentToDraft
+  on close Submitted.board -> finishComments
+  on back Submitted.board -> commentsToOverview
+  on draftReady Submitted.board -> addCommentToDraft
+  on close Detail.board -> finishComments
+  on back Detail.board -> commentsToOverview
+  on draftReady Detail.board -> addCommentToDraft
+  on close Rejected.board -> finishComments
+  on back Rejected.board -> commentsToOverview
+  on draftReady Rejected.board -> addCommentToDraft
+  on close Sent.board -> finishComments
+  on back Sent.board -> commentsToOverview
+  on draftReady Sent.board -> addCommentToDraft
+}
+
+region CommentToggle (50, 24) {
+  prop background = C.Field
+  prop ink = C.Ink
+  layer Button {
+    rect (0, 0, 50, 24) { fill: background radius: 6 }
+    path "M7 7 l10 4 -4 1 -2 4 Z" { fill: ink }
+    text (22, 16) "评论" { size: 11 weight: 550 color: ink }
+  }
+  on click -> press
+}
+
+region NotePin (28, 28) {
+  prop num = "1"
+  layer Marker {
+    path "M3 3 l20 8 -8 2 -3 9 Z" { fill: #1876ee stroke: C.Paper strokeWidth: 1.5 }
+    circle (21, 21, 6.5) { fill: #1876ee stroke: C.Paper }
+    text (21, 24) num { size: 8 weight: 700 color: C.Paper align: center }
+  }
+  on click -> inspect
+}
+
+/// 在当前画布上标注修改意见，一次完成后交给当前 Codex 对话草稿。
+@layout("评论入口在画布顶部，位于状态机按钮左侧。")
+@layout("评论工具条占用画布底部固定工具栏区域，与画布同宽。")
+@behavior("点击评论进入标注模式，保留原画布、取景和左右栏。")
+@behavior("选择框选、画笔或箭头后在画板上直接绘图，切换工具继续累加本次标注。")
+@behavior("框选生成可编辑的区域标注，整张画板继续可见。")
+@behavior("点选评论工具后，鼠标进入画板显示指针标记。")
+@behavior("在画板上单击放置带编号的指针标记。")
+@a11y("放置指针标记后，将焦点移到评论输入框。")
+@behavior("提交单条文字只保存到本次标注，继续使用其他工具。")
+@behavior("再次点编号可以查看该处评论。")
+@behavior("撤销按反向顺序撤消本次标注操作。")
+@behavior("取消放弃本次标注并恢复普通画布。")
+@data("完成时附上一张含本批框选、笔画、箭头和评论编号的完整画板 PNG。")
+@data("草稿正文只包含页面名、当前状态和编号评论。")
+@behavior("完成评论只将整批内容加入当前会话的草稿，由用户在 Codex 输入框手动发送。")
+@behavior("加入草稿时保留输入框中已有的文字与附件。")
+@behavior("宿主确认接收后退出标注模式，画布保留可回看的待发送标记。")
+@behavior("宿主确认发送或移除本批标注后，清除本批待发送标记。")
+@constraint("Codex 宿主负责草稿界面。整批画布数据的草稿承载方式和发送回执待实测。")
+region ReviewBoard "画布评论模式" (886, 720) {
+  layer Navigation {
+    rect back (8, 3, 46, 36) { fill: C.Paper opacity: 0 }
+  }
+  layer Inactive {
+    CommentToggle entry (386, 48, 50, 24)
+  }
+  layer Active {
+    CommentToggle entry (386, 48, 50, 24) { background: #eaf3ff ink: #1876ee }
+    rect artwork (181.56, 83.52, 261.44, 522.88) { fill: C.Paper opacity: 0 }
+  }
+  layer Dock {
+    rect (0, 654, 624.56, 66) { fill: C.Paper }
+    rect (0, 654, 624.56, 1) { fill: C.Line }
+    rect (519, 671, 92, 32) { fill: C.Field radius: 7 }
+    text (565, 691) "完成评论" { size: 12 weight: 600 color: C.Muted align: center }
+  }
+  layer BoxActive {
+    rect (13, 671, 62, 32) { fill: #eaf3ff radius: 7 }
+  }
+  layer PenActive {
+    rect (79, 671, 62, 32) { fill: #eaf3ff radius: 7 }
+  }
+  layer ArrowActive {
+    rect (145, 671, 62, 32) { fill: #eaf3ff radius: 7 }
+  }
+  layer PointActive {
+    rect (211, 671, 90, 32) { fill: #eaf3ff radius: 7 }
+  }
+  layer Tools {
+    rect (22, 682, 11, 9) { fill: none stroke: C.Sub strokeWidth: 1.3 }
+    text (39, 691) "框选" { size: 12 color: C.Ink }
+    rect box (13, 671, 62, 32) { fill: C.Paper opacity: 0 }
+    path "M89 692l1-4 8-8 3 3-8 8z" { fill: none stroke: C.Sub strokeWidth: 1.3 }
+    text (104, 691) "画笔" { size: 12 color: C.Ink }
+    rect pen (79, 671, 62, 32) { fill: C.Paper opacity: 0 }
+    path "M154 691l10-10m-6 0h6v6" { fill: none stroke: C.Sub strokeWidth: 1.3 }
+    text (170, 691) "箭头" { size: 12 color: C.Ink }
+    rect arrow (145, 671, 62, 32) { fill: C.Paper opacity: 0 }
+    path "M221 681 l12 5 -5 1 -2 5 Z" { fill: C.Sub }
+    text (239, 691) "点选评论" { size: 12 color: C.Ink }
+    rect point (211, 671, 90, 32) { fill: C.Paper opacity: 0 }
+    rect (314, 676, 1, 22) { fill: C.Line }
+    icon (326, 679, 16, 16) { name: "undo" color: C.Sub }
+    text (349, 691) "撤销" { size: 12 color: C.Sub }
+    rect undo (320, 671, 62, 32) { fill: C.Paper opacity: 0 }
+    text (496, 691) "取消" { size: 12 color: C.Sub align: center }
+    rect cancel (475, 671, 42, 32) { fill: C.Paper opacity: 0 }
+  }
+  layer Finish {
+    rect (519, 671, 92, 32) { fill: #1876ee radius: 7 }
+    text (565, 691) "完成评论" { size: 12 weight: 650 color: C.Paper align: center }
+    rect confirm (519, 671, 92, 32) { fill: C.Paper opacity: 0 }
+  }
+  layer FrameMark {
+    rect (193, 497, 238, 89) { fill: none stroke: #338aff strokeWidth: 2 }
+  }
+  layer Drawing {
+    path "M203 451 Q224 446 244 451 T278 449" { fill: none stroke: #e95242 strokeWidth: 3 }
+    path "M392 465 Q358 479 328 520 M327 506 L328 520 L342 517" { fill: none stroke: #e95242 strokeWidth: 3 }
+  }
+  layer Marker {
+    NotePin note (419, 499, 28, 28)
+  }
+  layer Editor {
+    rect (458, 467, 156, 131) { fill: C.Ink radius: 11 opacity: 0.08 }
+    rect (455, 464, 156, 131) { fill: C.Paper stroke: C.Line radius: 11 }
+    text (467, 485) "添加评论" { size: 13 weight: 650 color: C.Ink }
+    rect (467, 495, 132, 52) { fill: C.Paper stroke: #338aff radius: 6 }
+    text (477, 516) "按这个范围放大" { size: 12 color: C.Ink }
+    text (477, 533) "播放按钮。" { size: 12 color: C.Ink }
+    path "M537 522 v13" { fill: none stroke: #1876ee strokeWidth: 1.3 }
+    Choice save (485, 556, 114, 29) { label: "添加到本次标注" bg: #eaf3ff ink: #1876ee }
+  }
+  layer Detail {
+    rect (455, 474, 156, 86) { fill: C.Paper stroke: C.Line radius: 10 }
+    text (467, 497) "评论 1" { size: 13 weight: 650 color: C.Ink }
+    text (467, 521) "按这个范围放大" { size: 12 color: C.Ink }
+    text (467, 539) "播放按钮。" { size: 12 color: C.Ink }
+    icon (586, 481, 14, 14) { name: "close" color: C.Sub }
+    rect close (580, 477, 27, 27) { fill: C.Paper opacity: 0 }
+  }
+  layer Feedback {
+    rect (454, 499, 117, 29) { fill: C.Paper stroke: C.Line radius: 7 }
+    text (465, 518) "已加入对话草稿" { size: 12 color: C.Sub }
+  }
+  layer Failure {
+    rect (412, 608, 199, 32) { fill: #fff8ec stroke: #ebcd99 radius: 7 }
+    text (424, 628) "未能加入草稿，可重新完成评论。" { size: 11 color: C.Amber }
+  }
+  default state Idle "普通画布" { Navigation Inactive }
+  state Box "评论模式 · 框选" { Navigation Active Dock BoxActive Tools }
+  state BoxMarked "已框选区域" { Navigation Active FrameMark Dock BoxActive Tools Finish }
+  state Pen "评论模式 · 画笔" { Navigation Active FrameMark Drawing Dock PenActive Tools Finish }
+  state Arrow "评论模式 · 箭头" { Navigation Active FrameMark Drawing Dock ArrowActive Tools Finish }
+  state Point "评论模式 · 点选评论" { Navigation Active FrameMark Drawing Dock PointActive Tools Finish }
+  state Edit "填写评论" { Navigation Active FrameMark Drawing Marker Dock PointActive Tools Editor }
+  state Marked "标注与评论" { Navigation Active FrameMark Drawing Marker Dock PointActive Tools Finish }
+  state Saved "已加入对话草稿" { Navigation Inactive FrameMark Drawing Marker Feedback }
+  state Preview "查看待发送批注" { Navigation Inactive FrameMark Drawing Marker Detail }
+  @behavior("交接失败时保留整批标注和评论，允许重试。")
+  state Failed "未能加入草稿" { Navigation Active FrameMark Drawing Marker Dock PointActive Tools Finish Failure }
+  state Sent "已随消息发送" { Navigation Inactive }
+  on click Navigation.back -> back
+  @setState("Box")
+  on press Inactive.entry -> enterMode
+  on press Active.entry -> close
+  @setState("Idle")
+  on click Tools.cancel -> cancelBatch
+  @setState("BoxMarked")
+  on click Tools.box -> chooseBox
+  @setState("Box")
+  on click Tools.box in Box -> keepBox
+  @setState("Pen")
+  on click Tools.pen -> choosePen
+  @setState("Arrow")
+  on click Tools.arrow -> chooseArrow
+  @setState("Point")
+  on click Tools.point -> chooseComment
+  // 点击画板演示绘制结果。实际框选和画笔按指针轨迹生成标注。
+  @setState("BoxMarked")
+  on click Active.artwork in Box -> drawBox
+  @setState("Edit")
+  on click Active.artwork in Point -> placeComment
+  @setState("Marked")
+  on press Editor.save -> saveNote
+  @setState("Pen")
+  on click Tools.undo in Marked -> undoNote
+  @setState("Edit")
+  on inspect Marker.note in Marked -> editNote
+  @behavior("等待宿主确认期间禁用完成评论，避免同一批标注重复加入草稿。")
+  @setState("Saved")
+  on click Finish.confirm -> draftReady
+  @setState("Failed")
+  on draftRejected Finish.confirm -> keepBatch
+  @setState("Preview")
+  on inspect Marker.note in Saved -> inspectPending
+  @setState("Saved")
+  on click Detail.close -> closePreview
+  @setState("Sent")
+  on draftSent Marker.note -> clearSentBatch
+  @setState("Sent")
+  on draftRemoved Marker.note -> clearRemovedBatch
+}

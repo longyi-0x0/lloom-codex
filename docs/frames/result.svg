@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="808" height="732" viewBox="0 0 808 732" font-family="system-ui, sans-serif" font-size="14" fill="#25262a">
+  <rect width="808" height="732" fill="#fff"/>
+  <text x="24" y="32" font-weight="600">Codex　 /　 Wave</text>
+  <rect x="28" y="62" width="752" height="568" rx="14" stroke="#e1e2e6" fill="#fafafb"/>
+  <text x="48" y="91" font-weight="600">lloom.render</text>
+  <path d="M48 104H760" stroke="#e1e2e6"/>
+  <rect x="48" y="652" width="712" height="56" rx="18" fill="#fff" stroke="#dedfe3"/>
+  <text x="70" y="685" fill="#777881">＋　 继续对话…</text>
+  <circle cx="728" cy="680" r="17" fill="#292a2e"/>
+  <path d="M728 688v-16m-7 7 7-7 7 7" stroke="white" stroke-width="2" fill="none"/>
+</svg>

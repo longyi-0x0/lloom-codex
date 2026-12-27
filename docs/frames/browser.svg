@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="716" viewBox="0 0 1000 716">
+  <rect width="1000" height="716" fill="#f6f6f8"/>
+  <path d="M27 20l-6 6 6 6m20-12 6 6-6 6" fill="none" stroke="#63646c" stroke-width="1.6"/>
+  <rect x="78" y="9" width="844" height="34" rx="10" fill="white" stroke="#e5e5ea"/>
+  <text x="500" y="31" text-anchor="middle" font-family="system-ui" font-size="14" fill="#434352">localhost / wave</text>
+  <path d="M960 20h15m-15 6h15m-15 6h15" stroke="#63646c" stroke-width="1.6"/>
+</svg>

@@ -1,0 +1,183 @@
+import { C, Mark } from "../../../packages/lloom-ui/docs/theme.lloom"
+import { Album, Cover0, MiniPlayer, Player } from "../../../packages/lloom-ui/docs/wave.lloom"
+
+region GlobalModes (110, 34) {
+  prop platform = C.Field
+  prop canvas = C.Field
+  prop gallery = C.Field
+  layer Modes {
+    rect (0, 0, 110, 34) { fill: C.Paper }
+    rect (0, 3, 110, 28) { fill: C.Field radius: 7 }
+    rect platforms (2, 5, 34, 24) { fill: platform radius: 5 }
+    rect artwork (38, 5, 34, 24) { fill: canvas radius: 5 }
+    rect library (74, 5, 34, 24) { fill: gallery radius: 5 }
+    text (19, 21) "平台" { size: 11 color: C.Ink align: center }
+    text (55, 21) "画布" { size: 11 color: C.Ink align: center }
+    text (91, 21) "画廊" { size: 11 color: C.Ink align: center }
+  }
+  on click Modes.platforms -> openPlatform
+  on click Modes.artwork -> openCanvas
+  on click Modes.library -> openGallery
+}
+
+region GalleryItem (188, 28) {
+  prop label = ""
+  prop background = C.Paper
+  prop marker = "◇"
+  layer Row {
+    rect (0, 0, 100%, 28) { fill: background radius: 6 }
+    text (10, 19) marker { size: 11 color: C.Brand }
+    text (27, 19) label { size: 12 color: C.Ink }
+  }
+  on click -> select
+}
+
+/// 沿用 gallery-web 的分组、组件、状态三级目录及独立预览。Wave 条目用于走查。
+@gallery("Codex")
+@page("工作区/画廊")
+@viewport("Codex/全局入口")
+@data("目录列出当前工程内所有组件 Region，包括未标记 @gallery 的组件。注册为工程页面的 Region 在画布入口查找。")
+@data("组件归入 @gallery 指定的分组。没有分组的组件归入「未分组」。")
+@behavior("搜索匹配分组路径、组件名称与 ID，以及状态名称与 ID。")
+@behavior("展开或折叠目录分组时保持当前预览。")
+@behavior("点击组件比较全部状态；点击状态子项可独立预览该状态。")
+@behavior("切换到平台或画布时保留各入口最近的选择。")
+@layout("目录单独滚动，入口、搜索和工程切换固定。")
+region GlobalGallery "组件画廊" (1100, 720) {
+  layer Frame {
+    rect (0, 0, 1100, 720) { fill: C.Canvas }
+    rect (0, 0, 214, 720) { fill: C.Paper }
+    rect (213, 0, 1, 720) { fill: C.Line }
+    scale Mark (10, 14, 20, 20)
+    text (36, 30) "Wave" { size: 14 weight: 650 color: C.Ink }
+    GlobalModes modes (99, 8, 110, 34) { gallery: C.Light }
+    rect (10, 58, 194, 34) { fill: C.Field radius: 7 }
+    circle (23, 73, 4.5) { fill: none stroke: C.Muted strokeWidth: 1.2 }
+    path "M26 77 l4 4" { fill: none stroke: C.Muted strokeWidth: 1.2 }
+    text (37, 79) "搜索组件或状态" { size: 12 color: C.Muted }
+    GalleryItem all (10, 106, 194, 28) { label: "全部组件" }
+    path "M15 152 l4 4 4 -4" { fill: none stroke: C.Muted strokeWidth: 1.3 }
+    text (29, 159) "播放" { size: 12 weight: 650 color: C.Sub }
+    GalleryItem player (24, 170, 180, 28) { label: "Player" }
+    GalleryItem playing (41, 198, 163, 28) { label: "播放中" marker: "▪" }
+    GalleryItem paused (41, 226, 163, 28) { label: "暂停" marker: "▪" }
+    GalleryItem loading (41, 254, 163, 28) { label: "缓冲中" marker: "▪" }
+    GalleryItem mini (24, 282, 180, 28) { label: "MiniPlayer" }
+    path "M15 334 l4 4 4 -4" { fill: none stroke: C.Muted strokeWidth: 1.3 }
+    text (29, 341) "内容" { size: 12 weight: 650 color: C.Sub }
+    GalleryItem album (24, 352, 180, 28) { label: "Album" }
+    path "M15 403 l4 4 4 -4" { fill: none stroke: C.Muted strokeWidth: 1.3 }
+    text (29, 410) "未分组" { size: 12 weight: 650 color: C.Sub }
+    GalleryItem cover (24, 421, 180, 28) { label: "Cover0" }
+    rect (0, 670, 213, 1) { fill: C.Line }
+    circle (24, 695, 8) { fill: #ffe9dd }
+    text (24, 698) "W" { size: 9 weight: 650 color: #8b442b align: center }
+    text (40, 700) "Wave" { size: 12 color: C.Sub }
+    rect (214, 0, 886, 50) { fill: C.Paper }
+    rect (214, 49, 886, 1) { fill: C.Line }
+    text (238, 31) "画廊" { size: 14 weight: 600 color: C.Ink }
+  }
+  layer All {
+    GalleryItem (10, 106, 194, 28) { label: "全部组件" background: C.Light }
+    text (238, 91) "全部组件" { size: 22 weight: 650 color: C.Ink }
+    text (238, 130) "播放" { size: 13 weight: 650 color: C.Sub }
+    rect player (238, 146, 174, 242) { fill: C.Paper stroke: C.Line radius: 10 }
+    scale Player (280, 164, 90, 180) { state: "Playing" }
+    text (253, 371) "Player" { size: 14 weight: 650 color: C.Ink }
+    rect mini (428, 146, 174, 242) { fill: C.Paper stroke: C.Line radius: 10 }
+    scale MiniPlayer (458, 179, 114, 152)
+    text (443, 371) "MiniPlayer" { size: 14 weight: 650 color: C.Ink }
+    text (238, 422) "内容" { size: 13 weight: 650 color: C.Sub }
+    rect album (238, 438, 174, 242) { fill: C.Paper stroke: C.Line radius: 10 }
+    scale Album (280, 456, 90, 180)
+    text (253, 663) "Album" { size: 14 weight: 650 color: C.Ink }
+    text (448, 422) "未分组" { size: 13 weight: 650 color: C.Sub }
+    rect cover (448, 438, 174, 242) { fill: C.Paper stroke: C.Line radius: 10 }
+    scale Cover0 (468, 473, 134, 134)
+    text (463, 663) "Cover0" { size: 14 weight: 650 color: C.Ink }
+  }
+  layer PlayerOverview {
+    GalleryItem (24, 170, 180, 28) { label: "Player" background: C.Light }
+    text (238, 91) "Player" { size: 22 weight: 650 color: C.Ink }
+    text (238, 119) "播放 / Player" { size: 13 color: C.Sub }
+    text (250, 157) "播放中" { size: 13 weight: 600 color: C.Ink }
+    text (526, 157) "暂停" { size: 13 weight: 600 color: C.Ink }
+    text (802, 157) "缓冲中" { size: 13 weight: 600 color: C.Ink }
+    scale Player (250, 174, 220, 440) { state: "Playing" }
+    scale Player (526, 174, 220, 440) { state: "Paused" }
+    scale Player (802, 174, 220, 440) { state: "Loading" }
+    rect playing (242, 136, 236, 486) { fill: C.Paper opacity: 0 }
+    rect paused (518, 136, 236, 486) { fill: C.Paper opacity: 0 }
+    rect loading (794, 136, 236, 486) { fill: C.Paper opacity: 0 }
+  }
+  layer Playing {
+    GalleryItem (41, 198, 163, 28) { label: "播放中" marker: "▪" background: C.Light }
+    text (238, 91) "Player / 播放中" { size: 22 weight: 650 color: C.Ink }
+    scale Player (518, 132, 260, 520) { state: "Playing" }
+  }
+  layer Paused {
+    GalleryItem (41, 226, 163, 28) { label: "暂停" marker: "▪" background: C.Light }
+    text (238, 91) "Player / 暂停" { size: 22 weight: 650 color: C.Ink }
+    scale Player (518, 132, 260, 520) { state: "Paused" }
+  }
+  layer Loading {
+    GalleryItem (41, 254, 163, 28) { label: "缓冲中" marker: "▪" background: C.Light }
+    text (238, 91) "Player / 缓冲中" { size: 22 weight: 650 color: C.Ink }
+    scale Player (518, 132, 260, 520) { state: "Loading" }
+  }
+  layer Mini {
+    GalleryItem (24, 282, 180, 28) { label: "MiniPlayer" background: C.Light }
+    text (238, 91) "MiniPlayer" { size: 22 weight: 650 color: C.Ink }
+    scale MiniPlayer (475, 145, 324, 432)
+  }
+  layer Album {
+    GalleryItem (24, 352, 180, 28) { label: "Album" background: C.Light }
+    text (238, 91) "Album" { size: 22 weight: 650 color: C.Ink }
+    scale Album (518, 132, 260, 520)
+  }
+  layer Cover {
+    GalleryItem (24, 421, 180, 28) { label: "Cover0" background: C.Light }
+    text (238, 91) "Cover0" { size: 22 weight: 650 color: C.Ink }
+    scale Cover0 (499, 184, 300, 300)
+  }
+  default state All "全部组件" { Frame All }
+  state Player "Player · 状态对照" { Frame PlayerOverview }
+  state Playing "Player · 播放中" { Frame Playing }
+  state Paused "Player · 暂停" { Frame Paused }
+  state Loading "Player · 缓冲中" { Frame Loading }
+  state Mini "MiniPlayer" { Frame Mini }
+  state Album "Album" { Frame Album }
+  state Cover "Cover0" { Frame Cover }
+  on openPlatform Frame.modes -> openPlatform
+  on openCanvas Frame.modes -> openCanvas
+  @setState("All")
+  on select Frame.all -> showAll
+  @setState("Player")
+  on select Frame.player -> showPlayer
+  @setState("Playing")
+  on select Frame.playing -> showPlaying
+  @setState("Paused")
+  on select Frame.paused -> showPaused
+  @setState("Loading")
+  on select Frame.loading -> showLoading
+  @setState("Mini")
+  on select Frame.mini -> showMini
+  @setState("Album")
+  on select Frame.album -> showAlbum
+  @setState("Cover")
+  on select Frame.cover -> showCover
+  @setState("Player")
+  on click All.player -> browsePlayer
+  @setState("Mini")
+  on click All.mini -> browseMini
+  @setState("Album")
+  on click All.album -> browseAlbum
+  @setState("Cover")
+  on click All.cover -> browseCover
+  @setState("Playing")
+  on click PlayerOverview.playing -> previewPlaying
+  @setState("Paused")
+  on click PlayerOverview.paused -> previewPaused
+  @setState("Loading")
+  on click PlayerOverview.loading -> previewLoading
+}

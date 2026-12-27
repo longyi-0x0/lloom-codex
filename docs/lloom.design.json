@@ -1,0 +1,180 @@
+{
+  "name": "Codex",
+  "platforms": {
+    "Codex": {
+      "surfaces": {
+        "对话预览": {
+          "width": 808,
+          "height": 676,
+          "background": "./frames/conversation.svg",
+          "viewport": {
+            "x": 48,
+            "y": 156,
+            "width": 712,
+            "height": 404
+          }
+        },
+        "全屏预览": {
+          "width": 808,
+          "height": 676
+        },
+        "文件查看器": {
+          "width": 1500,
+          "height": 772,
+          "background": "./frames/file.svg",
+          "viewport": {
+            "x": 400,
+            "y": 52,
+            "width": 1100,
+            "height": 720
+          }
+        },
+        "全局入口": {
+          "width": 1312,
+          "height": 772,
+          "background": "./frames/global.svg",
+          "viewport": {
+            "x": 212,
+            "y": 52,
+            "width": 1100,
+            "height": 720
+          }
+        }
+      },
+      "flows": [
+        {
+          "from": {
+            "surface": "对话预览",
+            "page": "插件/工程引用"
+          },
+          "to": {
+            "surface": "对话预览",
+            "page": "插件/多方案对比"
+          },
+          "event": "openCoverSelection",
+          "label": "对比方案"
+        },
+        {
+          "from": {
+            "surface": "对话预览",
+            "page": "插件/多方案对比"
+          },
+          "to": {
+            "surface": "对话预览",
+            "page": "插件/工程引用"
+          },
+          "event": "viewProjectReference",
+          "label": "查看原稿"
+        },
+        {
+          "from": {
+            "surface": "全局入口",
+            "page": "工作区/评论"
+          },
+          "to": {
+            "surface": "全局入口",
+            "page": "工作区/画布"
+          },
+          "event": "finishComments",
+          "label": "退出评论"
+        },
+        {
+          "from": {
+            "surface": "全局入口",
+            "page": "工作区/评论"
+          },
+          "to": {
+            "surface": "全局入口",
+            "page": "工作区/全景"
+          },
+          "event": "commentsToOverview",
+          "label": "返回全景"
+        },
+        {
+          "from": {
+            "surface": "全局入口",
+            "page": "工作区/全景"
+          },
+          "to": {
+            "surface": "全局入口",
+            "page": "工作区/画布"
+          },
+          "event": "openCanvas",
+          "label": "画布"
+        },
+        {
+          "from": {
+            "surface": "全局入口",
+            "page": "工作区/全景"
+          },
+          "to": {
+            "surface": "全局入口",
+            "page": "工作区/画廊"
+          },
+          "event": "openGallery",
+          "label": "画廊"
+        },
+        {
+          "from": {
+            "surface": "全局入口",
+            "page": "工作区/画布"
+          },
+          "to": {
+            "surface": "全局入口",
+            "page": "工作区/全景"
+          },
+          "event": "openPlatform",
+          "label": "平台"
+        },
+        {
+          "from": {
+            "surface": "全局入口",
+            "page": "工作区/画布"
+          },
+          "to": {
+            "surface": "全局入口",
+            "page": "工作区/画廊"
+          },
+          "event": "openGallery",
+          "label": "画廊"
+        },
+        {
+          "from": {
+            "surface": "全局入口",
+            "page": "工作区/画廊"
+          },
+          "to": {
+            "surface": "全局入口",
+            "page": "工作区/全景"
+          },
+          "event": "openPlatform",
+          "label": "平台"
+        },
+        {
+          "from": {
+            "surface": "全局入口",
+            "page": "工作区/画廊"
+          },
+          "to": {
+            "surface": "全局入口",
+            "page": "工作区/画布"
+          },
+          "event": "openCanvas",
+          "label": "画布"
+        },
+        {
+          "from": {
+            "surface": "全局入口",
+            "page": "工作区/评论"
+          },
+          "to": {
+            "surface": "全局入口",
+            "page": "工作区/画廊"
+          },
+          "event": "openGallery",
+          "label": "画廊"
+        }
+      ]
+    }
+  }
+}

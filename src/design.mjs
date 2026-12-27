@@ -7,10 +7,10 @@ export const projectName = "lloom.design.json";
 export const designFile = path => /\.lloom$/i.test(path);
 export const annotation = project.annotation;
 
-export function openDocument(snapshot, target = snapshot.target) {
+export function documentOptions(snapshot) {
   const modules = new Map(snapshot.modules.map(module => [module.id, module]));
   const configs = new Map(snapshot.configs.map(({ id, source }) => [id, () => project.readDesignProject(source)]));
-  const options = {
+  return {
     id: snapshot.id,
     resolveImport(specifier, importer) {
       const id = modules.get(importer)?.imports.find(([name]) => name === specifier)?.[1];
@@ -23,6 +23,10 @@ export function openDocument(snapshot, target = snapshot.target) {
       return project.projectSizeResolver(config?.platforms)(region);
     },
   };
+}
+
+export function openDocument(snapshot, target = snapshot.target) {
+  const options = documentOptions(snapshot);
   return { document: readDocument(snapshot.source, target, options), options };
 }
 

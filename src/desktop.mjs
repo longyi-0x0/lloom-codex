@@ -1,7 +1,11 @@
+import { mountStateRail } from "@lonyi/lloom-ui/page-workspace";
+import { mountGallery } from "@lonyi/lloom-ui/gallery";
+import { buildFileCatalog } from "@lonyi/lloom-ui/gallery-catalog";
+import { documentOptions } from "./design.mjs";
 import { createSceneIndex } from "@lonyi/lloom-scene";
 import { createCommentBatch } from "./comments.mjs";
 import { pageKey, projectNavigation } from "./project-nav.mjs";
-import { projectGallery } from "./project-gallery.mjs";
+import { mountProjectGallery } from "./project-gallery.mjs";
 import { machineView, ordinary, projectOverview, spatialView } from "./page-workspace.mjs";
 import { mountReview, mountAcceptance } from "./review-view.mjs";
 import { artwork, button, checkList, code, createView, element, group, heading, inputForm, layerList, reference, replace, revisionLabel, select, sourceAt, text } from "./ui.mjs";
@@ -29,7 +33,7 @@ function changeView(view, target, state, size, instanceStates = view.instanceSta
   const next = createView(view.snapshot, { ...view.size, ...size, target, state, instanceStates, initialState: view.initialState });
   next.mode = view.mode;
   if (next.target === view.target) {
-    Object.assign(next, { selected: view.selected, comments: view.comments, crop: view.crop, zoom: view.zoom, pan: view.pan, camera: view.camera });
+    Object.assign(next, { selected: view.selected, comments: view.comments, crop: view.crop, zoom: view.zoom, pan: view.pan, camera: view.camera, expandedLayers: view.expandedLayers });
   }
   return next;
 }
@@ -68,6 +72,10 @@ function canvasView(view, state, render, { onState, output, tools = true, extra 
   }
   const states = workspace && !view.initialState ? [ordinary, ...view.design.states] : view.design.states;
   const ticks = projectPage && tools && onState && workspace?.mode !== "machine" && states.length > 0;
+  const rail = ticks && mountStateRail(document.createDocumentFragment(), states, view.state, value => {
+    onState(value);
+    document.querySelector('.page-state-rail [aria-pressed="true"]')?.focus({ preventScroll: true });
+  }, marking);
   const focusObject = projectPage && tools ? path => {
     if (marking) return;
     const bounds = createSceneIndex(view.runtime.scene).getVisibleBounds(path);
@@ -136,13 +144,8 @@ function canvasView(view, state, render, { onState, output, tools = true, extra 
             "aria-pressed": String(workspace.mode === mode) }))))
         : group(...leading, ...controls.childNodes),
       stage,
-      workspace && workspace.mode !== "machine" && element("aside", { class: "project-layer-tree", "aria-label": "图层" },
-        element("h3", {}, "图层"), element("strong", {}, "▾ " + view.target), layerList(view, focusObject)),
-      ticks && element("div", { class: "project-state-ticks" + (states.length > 12 ? " scroll-ticks" : ""), role: "group", "aria-label": "状态" },
-        states.map(item => button(element("span", { "aria-hidden": "true" }, item.name || item.id), () => {
-          onState(item.id);
-          document.querySelector('.project-state-ticks [aria-pressed="true"]')?.focus({ preventScroll: true });
-        }, { "aria-label": item.name || item.id, title: item.name || item.id, disabled: marking, "aria-pressed": String(view.state === item.id) }))),
+      workspace && workspace.mode !== "machine" && layerList(view, focusObject, marking),
+      rail,
       !marking && view.inspection && stage.redraw && button("返回画板", leaveInspection, { class: "project-return-board" }),
       !marking && projectPage && stage.redraw && element("details", { class: "project-artwork-tools" }, element("summary", {}, "画布工具"), controls),
       state.note && inputForm("批注内容", "添加批注", comment => {
@@ -196,139 +199,91 @@ function overlay(state, render, host, validateQuote) {
     feedback(state));
 }
 
-function thumbnails(snapshot, cards, activate, unavailable, layout) {
-  return element("div", { class: "cards " + layout }, cards.map(card => {
-    let drawing;
-    let error;
-    try {
-      const preview = card.state ?? card.states?.find(item => item.default)?.id ?? card.states?.[0]?.id;
-      drawing = artwork(createView(snapshot, { target: card.target, state: preview }), { compact: true, interactive: false, fit: 1 });
-    }
-    catch (cause) { error = cause.message; }
-    const details = error ? text(error, "error") : card.detail && text(card.detail);
-    return element("button", { class: "card", type: "button", title: card.name, onclick: () => error ? unavailable(error) : activate(card) },
-      drawing ?? text("无法渲染"), element("span", { class: "card-caption" }, element("strong", {}, card.label), details));
-  }));
-}
-
 export function mountFile(root, file, host) {
-  const state = { section: "regions" };
+  const state = {};
   let sequence = 0;
   let disposed = false;
-  function change(region, mode) {
-    try {
-      state.view = createView(state.snapshot, { target: region.target, state: region.state });
-      state.section = mode;
-      state.error = "";
-    } catch (error) { state.error = error.message; }
-    render();
-  }
-  function render() {
-    const unavailable = error => { state.error = error; render(); };
-    const snapshot = state.snapshot;
-    const groups = new Map();
-    for (const region of snapshot?.regions ?? []) {
-      const name = region.gallery ?? "其他组件";
-      if (!groups.has(name)) groups.set(name, []);
-      groups.get(name).push(region);
-    }
-    const currentGroup = groups.has(state.group) ? state.group : groups.keys().next().value;
-    const back = button("‹  全部组件", () => { state.section = "regions"; render(); });
-    const title = element("header", { class: "gallery-header" },
-      state.section === "states" && back,
-      heading(state.section === "regions" ? "全部组件" : state.view?.target || "文件查看器"),
-      state.section === "states" ? text(state.view.dimensions.join(" × ") + "  /  " + state.view.design.states.length + " 个状态") :
-        text(snapshot ? "共 " + snapshot.regions.length + " 个 · 只读" : file.name + " · 只读"),
-      state.section === "regions" && groups.size > 1 && element("div", { class: "gallery-groups" },
-        [...groups].map(([name, regions]) => button(name + "  " + regions.length, () => {
-          state.group = name;
-          render();
-        }, { class: name === currentGroup ? "active" : "", "aria-pressed": String(name === currentGroup) }))),
-      state.section === "regions" && button("重新加载", () => reload(), { disabled: state.busy, class: "quiet gallery-reload" }));
-    const panel = overlay(state, render, host);
-    if (state.source !== undefined) { replace(root, title, panel); return; }
-    let content;
-    if (state.section === "canvas" && state.view) content = canvasView(state.view, state, render, {
-      onState: value => { state.view = changeView(state.view, state.view.target, value); render(); },
-      leading: [state.view.design.states.length
-        ? button("‹  状态对照", () => { state.section = "states"; render(); }) : back],
-      tools: false,
-      sidePanel: panel,
-    });
-    else if (state.section === "states" && state.view) content = element("section", { class: "gallery-state-view" },
-      thumbnails(snapshot, state.view.design.states.map(item => ({
-        target: state.view.target, state: item.id, label: item.id, name: item.name,
-      })), card => change(card, "canvas"), unavailable, "state-cards"),
-      text("选择一个状态查看图层和属性。"));
-    else if (snapshot?.regions.length) content = thumbnails(snapshot, groups.get(currentGroup).map(region => ({
-      label: region.id, target: region.id, states: region.states,
-      detail: region.states.length ? region.states.length + " 个状态 →" : "",
-    })), card => change(card, card.states.length ? "states" : "canvas"), unavailable,
-      "region-cards" + (groups.size > 1 && groups.get(currentGroup).length <= 3 ? " compact-group" :
-        groups.size > 1 && groups.get(currentGroup).length > 8 ? " dense-group" : ""));
-    else if (snapshot) content = text("此文件没有可预览的 Region。");
-    replace(root, state.section !== "canvas" && title, feedback(state), state.workspace && group(
-      button("授权项目并重试", async () => {
-        state.busy = true;
-        render();
+  const footer = element("footer", { class: "file-gallery-footer" }, button("重新加载文件", () => reload()));
+  const gallery = mountGallery(root, {
+    footer,
+    defaultView: "inspect",
+    emptyMessage: { title: "此文件没有可预览的 Region。" },
+    views: [{
+      id: "inspect",
+      label: "检查画布",
+      available: ({ component, state }) => Boolean((state ?? component).preview),
+      mount(panel, { component, state: selected }) {
         try {
-          await host.authorize(state.workspace);
-          await reload();
+          const prior = state.view;
+          const view = createView(state.snapshot, { target: component.id, state: selected?.id });
+          if (prior?.target === view.target && prior.state === view.state) {
+            Object.assign(view, { zoom: prior.zoom, pan: prior.pan, mode: prior.mode });
+            const index = createSceneIndex(view.runtime.scene);
+            view.selected = new Set([...prior.selected].filter(path => index.findById(path)));
+            if (view.selected.size !== prior.selected.size) state.error = "部分选区在新版中无法定位。";
+          }
+          state.view = view;
+          renderCanvas();
         } catch (error) {
-          state.error = error.message;
-          state.busy = false;
-          render();
+          panel.replaceChildren(text(error.message, "error"));
         }
-      }, { disabled: state.busy })), content);
-  }
+        function renderCanvas() {
+          const sidePanel = overlay(state, renderCanvas, host);
+          if (state.source !== undefined) { replace(panel, sidePanel); return; }
+          replace(panel, feedback(state), canvasView(state.view, state, renderCanvas, {
+            onState(value) {
+              const params = new URLSearchParams({ file: component.path, region: component.id, view: "inspect" });
+              if (value != null) params.set("state", value);
+              gallery.open("#" + params);
+            },
+            tools: false,
+            sidePanel,
+          }));
+        }
+        return () => { replace(panel); state.source = state.quote = undefined; };
+      },
+    }],
+  });
+
   async function reload(background = false) {
     const run = ++sequence;
-    if (!background) {
-      state.busy = true;
-      render();
-    }
-    let changed = !background;
+    const refresh = footer.querySelector("button");
+    state.busy = true;
+    refresh.disabled = true;
+    if (!state.snapshot) gallery.showMessage({ title: "正在读取文件…", busy: true });
     try {
       const source = await host.read(file.resourceUri);
       const snapshot = await host.call("file_snapshot", { source, name: file.name });
       if (disposed || run !== sequence) return;
       if (background && (state.source !== undefined || state.quote || state.snapshot?.revision === snapshot.revision)) return;
-      const prior = state.view;
-      const region = prior && snapshot.regions.find(item => item.id === prior.target);
-      const next = region && createView(snapshot, { target: prior.target,
-        state: region.states.some(item => item.id === prior.state) ? prior.state : undefined });
-      changed = true;
-      Object.assign(state, { snapshot, view: next, error: "", workspace: undefined });
-      if (prior && !next) state.section = "regions";
-      if (next) {
-        Object.assign(next, { selected: prior.selected, comments: prior.comments, zoom: prior.zoom, pan: prior.pan, mode: prior.mode });
-        if ([...next.selected].some(path => !createSceneIndex(next.runtime.scene).findById(path)))
-          state.error = "部分选区在新版中无法定位。";
-      }
+      const catalog = buildFileCatalog(snapshot.file ?? file.name, snapshot.source, documentOptions(snapshot));
+      Object.assign(state, { snapshot, error: "" });
+      gallery.update(catalog, { resetMissingSelection: true });
     } catch (error) {
-      if (disposed || run !== sequence) return;
-      if (background && state.snapshot) return;
-      changed = true;
-      state.error = error.message;
-      state.workspace = error.workspace;
+      if (disposed || run !== sequence || (background && state.snapshot)) return;
+      gallery.showMessage({
+        title: "无法打开文件",
+        detail: error.message,
+        action: error.workspace ? button("授权项目并重试", async () => {
+          try { await host.authorize(error.workspace); await reload(); }
+          catch (failure) { gallery.showMessage({ title: "无法授权项目", detail: failure.message }); }
+        }) : button("重试", () => reload()),
+        icon: "refresh",
+      });
     } finally {
-      if (changed && !disposed && run === sequence) {
+      if (!disposed && run === sequence) {
         state.busy = false;
-        render();
+        refresh.disabled = false;
       }
     }
   }
-  let polling = false;
-  const poll = async () => {
-    if (polling || document.hidden || state.busy || state.source !== undefined || state.quote) return;
-    polling = true;
-    try { await reload(true); }
-    finally { polling = false; }
+  const poll = () => {
+    if (!document.hidden && !state.busy && state.source === undefined && !state.quote) void reload(true);
   };
   const unsubscribe = host.subscribe(file.resourceUri, poll);
   const refreshTimer = setInterval(poll, 1500);
-  reload();
-  return () => { disposed = true; clearInterval(refreshTimer); unsubscribe(); };
+  void reload();
+  return () => { disposed = true; clearInterval(refreshTimer); unsubscribe(); gallery.destroy(); };
 }
 
 export function mountThread(root, host) {
@@ -377,7 +332,7 @@ export function mountGlobal(root, host) {
   const previews = new Map();
   const galleries = new Map();
   const navigationScroll = new Map();
-  let disposeGallery;
+  let activeGallery;
   let disposed = false;
   let refreshing = false;
   const viewKey = (project, page) => JSON.stringify([project.path, pageKey(page)]);
@@ -410,7 +365,7 @@ export function mountGlobal(root, host) {
       target: page.target, instanceStates: unchanged ? saved.instanceStates : undefined });
     if (unchanged) Object.assign(view, {
       selected: new Set(saved.selected), comments: saved.comments, crop: saved.crop,
-      zoom: saved.zoom, pan: saved.pan, inspection: saved.inspection, camera: saved.camera,
+      zoom: saved.zoom, pan: saved.pan, inspection: saved.inspection, camera: saved.camera, expandedLayers: saved.expandedLayers,
     });
     const missing = options.object && !createSceneIndex(view.runtime.scene).findById(options.object);
     if (options.object && !missing) view.selected.add(options.object);
@@ -419,7 +374,7 @@ export function mountGlobal(root, host) {
   function canRefresh() {
     return !disposed && !document.hidden && state.screen === "project" && state.project && !state.busy &&
       !state.comments && !state.running && state.source === undefined && !state.quote && !state.navigation.panel &&
-      (!root.querySelector("input:focus, textarea:focus") || state.gallery && root.querySelector(".project-search input:focus"));
+      (!root.querySelector("input:focus, textarea:focus") || state.gallery && root.querySelector(".lloom-gallery input[type=search]:focus"));
   }
   async function refreshProject() {
     if (refreshing || !canRefresh()) return;
@@ -431,14 +386,14 @@ export function mountGlobal(root, host) {
       const updated = await host.call("open_project", { path: project.path, revision: project.revision });
       if (!current() || updated.unchanged) return;
       if (gallery) {
-        const focused = root.querySelector(".project-search input:focus");
+        const focused = root.querySelector(".lloom-gallery input[type=search]:focus");
         const selection = focused && [focused.selectionStart, focused.selectionEnd];
         state.project = updated;
         state.canvasChangedInGallery = true;
         previews.clear();
         render();
         if (selection) {
-          const input = root.querySelector(".project-search input");
+          const input = root.querySelector(".lloom-gallery input[type=search]");
           input?.focus({ preventScroll: true });
           input?.setSelectionRange(...selection);
         }
@@ -536,7 +491,7 @@ export function mountGlobal(root, host) {
     if (state.request !== request) return;
     state.navigation.panel = undefined;
     state.navigation.queries.canvas = "";
-    state.navigation.folded.delete(platform);
+    state.navigation.folded.delete("platform:" + platform);
     Object.assign(state, selection, { project: result.project, running: undefined, note: undefined, overview: false, graphScope: undefined, comments: false });
   });
   function show(screen) {
@@ -586,8 +541,10 @@ export function mountGlobal(root, host) {
     });
   }
   function render() {
-    disposeGallery?.();
-    disposeGallery = undefined;
+    if (activeGallery && (state.screen !== "project" || !state.gallery || activeGallery.path !== state.project?.path)) {
+      activeGallery.view.destroy();
+      activeGallery = undefined;
+    }
     if (state.screen === "starting") {
       replace(root, text("正在打开 lloom…", "feedback"));
       return;
@@ -707,30 +664,22 @@ export function mountGlobal(root, host) {
       root.querySelector(`[data-project-view="${next}"]`)?.focus({ preventScroll: true });
       if (state.overview) void loadPreviews(project);
     }
-    let gallery;
+    const tree = projectNavigation(state, { render, toPage, activateProject, choose, create, mode: navigationMode, switchMode });
     if (state.gallery) {
-      let session = galleries.get(project.path);
-      if (!session) {
-        session = { query: "", folded: new Set(), snapshots: new Map() };
-        galleries.set(project.path, session);
+      if (!activeGallery) {
+        let session = galleries.get(project.path);
+        if (!session) galleries.set(project.path, session = {});
+        const content = element("div", { class: "codex-gallery" });
+        activeGallery = { path: project.path, revision: project.revision, content, view: mountProjectGallery(content, project, session, host) };
+      } else if (activeGallery.revision !== project.revision) {
+        activeGallery.view.update(project);
+        activeGallery.revision = project.revision;
       }
-      gallery = projectGallery(project, session, host, focus => {
-        render();
-        if (focus) Array.from(root.querySelectorAll("[data-gallery-row]")).find(row =>
-          row.dataset.galleryRow === focus)?.focus({ preventScroll: true });
-        else root.querySelector(".project-gallery h2")?.focus({ preventScroll: true });
-      });
-      disposeGallery = gallery.dispose;
-    }
-    const tree = projectNavigation(state, { render, toPage, activateProject, choose, create, mode: navigationMode, switchMode, gallery });
-    const list = tree.querySelector(".project-tree");
-    if (gallery) {
-      replace(root, element("div", { class: "global-layout" }, tree, element("section", { class: "global-main" },
-        feedback(state), gallery.content, project.truncated && text("目录较大，部分组件未索引。"),
-        checkList(project.diagnostics, item => shortPath(item.file) + " · " + item.message))));
-      list.scrollTop = navigationScroll.get(treeKey(list)) ?? 0;
+      replace(root, element("div", { class: "global-layout gallery-layout" }, tree, element("section", { class: "global-main" },
+        feedback(state), project.truncated && text("目录较大，部分组件未索引。"), activeGallery.content)));
       return;
     }
+    const list = tree.querySelector(".project-tree");
     function showOverview() {
       rememberView();
       Object.assign(state, { overview: true, flow: false, sideTab: undefined, comments: false });
@@ -831,7 +780,7 @@ export function mountGlobal(root, host) {
       selected: state.overviewSelected, key: pageKey,
       select(item, selectedCard) {
         state.overviewSelected = pageKey(item);
-        for (const card of root.querySelectorAll(".project-overview-cards button")) card.setAttribute("aria-pressed", String(card === selectedCard));
+        for (const card of root.querySelectorAll(".project-overview .application-board")) card.setAttribute("aria-pressed", String(card === selectedCard));
         const open = root.querySelector(".project-overview-open");
         if (open) open.disabled = false;
       },
@@ -908,7 +857,7 @@ export function mountGlobal(root, host) {
   });
   return () => {
     disposed = true;
-    disposeGallery?.();
+    activeGallery?.view.destroy();
     state.request = undefined;
     clearInterval(refreshTimer);
     document.removeEventListener("visibilitychange", refreshProject);

@@ -1,11 +1,13 @@
+import { renderProjectTree } from "@lonyi/lloom-ui/project-tree";
 import { button, element, text } from "./ui.mjs";
 
 export const pageKey = item => JSON.stringify([item.platform, item.surface, item.name, item.page]);
 const pageName = item => item.page.split("/").at(-1);
 
-export function projectNavigation(state, { render, toPage, activateProject, choose, create, mode, switchMode, gallery }) {
+export function projectNavigation(state, { render, toPage, activateProject, choose, create, mode, switchMode }) {
   const { project, page, busy, navigation: nav } = state;
   const byPage = mode === "canvas";
+  const gallery = mode === "gallery";
   const queries = nav.queries ??= {};
   const prompt = byPage ? "搜索页面" : "搜索平台、空间或页面";
   const list = element("nav", { class: "project-tree", "aria-label": "工程导航",
@@ -18,56 +20,19 @@ export function projectNavigation(state, { render, toPage, activateProject, choo
     },
   });
 
-  function row(item, selected, label = pageName(item), compact = false) {
-    return button(element("span", {}, label), () => toPage(item), {
-      class: "project-page" + (compact ? " compact-page" : ""), disabled: busy,
-      title: [item.page, item.platform, item.surface, item.name].filter(Boolean).join(" · "),
-      "aria-current": selected ? "page" : undefined,
-    });
-  }
-
   function fillTree() {
-    const query = (queries[mode] ?? "").trim().toLocaleLowerCase();
-    const matches = value => value.toLocaleLowerCase().includes(query);
-    list.replaceChildren();
-    if (byPage) {
-      const pages = Map.groupBy(project.pages.filter(item => matches(item.page)), item => item.page);
-      for (const [path, boards] of pages) {
-        const item = boards.find(item => page && pageKey(item) === pageKey(page)) ??
-          boards.find(item => page && item.platform === page.platform && item.surface === page.surface) ??
-          boards.find(item => page && item.platform === page.platform) ?? boards[0];
-        list.append(row(item, path === page?.page));
-      }
-    } else {
-      for (const [name, platform] of Object.entries(project.platforms)) {
-        const boards = project.pages.filter(item => item.platform === name);
-        const matching = boards.filter(item => matches(name) || matches(item.surface) || matches(item.page));
-        if (!matching.length && (boards.length || !matches(name))) continue;
-        const count = new Set(boards.map(item => JSON.stringify([item.surface, item.page]))).size;
-        const summary = element("summary", {}, element("span", {}, name), element("small", {}, count));
-        const branch = element("details", { class: "project-platform", open: !!query || !nav.folded.has(name) }, summary);
-        summary.addEventListener("click", event => {
-          if (query) event.preventDefault();
-          else if (branch.open) nav.folded.add(name);
-          else nav.folded.delete(name);
-        });
-        const surfaces = Object.keys(platform.surfaces);
-        for (const surface of surfaces) {
-          const items = matching.filter(item => item.surface === surface);
-          if (!items.length) continue;
-          const group = element("section", { class: "project-space" });
-          if (surfaces.length > 1) {
-            const count = new Set(boards.filter(item => item.surface === surface).map(item => item.page)).size;
-            group.append(element("h3", {}, element("span", {}, surface), element("small", {}, count)));
-          }
-          for (const item of items) group.append(row(item, !!page && pageKey(item) === pageKey(page),
-            [pageName(item), item.name].filter(Boolean).join(" · "), true));
-          branch.append(group);
-        }
-        list.append(branch);
-      }
-    }
-    if (!list.childElementCount && query) list.append(text("没有匹配的页面。"));
+    renderProjectTree(list, project.pages, {
+      grouping: byPage ? "page" : "platform",
+      platforms: Object.keys(project.platforms),
+      space: board => board,
+      key: pageKey,
+      label: item => [pageName(item), item.name].filter(Boolean).join(" · "),
+      current: page,
+      disabled: busy,
+      query: queries[mode] ?? "",
+      collapsed: nav.folded,
+      select: toPage,
+    });
   }
   if (!gallery) fillTree();
 
@@ -138,9 +103,9 @@ export function projectNavigation(state, { render, toPage, activateProject, choo
     if (event.key === "Escape" && nav.panel && !busy) { event.preventDefault(); close(); }
   } },
   element("header", { class: "project-tree-brand" }, element("img", { src: LLOOM_LOGO, alt: "" }), element("strong", {}, gallery ? project.name : "lloom"), modes),
-  element("div", { class: "project-search" }, gallery?.search ?? search),
+  !gallery && element("div", { class: "project-search" }, search),
   !gallery && element("div", { class: "project-tree-heading" }, element("h2", {}, byPage ? "页面" : "平台"), add),
-  gallery?.list ?? list,
+  !gallery && list,
   element("footer", { class: "project-footer" }, switcher, settings),
   panel && element("div", { class: "project-dismiss", "aria-hidden": "true", onclick() { if (!busy) close(); } }), panel);
 }

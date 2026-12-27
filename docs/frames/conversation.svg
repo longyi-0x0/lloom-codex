@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="808" height="676" viewBox="0 0 808 676" font-family="system-ui, sans-serif" font-size="14" fill="#25262a">
+  <rect width="808" height="676" fill="#fff"/>
+  <text x="24" y="32" font-weight="600">Codex　 /　 Wave</text>
+  <rect x="464" y="54" width="296" height="38" rx="19" fill="#f2f2f4"/>
+  <text x="486" y="78">给播放页换个封面，先让我选一版。</text>
+  <text x="48" y="128" font-weight="600">Codex</text>
+  <rect x="48" y="596" width="712" height="56" rx="18" fill="#fff" stroke="#dedfe3"/>
+  <text x="70" y="629" fill="#777881">＋　 继续对话…</text>
+  <circle cx="728" cy="624" r="17" fill="#292a2e"/>
+  <path d="M728 632v-16m-7 7 7-7 7 7" stroke="white" stroke-width="2" fill="none"/>
+</svg>

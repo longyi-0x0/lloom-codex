@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="422" viewBox="0 0 760 422" font-family="system-ui, sans-serif">
+  <rect width="760" height="422" fill="white"/>
+  <path d="M24 197.5H736" stroke="#e3e3e9"/>
+  <text x="24" y="241" font-size="16" font-weight="600" fill="#22222b">试试这样问</text>
+  <rect x="24" y="260" width="712" height="58" rx="12" fill="#f4f4f7"/>
+  <rect x="24" y="328" width="712" height="58" rx="12" fill="#f4f4f7"/>
+  <path d="M695 289h13m-6-6 6 6-6 6 M695 357h13m-6-6 6 6-6 6" stroke="#60616f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
