@@ -40,7 +40,7 @@
 
 复用 `outline` 或 `query` 返回的 `target`。定义路径从 Region、图层开始，可通过具名编组定位元素，各段以点分隔，id 中自带的点编码为 `%2E`。匿名元素用图层内从零开始的下标，例如首个元素匿名时写 `@0`。下标在插入、移动和删除后会变化，批量删除匿名元素时按下标降序处理。
 
-以仓库的 `packages/lloom-ui/docs/components/panel.lloom` 为例，在其所在目录从 `lloom outline panel.lloom` 的 JSON 结果取 `revision`，写入 `edit.json` 的 `baseRevision`。
+以仓库的 `packages/ui/docs/panel.lloom` 为例，在其所在目录从 `lloom outline panel.lloom` 的 JSON 结果取 `revision`，写入 `edit.json` 的 `baseRevision`。
 
 ```json
 {
