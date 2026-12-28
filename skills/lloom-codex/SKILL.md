@@ -7,6 +7,17 @@ description: 在 Codex 使用 lloom 插件。用于对话预览 lloom.show、从
 
 先按当前客户端实际提供的工具和入口选择路径。理解设计用 `lloom`，编辑设计稿用 `lloom-design`，依稿开发和验收用 `lloom-implement`。本技能补充插件操作。
 
+## 工具优先级
+
+当前会话发现完整的 lloom MCP（通常显示为 `lloom-workspace`）时，优先使用它完成文件读取、检查、渲染和编辑。不要为这些操作调用 CLI 或自行编写临时脚本。
+
+- 读取和定位使用 `lloom.outline`、`lloom.inspect`、`lloom.query`。大稿先用 `outline` 的 `depth: 0`，再沿返回的精确 `target` 深入。
+- 检查和预览使用 `lloom.check`、`lloom.render`。要看多个状态时传 `states: ["StateA", "StateB"]`，要看全部状态时传 `states: "all"`，使用 `comparison.nextOffset` 分页。需要图片时传 `format: "png"`。
+- 修改使用 `lloom.propose`。先保留读取到的 `revision`，再用返回的 `proposalId` 调用 `lloom.check` 和 `lloom.render` 检查草稿。只有用户授权写回时调用 `lloom.apply`。
+- 临时源码使用 `lloom.render_source`，组件实现验收使用 `lloom.preview.*`。`lloom.guide` 提供工程、语法、编辑和验收参考。
+
+`lloom.show` 用于在当前对话中展示可交互 Region。只有当前客户端没有完整 lloom MCP 时，才使用插件的 `lloom.read`、`lloom.propose`，或将 CLI 作为最后的降级路径。降级时说明验证范围。
+
 ## 交付 lloom 原型
 
 Codex 的 lloom 设计或原型任务以可编辑的 lloom 原型为唯一最终交付物。验收后在最终回复中链接 `.lloom` 入口，工程稿同时链接 `lloom.design.json`，注明起始页面或状态。不要另做 HTML 原型或 HTML 预览，也不要附上或链接 PNG、SVG、截图、离线画廊及其他导出文件。用 `lloom.show` 或 Design 直接检查和操作原型。

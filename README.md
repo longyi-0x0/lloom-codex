@@ -14,6 +14,19 @@ codex plugin marketplace add "$PWD"
 codex plugin add lloom@lloom
 ```
 
+在本仓库运行 `node scripts/install-local-plugin.mjs --setup` 可启用本地 Git hook。本地 `main` 指向的提交发生变化时，hook 会构建并安装该提交，无论变动来自提交、拉取还是重置。检出其他分支时更新 `main` 也会触发。运行 `node scripts/install-local-plugin.mjs` 可立即安装当前 `HEAD`。可用 `LLOOM_CODEX_BIN` 指定 Codex CLI 路径。
+
+### 启用完整 lloom MCP
+
+插件服务提供 Codex 的交互式入口。需要让模型直接读取、检查、比较状态和生成提案时，再启用完整 lloom MCP。工作区开发使用以下一次性配置，后续任务会直接使用 `lloom.outline`、`lloom.inspect`、`lloom.check`、`lloom.render`、`lloom.propose` 和 `lloom.apply`，无需手动运行 CLI。
+
+```sh
+pnpm run build
+codex mcp add lloom-workspace -- node "$PWD/tools/lloom-mcp/server.mjs"
+```
+
+使用已发布的服务时可以改用 `npx -y @lonyi/lloom-mcp`。配置后开启新会话，让 Codex 重新发现工具。多状态预览使用 `lloom.render` 的 `states: "all"` 或状态 ID 数组。`lloom.show` 仍用于在对话中展示交互式 Region。
+
 打开独立文件和预览临时源码可直接开始。需要读取导入或按路径打开工程时，插件优先使用 Codex 提供的工作区权限。Design 缺少权限时，Windows 和 macOS 用户可以在系统对话框确认项目目录。无法使用系统对话框时，由支持确认的 MCP 宿主显示授权表单。授权保存在插件数据目录，之后可以继续使用该项目。写入仍须单独确认。
 
 直接运行 MCP 或使用不支持确认的宿主时，可选用 `LLOOM_WORKSPACE_ROOTS` 或插件根目录下的 `workspace-roots.local.json` 预设允许访问的目录。两者都接受绝对目录的 JSON 数组，例如 `["C:/Projects/designs"]`。
