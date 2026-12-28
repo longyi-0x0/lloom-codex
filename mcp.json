@@ -5,11 +5,6 @@
       "type": "stdio",
       "command": "node",
       "args": ["${PLUGIN_ROOT}/server.mjs"]
-    },
-    "lloom-tools": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@lonyi/lloom-mcp"]
     }
   }
 }

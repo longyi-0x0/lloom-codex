@@ -7,9 +7,18 @@ description: 在 Codex 使用 lloom 插件。用于对话预览 lloom.show、从
 
 先按当前客户端实际提供的工具和入口选择路径。理解设计用 `lloom`，编辑设计稿用 `lloom-design`，依稿开发和验收用 `lloom-implement`。本技能补充插件操作。
 
+## 先判断任务边界
+
+- 只问概念、工具含义或架构时直接回答，不调用 lloom 工具，不读取仓库，不修改文件。
+- 只看视觉效果时优先调用一次 `lloom.render`，不先调用 `outline`。
+- 只找一个对象时优先调用一次 `lloom.query` 或 `lloom.outline`，随后只在确有需要时 `inspect`。
+- 只改一个已知目标时读取目标附近源码后直接修改并做一次验证，不执行全项目扫描。
+- 提交、推送、安装插件或修改 MCP 配置必须有明确请求。分析和评估请求默认只读。
+- 完成目标后停止。不要为了证明工具可用而额外构建、回归或读取无关会话。
+
 ## 工具优先级
 
-当前会话发现完整的 lloom MCP（通常显示为 `lloom-workspace`）时，优先使用它完成文件读取、检查、渲染和编辑。不要为这些操作调用 CLI 或自行编写临时脚本。
+当前会话发现完整的 lloom MCP（通常显示为 `lloom-workspace`）时，只使用这一组通用工具完成文件读取、检查、渲染和编辑。若同时发现另一组提供相同 `lloom.*` 能力的 MCP，忽略重复组，不要在两组之间重试同一操作。不要为这些操作调用 CLI 或自行编写临时脚本。
 
 - 读取和定位使用 `lloom.outline`、`lloom.inspect`、`lloom.query`。大稿先用 `outline` 的 `depth: 0`，再沿返回的精确 `target` 深入。
 - 检查和预览使用 `lloom.check`、`lloom.render`。要看多个状态时传 `states: ["StateA", "StateB"]`，要看全部状态时传 `states: "all"`，使用 `comparison.nextOffset` 分页。需要图片时传 `format: "png"`。

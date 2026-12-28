@@ -1,6 +1,6 @@
 # lloom for Codex
 
-在 Codex 中预览、检查和修改 `.lloom` 设计。插件提供三个通用技能、一个 Codex 操作技能和本地 MCP 服务。
+在 Codex 中预览、检查和修改 `.lloom` 设计。插件提供三个通用技能、一个 Codex 操作技能和插件专用 MCP 服务。
 
 [Codex 设计稿](docs/README.md)包含对话、单文件和全局入口的画板、外框和视口配置。
 
@@ -18,7 +18,7 @@ codex plugin add lloom@lloom
 
 ### 启用完整 lloom MCP
 
-插件服务提供 Codex 的交互式入口。需要让模型直接读取、检查、比较状态和生成提案时，再启用完整 lloom MCP。工作区开发使用以下一次性配置，后续任务会直接使用 `lloom.outline`、`lloom.inspect`、`lloom.check`、`lloom.render`、`lloom.propose` 和 `lloom.apply`，无需手动运行 CLI。
+插件服务提供 Codex 的交互式入口。需要让模型直接读取、检查、比较状态和生成提案时，单独启用工作区 lloom MCP。插件本身不会再注册第二套通用 MCP，避免同名工具重复出现。
 
 ```sh
 pnpm run build
