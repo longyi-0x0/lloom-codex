@@ -1,5 +1,6 @@
 import { existsSync, realpathSync, readFileSync, statSync, readdirSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
@@ -129,6 +130,7 @@ export function authorizedPath(roots, path) {
 
 const localReader = roots => ({
   canonical: path => authorizedPath(roots, path),
+  resolvePackage: (specifier, importer) => createRequire(importer).resolve(specifier),
   read: path => readLocal(path).toString("utf8"),
 });
 
@@ -165,8 +167,11 @@ export function readSnapshot(input, roots, reader = localReader(roots)) {
         if (input.hostFile) throw new WorkspaceAccessError(input.hostFile);
         throw new Error("临时源码的外部导入需要已授权工作区内的 baseDir。");
       }
-      if (!/^\.\.?\//.test(specifier) || !designFile(specifier)) throw new Error("需要相对 .lloom 导入 " + specifier);
-      const path = reader.canonical(resolve(dirname(importer), specifier));
+      const relative = /^\.\.?\//.test(specifier);
+      if (!designFile(specifier) || (!relative && !/^(?:@[\w.-]+\/)?[\w-][\w.-]*\//.test(specifier)))
+        throw new Error("需要相对 .lloom 导入或 npm 包公开路径 " + specifier);
+      if (!relative && !reader.resolvePackage) throw new Error("当前快照无法解析 npm 包导入 " + specifier);
+      const path = reader.canonical(relative ? resolve(dirname(importer), specifier) : reader.resolvePackage(specifier, importer));
       if (!designFile(path)) throw new Error("导入需要指向 .lloom 文件。");
       const imported = modules.get(path) ?? add(path, reader.read(path));
       const edges = modules.get(importer).imports;
