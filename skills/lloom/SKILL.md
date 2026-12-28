@@ -11,7 +11,7 @@ description: 只读理解 lloom 语法、.lloom 文件和 lloom.design.json 工�
 
 - 先辨认独立文件还是工程。第一个 Region 是文件入口。`@gallery` 决定画廊收录。工程从最近的 `lloom.design.json` 解析平台和空间，`@page` 路径、平台和 Surface 共同定位画板，`@viewport` 指定该画板中的内容区域。`@entry` 标记运行起点。
 - 有相应 MCP 工具时用绝对路径。大稿先用 `outline` 的 `depth: 0` 找 Region，再用 `inspect` 核对目标、定义和引用。引用列表可能截断，查全部用法时也要核对编组和导入方。实例坐标要结合父级阅读。
-- 查看当前稿件可用 `check` 和 `render`。没有 MCP 时直接读源码或用 `lloom outline`、`lloom check`、`lloom render`。在已构建的源码仓库可用 `node apps/cli/cli.cjs` 代替 `lloom`。按需选 `--target` 和 `--state`。只有静态图时，说明哪些行为还无法确认。
+- 查看当前稿件可用 `check` 和 `render`。没有 MCP 时直接读源码或用 `lloom outline`、`lloom check`、`lloom render`。在已构建的源码仓库可用 `node tools/lloom-cli/dist/cli.cjs` 代替 `lloom`。按需选 `--target` 和 `--state`。只有静态图时，说明哪些行为还无法确认。
 - 按需查[语法与组合](references/composition.md)或[多文件工程](references/project.md)，也可请求 `lloom.guide` 的 `composition` 或 `project` 主题。只使用当前连接提供的工具。
 
 ## 解释画面

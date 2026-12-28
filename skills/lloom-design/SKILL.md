@@ -108,7 +108,7 @@ region Queue (320, 160) {
 ## 工具和交付
 
 - 按当前宿主可用的工具操作。标准文件 MCP 使用绝对路径。`lloom.guide` 可返回单文件模板，指定 `topic` 可查对应参考（文件名去掉 `.md`）。支持文件补丁时用当前 `revision` 生成 `propose`，用 `proposalId` 做 `check` 和 `render`，按用户授权 `apply`。基线变化时重新核对目标。保留未编辑的 Token、锚点和注解。
-- 无 MCP 时用 `lloom` CLI 的 `outline`、`check`、`render`。已构建的源码仓库可用 `node apps/cli/cli.cjs`，没有本地 CLI 时可用 `npx -y @lonyi/lloom-cli`。用 `--target` 选 Region，渲染时用 `--state` 指定状态，临时渲染结果仅用于检查。验证草稿时保留相对导入关系。
+- 无 MCP 时用 `lloom` CLI 的 `outline`、`check`、`render`。已构建的源码仓库可用 `node tools/lloom-cli/dist/cli.cjs`，没有本地 CLI 时可用 `npx -y @lonyi/lloom-cli`。用 `--target` 选 Region，渲染时用 `--state` 指定状态，临时渲染结果仅用于检查。验证草稿时保留相对导入关系。
 - 用 `render_source` 或 CLI 检查独立草稿时，显式给出 Region 尺寸并带齐依赖。
 
 检查实际初态、相关状态和有代表性的实例尺寸，使用相同取景对照原稿和草稿。原型走查打开、取消和返回，确认同组件的其他实例未被误改。仅做了静态检查时说明限制。
