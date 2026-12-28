@@ -7,6 +7,9 @@
     "node": ">=22"
   },
   "scripts": {
+    "sync-skills": "node scripts/sync-skills.mjs",
+    "check-skills": "node scripts/sync-skills.mjs --check",
+    "check-boundaries": "node scripts/check-boundaries.mjs",
     "build": "node build.mjs",
     "prepare": "npm run build"
   },

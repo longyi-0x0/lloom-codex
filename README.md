@@ -53,6 +53,6 @@ codex mcp add lloom-workspace -- node "$PWD/tools/lloom-mcp/server.mjs"
 
 ## 技能同步
 
-请在 [lloom-skills](https://github.com/longyi-0x0/lloom-skills) 修改三个通用技能和参考文档。[lloom-codex](skills/lloom-codex/SKILL.md) 在本仓库维护。本仓库的 [同步工作流](.github/workflows/sync-lloom-skill.yml) 在 `main` 收到推送时和每天 UTC 03:17 运行，也可在 Actions 中手动触发。
+请在 [lloom-skills](https://github.com/longyi-0x0/lloom-skills) 修改三个通用技能和参考文档。`host/lloom-codex/scripts/sync-skills.mjs` 会在插件构建时从工作区 `skills/` 生成插件副本。[lloom-codex](skills/lloom-codex/SKILL.md) 在本仓库维护。本仓库的 [同步工作流](.github/workflows/sync-lloom-skill.yml) 在 `main` 收到推送时和每天 UTC 03:17 运行，也可在 Actions 中手动触发。
 
 工作流从 lloom-skills 的 `main` 镜像三个通用技能。有差异时由 GitHub Actions 提交到本仓库的 `main`。工程解析器由 `@lonyi/lloom-project` 提供。画廊、工程导航和画布组件由 `@lonyi/lloom-ui` 提供。
