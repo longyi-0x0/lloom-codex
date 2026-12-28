@@ -1,7 +1,7 @@
 import { Shifted, OffsetDetail } from "../../../packages/lloom-ui/docs/pages/proof.lloom"
 import { PlayerB, PlayerC, PlayerMix } from "./review.lloom"
 import { C } from "../../../packages/lloom-ui/docs/components/theme.lloom"
-import { Player, Discover, Album, MiniPlayer, Record } from "../../../packages/lloom-ui/docs/pages/wave.lloom"
+import { Player, Discover, Album, MiniPlayer, Record } from "../../../packages/lloom-ui/docs/examples/wave.lloom"
 import { Choice, OffsetReport } from "../../../packages/lloom-ui/docs/components/controls.lloom"
 
 /// 预设验收样例。切换视图、重跑和修复均为原型状态，不访问外部系统。

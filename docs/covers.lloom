@@ -1,4 +1,4 @@
-import { Record } from "../../../packages/lloom-ui/docs/pages/wave.lloom"
+import { Record } from "../../../packages/lloom-ui/docs/examples/wave.lloom"
 
 /// 同一方案在选案、写入对照与验收中共用封面图。
 region Sleeve (316, 316) {

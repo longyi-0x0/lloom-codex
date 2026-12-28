@@ -1,6 +1,6 @@
 import { C } from "../../../packages/lloom-ui/docs/components/theme.lloom"
 import { Choice, SelectionBox, MetricField } from "../../../packages/lloom-ui/docs/components/controls.lloom"
-import { Discover, Album, Player, Queue, Library, Likes, Recent, Search, MiniPlayer, MiniQueue, Widget, Cover0, Cover1, Cover2, Cover3, Cover4, Cover5, Cover6, Cover7, Record } from "../../../packages/lloom-ui/docs/pages/wave.lloom"
+import { Discover, Album, Player, Queue, Library, Likes, Recent, Search, MiniPlayer, MiniQueue, Widget, Cover0, Cover1, Cover2, Cover3, Cover4, Cover5, Cover6, Cover7, Record } from "../../../packages/lloom-ui/docs/examples/wave.lloom"
 
 @behavior("退出源码后返回原状态。")
 @behavior("取消或完成引用后恢复原选区。")

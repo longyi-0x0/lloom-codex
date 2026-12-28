@@ -1,12 +1,12 @@
 import { ProjectTree } from "../../../packages/lloom-ui/docs/components/navigation.lloom"
-import { Studio } from "../../../packages/lloom-ui/docs/pages/studio.lloom"
-import { EmbeddedPageWorkspace } from "../../../packages/lloom-ui/docs/pages/events.lloom"
+import { Studio } from "../../../packages/lloom-ui/docs/examples/studio.lloom"
+import { EmbeddedPageWorkspace } from "../../../packages/lloom-ui/docs/pages/page.lloom"
 import { EmbeddedProjectOverview } from "../../../packages/lloom-ui/docs/pages/project.lloom"
 import { ReplyPreview } from "./cards.lloom"
 import { GlobalModes } from "./gallery.lloom"
 import { C, Mark } from "../../../packages/lloom-ui/docs/components/theme.lloom"
 import { Choice } from "../../../packages/lloom-ui/docs/components/controls.lloom"
-import { Discover, Album, Player, Recent, MiniPlayer, Widget, Cover0 } from "../../../packages/lloom-ui/docs/pages/wave.lloom"
+import { Discover, Album, Player, Recent, MiniPlayer, Widget, Cover0 } from "../../../packages/lloom-ui/docs/examples/wave.lloom"
 
 region RecentLink (224, 26) {
   prop name = ""

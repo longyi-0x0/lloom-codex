@@ -1,6 +1,6 @@
 import { Sleeve } from "./covers.lloom"
 import { C, Mark } from "../../../packages/lloom-ui/docs/components/theme.lloom"
-import { Player, Record, Cover0, MiniPlayer, Widget } from "../../../packages/lloom-ui/docs/pages/wave.lloom"
+import { Player, Record, Cover0, MiniPlayer, Widget } from "../../../packages/lloom-ui/docs/examples/wave.lloom"
 
 // 同一页的四个清单字段区域。宿主标题、分隔线、提示词底板和箭头见 frames/directory.svg。
 region Directory "Codex · 插件标识" (264, 62) {
