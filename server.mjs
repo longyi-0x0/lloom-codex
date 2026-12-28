@@ -48,7 +48,7 @@ export function createServer() {
   const html = readFileSync(new URL("dist/app.html", import.meta.url), "utf8");
   const server = new Server({ name: "lloom", version: manifest.version }, {
     capabilities: { tools: {}, resources: {} },
-    instructions: "Use lloom.show to display one Region in the current conversation. For an interactive file preview, pass file and optional target/state. For a scratch preview, pass source and use baseDir only for imports. For changes in the lloom thread app, use lloom.read and lloom.propose, then share the proposal ID. The user confirms applying it in the app.",
+    instructions: "Use lloom.show to display one Region in the current conversation. For an interactive file preview, pass file and optional target/state. For a scratch preview, pass source and use baseDir only for imports. Read and edit local files directly. Only for requested thread app draft reviews, use lloom.read and lloom.propose, then share the proposal ID. The user confirms applying it in the app.",
   });
   const tools = new Map();
   const previews = new Map();

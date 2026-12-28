@@ -10,23 +10,17 @@ description: 在 Codex 使用 lloom 插件。用于对话预览 lloom.show、从
 ## 先判断任务边界
 
 - 只问概念、工具含义或架构时直接回答，不调用 lloom 工具，不读取仓库，不修改文件。
-- 只看视觉效果时优先调用一次 `lloom.render`，不先调用 `outline`。
-- 只找一个对象时优先调用一次 `lloom.query` 或 `lloom.outline`，随后只在确有需要时 `inspect`。
-- 只改一个已知目标时读取目标附近源码后直接修改并做一次验证，不执行全项目扫描。
-- 简单修改最多三次 lloom 调用，分别用于定位、修改和验证。任一步已经得到足够信息时立即停止。
-- 提交、推送、安装插件或修改 MCP 配置必须有明确请求。分析和评估请求默认只读。
+- 只看视觉效果时，直接用 `lloom.render` 预览目标。
+- 定位时直接搜索本地文件，读取命中附近的声明。已知目标就从该处开始，按需追踪导入与引用。避免全项目扫描和分页抄回源码。
+- 要求改稿时直接编辑本地源文件。分析和评估请求保持只读。
+- 提交、推送、安装插件或修改 MCP 配置必须有明确请求。
 - 完成目标后停止。不要为了证明工具可用而额外构建、回归或读取无关会话。
 
-## 工具优先级
+## 检查与预览
 
-当前会话发现完整的 lloom MCP（通常显示为 `lloom-workspace`）时，只使用这一组通用工具完成文件读取、检查、渲染和编辑。若同时发现另一组提供相同 `lloom.*` 能力的 MCP，忽略重复组，不要在两组之间重试同一操作。不要为这些操作调用 CLI 或自行编写临时脚本。
-
-- 读取和定位使用 `lloom.outline`、`lloom.inspect`、`lloom.query`。大稿先用 `outline` 的 `depth: 0`，再沿返回的精确 `target` 深入。
-- 检查和预览使用 `lloom.check`、`lloom.render`。要看多个状态时传 `states: ["StateA", "StateB"]`，要看全部状态时传 `states: "all"`，使用 `comparison.nextOffset` 分页。需要图片时传 `format: "png"`。
-- 修改使用 `lloom.propose`。先保留读取到的 `revision`，再用返回的 `proposalId` 调用 `lloom.check` 和 `lloom.render` 检查草稿。只有用户授权写回时调用 `lloom.apply`。
-- 临时源码使用 `lloom.render_source`，组件实现验收使用 `lloom.preview.*`。`lloom.guide` 提供工程、语法、编辑和验收参考。
-
-`lloom.show` 用于在当前对话中展示可交互 Region。只有当前客户端没有完整 lloom MCP 时，才使用插件的 `lloom.read`、`lloom.propose`，或将 CLI 作为最后的降级路径。降级时说明验证范围。
+- 使用工作区 MCP 时传文件绝对路径。用 `lloom.check` 看诊断，用 `lloom.render` 看实际画面，视觉预览传 `format: "png"`。只比较相关状态，例如 `states: ["Overview", "Selected"]`。修改交互时用 `lloom.verify_flows` 检查。
+- 语法和示例按需查通用技能的参考文档。没有相应工具时可用本地 CLI 验证。对话内交互预览用 `lloom.show`。
+- 只有用户要求通过会话面板审阅草稿时，才走下方插件提案流程。普通本地编辑无需提案。
 
 ## 交付 lloom 原型
 

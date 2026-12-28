@@ -2,23 +2,19 @@
 
 ## 确定范围
 
-从选区或截图确认文件、页面、Surface、视口、状态、条件、实际尺寸和要保持不变的内容。只取与任务有关的上下文。MCP 用 `outline` 获取目标和版本，大文件可先用 `depth: 0` 看 Region 清单，再按目标展开。`query` 可按类型、名称、状态或局部矩形缩小范围。`inspect` 的 `sourceOffset: 0` 可读取局部 DSL，按 `nextOffset` 继续。改写时以原文件为准。
+从选区或截图确认文件、页面、Surface、视口、状态、条件、实际尺寸和要保持不变的内容。只取与任务有关的上下文。直接搜索文件中的实例名或文案，读取相关声明，沿导入追踪共享定义。
 
-以仓库 `examples/wave/application.lloom` 中主窗口播放页的封面为例，分别检查三个目标。
-
-| inspect 目标 | 怎样使用结果 |
-| --- | --- |
-| 实例 `Player.Content.art22_124` | 看 `object.definition`、`sharedBy`、坐标和属性。只改这一处时优先改父层中的外框、实例参数或实例选择的子状态。 |
-| 所属层 `Player.Content` | 看 `object.states`。播放、暂停、缓冲都包含该层时，改一次实例会改变三个状态。只改暂停时，将差异拆到专用层，调整对应状态，避免原对象和替代对象同时绘制。 |
-| 共享定义 `Cover0` | 看 `definitionReferences` 和 `sites`，再按 `query` 的 `type: "Cover0"` 找调用点。沿父组件追到画板，检查实例参数、状态和实际尺寸。 |
-
-`sites` 针对目标所属 Region，最多列出 32 处。工具统计已加载文档内的直接引用，编组内、其他入口、未选条件或其他文件中的使用还需核查源码和导入方。`query` 可受默认状态过滤，查其他状态时显式传 `state`，用 `outline` 核对全部声明。不要把引用次数当作画板数。若不同解释会改变修改范围且现有上下文无法判断，先澄清。未核实的影响要说明。
+以播放页的封面为例，先在 `Player.Content` 找到实例 `art22_124`。只改这一处时，优先改实例外框、参数或选中的子状态。检查哪些状态包含该层。只改暂停时，将差异拆到专用层，避免原对象和替代对象同时绘制。改共享定义 `Cover0` 前搜索其他调用点，核对实例参数、状态和实际尺寸。
 
 ## 修改交互时
 
-用 `inspect` 查看 Region 的 `object.states` 中的 `default: true` 和 `object.events`。改默认状态还会影响未指定状态的实例与初始事件。重命名对象或状态后，核对 `on` 的目标和 `in`、实例的 `state`、`@setState`、父级接收的事件名及工程中的 `flows.event`。注解参数和跨文件配置需要单独检查。MCP 的 `state` 操作用于编辑状态成员和名称，新增默认标记或事件声明可编辑源码或替换对应 Region。
+直接查看 `default state` 和 `on` 声明。改默认状态还会影响未指定状态的实例与初始事件。重命名对象或状态后，核对 `on` 的目标和 `in`、实例的 `state`、`@setState`、父级接收的事件名及工程中的 `flows.event`。注解参数和跨文件配置需要单独检查。
 
-## MCP 草稿
+编辑源文件后用 `check` 和 `render` 验证受影响的画面。事件和状态改动再用 `verify_flows` 检查。
+
+## 可选的 MCP 草稿审阅
+
+仅在明确要求提案且服务启用 `full` 时使用以下流程。常规本地修改跳过此节。
 
 以 `project` 主题的书架工程为例。要修改第一张卡片的标题，用 `inspect` 读取 `Main.lloom` 的 `Library.Content.first`，把返回的 `revision` 填到 `baseRevision`，替换绝对路径后调用 `propose`。
 
@@ -74,4 +70,4 @@ lloom propose panel.lloom --operations edit.json > proposal.json
 
 ## 保留约束来源
 
-查看所属 Region 的源码，必要时从 `inspect` 的 `sourceOffset: 0` 开始按 `nextOffset` 续读。按声明、原文和次序定位一条约束，保留其余同名项和 `///` 说明。不能将注解数组转换为按名称覆盖的字典。
+直接查看所属 Region 的源码。按声明、原文和次序定位一条约束，保留其余同名项和 `///` 说明。不能将注解数组转换为按名称覆盖的字典。

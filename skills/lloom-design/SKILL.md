@@ -52,7 +52,7 @@ description: 创建、修改、审阅和渲染 .lloom 设计稿或 lloom.design.
 ## 局部改稿先定位
 
 - 从用户指定的文件、选区、Region 或状态开始。只有截图时，先在当前工程的 `.lloom` 中搜索画面上的特征文案。多个候选会影响修改范围且无法区分时，列出候选让用户选择。不要递归扫描父目录或相邻项目。
-- 用 `outline` 找 Region，大文件先用 `depth: 0`。用 `inspect` 查看目标实例、定义和引用，或只读命中附近的源码。确定修改位置和受影响的状态后停止扩大搜索。
+- 直接搜索本地文件中的 Region、实例名或文案，读取命中附近的源码，按需追踪定义和调用方。确定修改位置和受影响的状态后停止扩大搜索。
 - 只做 UI 时，按需追踪相关导入、调用方和工程配置。仅在有具体疑问或仓库明确要求时查实现、历史或语言文档。核对多个候选文件时先查目标引用，避免逐个通读。
 
 ## 写下画面无法传达的设计意图
@@ -63,7 +63,7 @@ description: 创建、修改、审阅和渲染 .lloom 设计稿或 lloom.design.
 - 约束用普通注解和非空字符串。用 `@layout` 指明滚动、固定和空间不足时的处理，`@behavior` 说明操作结果与上下文保持，`@data` 区分动态数据与样例，`@motion` 描述过渡，`@a11y` 描述键盘和焦点，其余实现限制用 `@constraint`。**一条注解只写一个可独立验收的要求**。能分别通过或失败的结果分开写。触发条件与对应结果保留在一起。
 - 写在最近的 `region`、`layer`、`portal`、`state` 或 `on` 前。只针对一个实例时，在所属层的说明中点名实例，避免改变共享定义的含义。不要直接标注图元、编组或实例。保留既有注解及顺序。
 - 在同一声明前直接换行，使用英文双引号。改其中一条时核对其余同名条目。旧稿含复合要求时先逐项理解，按改稿范围处理，避免顺手重写整份文档。
-- 改稿要读所属 Region 和相关定义的源码。默认 `inspect` 可能缺少说明和注解，可用 `sourceOffset: 0` 起读，按 `nextOffset` 继续。发现冲突时列出各自来源，不按书写顺序覆盖。
+- 改稿时核对所属 Region 和相关定义附近的说明、注解与普通注释。发现冲突时列出各自来源，不按书写顺序覆盖。
 
 能表达的状态变化仍写 `on` 和 `@setState`。走查时按当前实例和可见图层核对触发对象、输入、输出、目标及返回路径。区分仅供对照的状态、仅输出的事件与跨页流程。交付时指出仍需真实宿主验证的约束。
 
@@ -95,7 +95,7 @@ region Queue (320, 160) {
 
 状态按从底到顶列出可见图层。指定 `default state` 表达初态。`in` 限定有效状态，`->` 命名输出，`@setState` 更新声明所在实例。需要页面跳转时，在工程所在平台的 `flows` 中把出发页的根输出绑定到 `event`。用 `@entry` 标记起始页。
 
-按需查看[设计走查](references/design.md)、[选区与补丁](references/editing.md)和[渲染验收](references/verification.md)。也可向提供 `lloom.guide` 的服务请求一个主题。工程与导入用 `project`，语法用 `composition`，视觉走查用 `design`，局部补丁用 `editing`，渲染验收用 `verification`。
+按需查看[设计走查](references/design.md)、[选区与补丁](references/editing.md)和[渲染验收](references/verification.md)。
 
 ## 什么时候考虑插槽
 
@@ -107,9 +107,9 @@ region Queue (320, 160) {
 
 ## 工具和交付
 
-- 按当前宿主可用的工具操作。标准文件 MCP 使用绝对路径。`lloom.guide` 可返回单文件模板，指定 `topic` 可查对应参考（文件名去掉 `.md`）。支持文件补丁时用当前 `revision` 生成 `propose`，用 `proposalId` 做 `check` 和 `render`，按用户授权 `apply`。基线变化时重新核对目标。保留未编辑的 Token、锚点和注解。
-- 无 MCP 时用 `lloom` CLI 的 `outline`、`check`、`render`。已构建的源码仓库可用 `node tools/lloom-cli/dist/cli.cjs`，没有本地 CLI 时可用 `npx -y @lonyi/lloom-cli`。用 `--target` 选 Region，渲染时用 `--state` 指定状态，临时渲染结果仅用于检查。验证草稿时保留相对导入关系。
-- 用 `render_source` 或 CLI 检查独立草稿时，显式给出 Region 尺寸并带齐依赖。
+- 用户要求改稿时直接编辑本地 `.lloom` 源文件，保留未编辑的 Token、锚点和注解。只审阅时保持只读。仅在用户要求审阅提案或宿主需要时走提案流程。
+- 用绝对路径传入 `file`。用 `lloom.check` 检查诊断，用 `lloom.render` 的 `format: "png"` 看实际画面。修改状态或事件后用 `lloom.verify_flows` 验证。只选受影响的 Region 和状态。
+- 没有 MCP 时用本地 CLI 的 `lloom check`、`lloom render`。用 `--target` 选 Region，渲染时用 `--state` 指定状态。验证独立草稿时显式给出尺寸，保留相对导入关系。
 
 检查实际初态、相关状态和有代表性的实例尺寸，使用相同取景对照原稿和草稿。原型走查打开、取消和返回，确认同组件的其他实例未被误改。仅做了静态检查时说明限制。
 

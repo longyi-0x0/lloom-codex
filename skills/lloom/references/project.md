@@ -115,7 +115,7 @@ region Reader {
 }
 ```
 
-用 `check` 检查 `Main.lloom`。这里的 `Reader` 是通过流程打开的独立页面，文件入口没有实例化它，出现“入口未引用”提示符合预期。用 `gallery` 传 `states: "all", format: "png"` 可一次预览三个画面。完整交付包含工程配置、主稿和组件目录。
+用 `check` 检查 `Main.lloom`。这里的 `Reader` 是通过流程打开的独立页面，文件入口没有实例化它，出现“入口未引用”提示符合预期。提供画廊工具时，用 `gallery` 传 `states: "all", format: "png"` 可一次预览三个画面。完整交付包含工程配置、主稿和组件目录。
 
 ## 控制文件规模
 

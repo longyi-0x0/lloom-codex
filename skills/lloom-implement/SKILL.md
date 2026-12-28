@@ -10,8 +10,8 @@ description: 根据 .lloom 设计稿或 lloom.design.json 工程开发真实应�
 ## 读取最小必要上下文
 
 1. 从指定文件、页面、选区或画面特征文案定位 Region。按需核对最近的 `lloom.design.json`、相关导入和实际实现入口。记录平台、Surface、视口、条件选择、状态和尺寸。区分宿主背景与产品视口，已有的宿主控件留给宿主。
-2. 有 MCP 时用绝对路径和 `outline` 定位目标，大稿先用 `depth: 0`。用 `inspect` 核对实例、所属 Region、组件定义、状态和事件。默认属性可能缺少文档说明和普通注解。对所属 Region 加 `sourceOffset: 0`，沿 `nextOffset` 读取相关段落，保持同一版本。也可直接读源文件，旧稿的普通注释可能有重要背景。
-3. 用 `render` 看初态和关键状态，核对实例在父画板中的实际尺寸、参数、遮挡和裁剪。没有 MCP 时可用本地 `lloom outline`、`lloom check`、`lloom render`。例如 `lloom render queue.lloom --target Queue --state Detail > detail.svg`。已构建的 lloom 仓库可用 `node tools/lloom-cli/dist/cli.cjs` 代替 `lloom`。
+2. 直接搜索本地设计文件，按需读取实例、所属 Region、组件定义、状态和事件附近的源码。核对声明前的说明、注解和普通注释。
+3. 用 `render` 的 `format: "png"` 看初态和关键状态，核对实例在父画板中的实际尺寸、参数、遮挡和裁剪。没有 MCP 时可用本地 `lloom outline`、`lloom check`、`lloom render`。例如 `lloom render queue.lloom --target Queue --state Detail > detail.svg`。已构建的 lloom 仓库可用 `node tools/lloom-cli/dist/cli.cjs` 代替 `lloom`。
 
 ## 从画面核对功能边界
 
