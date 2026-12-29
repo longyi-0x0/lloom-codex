@@ -287,36 +287,18 @@ export function mountFile(root, file, host) {
 }
 
 export function mountThread(root, host) {
-  const state = { tab: "review", review: {}, acceptance: {}, proposals: [] };
-  let child;
+  const state = { tab: "review", review: {}, acceptance: {} };
   function render() {
     const title = element("header", { class: "toolbar thread-toolbar" },
       element("div", { class: "thread-brand" }, element("img", { class: "mark", alt: "", src: LLOOM_LOGO }),
-        element("strong", {}, "lloom"), state.view && text("/  " + state.view.target)),
+        element("strong", {}, "lloom")),
       element("nav", { class: "thread-tabs", "aria-label": "会话视图" },
-        [["review", "审阅"], ["acceptance", "验收"]].map(([key, label]) =>
-          button(label, () => { state.tab = key; render(); }, { class: key === state.tab ? "active" : "", "aria-pressed": String(key === state.tab) }))),
-      state.written && element("span", { class: "tag" }, "快照 " + revisionLabel(state.written.revision)));
-    const previous = child;
-    child = element("section", { class: "thread-content " + state.tab + "-content" });
+        [["review", "Git 对照"], ["acceptance", "验收"]].map(([key, label]) =>
+          button(label, () => { state.tab = key; render(); }, { class: key === state.tab ? "active" : "", "aria-pressed": String(key === state.tab) }))));
+    const child = element("section", { class: "thread-content " + state.tab + "-content" });
     replace(root, title, child);
-    if (previous) replace(previous);
-    if (state.tab === "review") {
-      mountReview(child, state.review, host, {
-        view: state.view, proposals: state.proposals,
-        written(result) {
-          state.written = result;
-          state.view = createView(result.snapshot);
-          render();
-        },
-        verify() { state.tab = "acceptance"; render(); },
-      });
-    } else {
-      mountAcceptance(child, state.acceptance, host, {
-        view: state.view, written: state.written,
-        back() { state.tab = "review"; render(); },
-      });
-    }
+    if (state.tab === "review") mountReview(child, state.review, host);
+    else mountAcceptance(child, state.acceptance, host, () => { state.tab = "review"; render(); });
   }
   render();
 }

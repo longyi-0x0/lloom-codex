@@ -7,6 +7,7 @@ import { build } from "esbuild";
 
 await import("./scripts/check-boundaries.mjs");
 await import("./scripts/sync-skills.mjs");
+await import("./scripts/sync-flow-verifier.mjs");
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const uiRoot = resolve(root, process.env.LLOOM_UI_ROOT || "../../packages/lloom-ui");

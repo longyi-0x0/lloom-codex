@@ -11,7 +11,7 @@ description: 根据 .lloom 设计稿或 lloom.design.json 工程开发真实应�
 
 1. 从指定文件、页面、选区或画面特征文案定位 Region。按需核对最近的 `lloom.design.json`、相关导入和实际实现入口。记录平台、Surface、视口、条件选择、状态和尺寸。区分宿主背景与产品视口，已有的宿主控件留给宿主。
 2. 直接搜索本地设计文件，按需读取实例、所属 Region、组件定义、状态和事件附近的源码。核对声明前的说明、注解和普通注释。
-3. 用 `render` 的 `format: "png"` 看初态和关键状态，核对实例在父画板中的实际尺寸、参数、遮挡和裁剪。没有 MCP 时可用本地 `lloom outline`、`lloom check`、`lloom render`。例如 `lloom render queue.lloom --target Queue --state Detail > detail.svg`。已构建的 lloom 仓库可用 `node tools/lloom-cli/dist/cli.cjs` 代替 `lloom`。
+3. 用 `lloom.show` 看初态和关键状态。使用独立 MCP 时，可用 `lloom.render` 的 `format: "png"`。核对实例在父画板中的实际尺寸、参数、遮挡和裁剪。没有 MCP 时可用本地 `lloom outline`、`lloom check`、`lloom render`。例如 `lloom render queue.lloom --target Queue --state Detail > detail.svg`。已构建的 lloom 仓库可用 `node tools/lloom-cli/dist/cli.cjs` 代替 `lloom`。
 
 ## 从画面核对功能边界
 

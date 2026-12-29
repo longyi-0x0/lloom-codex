@@ -108,7 +108,7 @@ region Queue (320, 160) {
 ## 工具和交付
 
 - 用户要求改稿时直接编辑本地 `.lloom` 源文件，保留未编辑的 Token、锚点和注解。只审阅时保持只读。仅在用户要求审阅提案或宿主需要时走提案流程。
-- 用绝对路径传入 `file`。用 `lloom.check` 检查诊断，用 `lloom.render` 的 `format: "png"` 看实际画面。修改状态或事件后用 `lloom.verify_flows` 验证。只选受影响的 Region 和状态。
+- 用绝对路径传入 `file`。用 `lloom.check` 检查诊断，用 `lloom.show` 看实际画面。使用独立 MCP 时，可用 `lloom.render` 的 `format: "png"`。修改状态或事件后用 `lloom.verify_flows` 验证。只选受影响的 Region 和状态。
 - 没有 MCP 时用本地 CLI 的 `lloom check`、`lloom render`。用 `--target` 选 Region，渲染时用 `--state` 指定状态。验证独立草稿时显式给出尺寸，保留相对导入关系。
 
 检查实际初态、相关状态和有代表性的实例尺寸，使用相同取景对照原稿和草稿。原型走查打开、取消和返回，确认同组件的其他实例未被误改。仅做了静态检查时说明限制。

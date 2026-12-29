@@ -7,15 +7,17 @@ import {
   CallToolRequestSchema, ListResourcesRequestSchema, ListToolsRequestSchema, ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
+import { check } from "@lonyi/lloom-core";
 import { z } from "zod";
-import { designFile, maxBytes, validatePreview } from "./src/design.mjs";
+import { designFile, maxBytes, openDocument, validatePreview } from "./src/design.mjs";
 import {
   authorizedPath, createProjectPage, createWorkspaceAccess, listProjects, openProject, projectForFile, readOpenedSnapshot, readSnapshot, saveSource, WorkspaceAccessError,
 } from "./src/workspace.mjs";
-import { compareScreenshot, createReview, gitSnapshot } from "./src/review.mjs";
+import { compareScreenshot, gitSnapshot } from "./src/review.mjs";
 import { previewPng } from "./src/png.mjs";
 import { createRecentProjects } from "./src/recent.mjs";
 import { confirmProjectDirectory, pickProjectFile } from "./src/project-picker.mjs";
+import { verifyFlows } from "./vendor/verify-flows.mjs";
 import manifest from "./plugin.json" with { type: "json" };
 
 const text = z.string().min(1).max(4096);
@@ -48,11 +50,10 @@ export function createServer() {
   const html = readFileSync(new URL("dist/app.html", import.meta.url), "utf8");
   const server = new Server({ name: "lloom", version: manifest.version }, {
     capabilities: { tools: {}, resources: {} },
-    instructions: "Use lloom.show to display one Region in the current conversation. For an interactive file preview, pass file and optional target/state. For a scratch preview, pass source and use baseDir only for imports. Read and edit local files directly. Only for requested thread app draft reviews, use lloom.read and lloom.propose, then share the proposal ID. The user confirms applying it in the app.",
+    instructions: "Read and edit local design files directly. Use lloom.show for interactive previews, lloom.check for layout diagnostics, and lloom.verify_flows after changing state transitions or event bindings. Pass file for a workspace design. For a scratch preview, pass source and use baseDir only for imports.",
   });
   const tools = new Map();
   const previews = new Map();
-  const review = createReview();
   const workspace = createWorkspaceAccess(server);
   const recent = createRecentProjects();
 
@@ -115,14 +116,17 @@ export function createServer() {
     return result;
   }, { mode: "inline" });
 
-  add("lloom.read", "读取设计引用", "Read a workspace design revision, Region IDs and states before proposing changes.", renderFile, async (input, roots, _meta, context) => {
-    const snapshotInput = await readWithApproval(input, roots, context, scope => readSnapshot(input, scope));
-    const { snapshot, diagnostics } = validatePreview(snapshotInput, input);
-    return response({ file: snapshot.file, revision: snapshot.revision, regions: snapshot.regions, diagnostics });
+  add("lloom.check", "检查 lloom 布局", "Check layout diagnostics in a local .lloom file. Optionally select a target, state or canvas size.", renderFile, async ({ file, target, ...size }, roots, _meta, context) => {
+    const snapshot = await readWithApproval({ file }, roots, context, scope => readSnapshot({ file }, scope));
+    const { document } = openDocument(snapshot);
+    return response({ revision: snapshot.revision, rows: check(document, target, size) });
   });
-  add("lloom.propose", "生成 lloom 提案", "Create a temporary, reviewed patch based on the revision from lloom.read. Returns an ID for the thread app.", z.strictObject({
-    file: text, baseRevision: text, label: text.optional(), operations: z.array(z.record(z.string(), z.unknown())).min(1).max(100),
-  }), async (input, roots) => response(await review.propose(roots, input)));
+  add("lloom.verify_flows", "检查 lloom 交互", "Verify event targets, visible-state bindings, @setState destinations and state reachability.",
+    z.strictObject({ file: text, target: text.optional() }), async ({ file, target }, roots, _meta, context) => {
+      const snapshot = await readWithApproval({ file }, roots, context, scope => readSnapshot({ file }, scope));
+      const { document } = openDocument(snapshot);
+      return response({ revision: snapshot.revision, ...verifyFlows(document, target) });
+    });
 
   add("lloom.file", "lloom 文件查看器", "Display Regions and states in the file opened by the host.", z.strictObject({
     file: z.strictObject({ name: text, resourceUri: text }),
@@ -130,7 +134,7 @@ export function createServer() {
     if (!designFile(input.file.name)) throw new Error("需要 .lloom 文件。");
     return response("lloom 文件查看器");
   }, { mode: "file", appOnly: true, entrypoint: { type: "file", extensions: [".lloom"] } });
-  add("lloom.thread", "lloom", "Open visual review and acceptance for the conversation.", empty,
+  add("lloom.thread", "lloom", "Open Git visual comparison and design acceptance for the conversation.", empty,
     () => response("lloom 会话面板"), { mode: "thread", appOnly: true, entrypoint: { type: "thread" } });
   add("lloom.design", "lloom Design", "Open lloom projects in the global Design view.", empty,
     () => response("lloom Design"), { mode: "global", appOnly: true, entrypoint: { type: "global" } });
@@ -181,13 +185,6 @@ export function createServer() {
     path: text, title: z.string().min(1).max(80), platform: text, surface: z.string().max(4096), viewport: text.optional(),
   }), async (input, roots) => response(await createProjectPage(roots, input)), true);
   privateTool("project_for_file", z.strictObject({ file: text }), (input, roots) => response(projectForFile(roots, input.file)));
-  privateTool("review_proposal", z.strictObject({ id: text }), ({ id }, roots) => response(review.read(roots, id)));
-  privateTool("apply_proposal", z.strictObject({ id: text }), async ({ id }, roots) => response(await review.apply(roots, id)), true);
-  privateTool("combine_proposals", z.strictObject({ ids: z.array(text).min(2).max(8) }), async ({ ids }, roots) => {
-    if (new Set(ids).size !== ids.length) throw new Error("请选择不同的方案。");
-    return response(await review.combine(roots, ids));
-  });
-  privateTool("restore_snapshot", z.strictObject({ id: text }), ({ id }, roots) => response(review.restore(roots, id)));
   privateTool("git_version", z.strictObject({ file: text, snapshot: version, ref: text.optional() }),
     (input, roots) => response(gitSnapshot(roots, input)));
   privateTool("verify", z.strictObject({

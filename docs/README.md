@@ -7,10 +7,12 @@
 | 对话卡片与全屏 | [预览](inline.lloom)、[卡片](cards.lloom) |
 | 单文件 | [组件总览、状态对照和图层](file.lloom) |
 | 全局 Design | [工程与评论](project.lloom)、[工程画廊](gallery.lloom) |
-| 审阅和验收 | [视觉审阅](review.lloom)、[验收](acceptance.lloom) |
+| 历史原型 | [提案审阅](review.lloom)、[提案验收](acceptance.lloom) |
 | 宿主示例 | [网页设想](browser.lloom)、[目录和消息](examples.lloom) |
 
 ## 宿主交互
+
+当前插件直接编辑源文件。会话面板按文件路径做 Git 对照和验收。以下关于方案选择和确认写入的步骤用于走查历史原型。
 
 [对话预览](inline.lloom)按工程引用、独立试稿、组合预览和多方案对比拆成四张画板，共用同一个对话卡片视口。原型默认从多方案对比开始，可用「查看原稿」和「对比方案」在选案与工程引用之间切换。实际会话按轮次保留回答。卡片布局见 [cards](cards.lloom)。
 
